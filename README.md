@@ -13,7 +13,7 @@ entrenadores. Pensada desde el principio para varios centros.
 
 ## Estado
 
-Fase 0: base técnica y borrador del modelo de datos en
+Fase 0: base técnica y modelo de datos (multi-centro y todo configurable: modelos, huecos, bloques, checklist y plano de sala) en
 `supabase/migrations/0001_esquema_inicial.sql`. Pendiente de ajustar con las
 bases de datos actuales de HMA.
 
