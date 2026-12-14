@@ -24,6 +24,7 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
   const [aviso, setAviso] = useState<string | null>(null);
   const editor = centro.rol !== "entrenador";
   const autogen = useRef(false);
+  const [activo, setActivo] = useState<string | null>(null);
 
   // Al abrir el mes, las sesiones que aún no existen se generan solas desde el plan.
   useEffect(() => {
@@ -57,11 +58,15 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
     cargar();
   }
 
+  const modelo = d.modelos.find((m) => m.id === activo) ?? d.modelos[0];
+  const bloquesDe = (id: string) => d.bloques.filter((b) => b.modelo_id === id).sort((a, b) => a.orden - b.orden);
+  const bloques = modelo ? bloquesDe(modelo.id) : [];
+
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-5xl space-y-5">
       <div className="flex flex-wrap items-baseline gap-3">
         <Link href={`/planes/${planId}`} className="text-sm text-slate-500 hover:underline">← {d.plan.nombre}</Link>
-        <h1 className="text-xl font-semibold">Sesiones de {d.info?.nombre || `Mes ${mes}`}</h1>
+        <h1 className="text-2xl font-semibold">Sesiones de {d.info?.nombre || `Mes ${mes}`}</h1>
         <span className="text-sm text-slate-500">{[d.info?.estructura, d.info?.tematica].filter(Boolean).join(" · ")}</span>
         <span className="ml-auto flex gap-2">
           {editor && <button className="boton-sec" onClick={sincronizar}>Traer cambios del plan</button>}
@@ -73,30 +78,48 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
       <datalist id="lista-calentamiento">
         {d.ejercicios.filter((e) => e.patron_id && d.idsCalentamiento.includes(e.patron_id)).map((e) => <option key={e.id} value={e.nombre} />)}
       </datalist>
-      <div className="grid gap-6 2xl:grid-cols-3">
-        {d.modelos.map((m) => {
-          const bloques = d.bloques.filter((b) => b.modelo_id === m.id).sort((a, b) => a.orden - b.orden);
-          return (
-            <section key={m.id} className="space-y-3 rounded-xl bg-white p-4 shadow-sm">
-              <div className="flex items-baseline gap-2">
-                <h2 className="font-semibold">{m.nombre}</h2>
-                <span className="text-sm text-slate-500">{m.dias}</span>
-              </div>
-              {!bloques.length ? (
-                editor ? <button className="boton-sec" onClick={() => generar(m)}>Generando sesión… (si no aparece, pulsa aquí)</button>
-                  : <p className="text-sm text-slate-500">Aún sin ficha.</p>
-              ) : (
-                <>
-                  <ChecklistModelo d={d} bloques={bloques} />
-                  {bloques.map((b) => <EditorBloque key={b.id} d={d} setD={setD} b={b} editor={editor} centroId={centro.id} recargar={cargar} />)}
-                  {editor && <NuevoBloque modelo={m} mes={mes} orden={bloques.length} recargar={cargar} />}
-                  <PlanoModelo d={d} setD={setD} modelo={m} mes={mes} bloques={bloques} editor={editor} />
-                </>
-              )}
-            </section>
-          );
-        })}
+
+      {/* Una sesión por modelo: se elige arriba y se trabaja a pantalla completa. */}
+      <div className="flex flex-wrap gap-2">
+        {d.modelos.map((m) => (
+          <button key={m.id} onClick={() => setActivo(m.id)}
+            className={`rounded-lg border px-4 py-2 text-left ${m.id === modelo?.id ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white hover:border-slate-400"}`}>
+            <div className="font-semibold">{m.nombre}</div>
+            <div className={`text-xs ${m.id === modelo?.id ? "text-slate-300" : "text-slate-500"}`}>{m.dias}</div>
+          </button>
+        ))}
       </div>
+
+      {modelo && (
+        <>
+          <section className="space-y-4 rounded-xl bg-white p-5 shadow-sm">
+            <div className="flex flex-wrap items-baseline gap-3">
+              <h2 className="text-lg font-semibold">1. Sesión</h2>
+              {editor && <p className="text-sm text-slate-500">Los ejercicios vienen del plan. Rellena el calentamiento, la prog-reg y las series/reps de cada semana. Se guarda solo.</p>}
+            </div>
+            {!bloques.length ? (
+              editor ? <button className="boton-sec" onClick={() => generar(modelo)}>Generando sesión… (si no aparece, pulsa aquí)</button>
+                : <p className="text-sm text-slate-500">Aún sin ficha.</p>
+            ) : (
+              <>
+                <ChecklistModelo d={d} bloques={bloques} />
+                {bloques.map((b) => <EditorBloque key={b.id} d={d} setD={setD} b={b} editor={editor} centroId={centro.id} recargar={cargar} />)}
+                {editor && <NuevoBloque modelo={modelo} mes={mes} orden={bloques.length} recargar={cargar} />}
+              </>
+            )}
+          </section>
+          <section className="space-y-3 rounded-xl bg-white p-5 shadow-sm">
+            <div>
+              <h2 className="text-lg font-semibold">2. Plano de esta sesión</h2>
+              <p className="text-sm text-slate-500">
+                Se guarda solo para {modelo.nombre} de {d.info?.nombre || `este mes`}. Empieza como el plano base de la sala; lo que muevas aquí no cambia la sala ni las otras sesiones.
+                Marca cada material con su bloque para que salga en color en la ficha.
+              </p>
+            </div>
+            <PlanoModelo d={d} setD={setD} modelo={modelo} mes={mes} bloques={bloques} editor={editor} />
+          </section>
+        </>
+      )}
     </div>
   );
 }
@@ -163,89 +186,98 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar }: {
     recargar();
   }
 
+  const ayudaWarm = "Guía: movilidad / respiración 4' · control motor 2' · dinámico 4' (plyo extensiva, coordinación).";
+
   return (
-    <div className="rounded-lg border border-slate-200">
-      <div className="flex items-center gap-1 bg-slate-800 px-2 py-1 text-white">
-        <input className="campo w-28 font-semibold text-white hover:border-slate-500 focus:text-slate-900" disabled={!editor} value={b.nombre}
+    <div className="overflow-hidden rounded-lg border border-slate-200">
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2">
+        <input className="campo !text-base font-semibold" style={{ width: `${Math.max(8, b.nombre.length + 2)}ch` }} disabled={!editor} value={b.nombre} title="Nombre del bloque"
           onChange={(e) => setBloque({ nombre: e.target.value })} onBlur={(e) => guardarBloque({ nombre: e.target.value })} />
-        <input className="campo w-28 text-slate-200 hover:border-slate-500 focus:text-slate-900" placeholder="formato" disabled={!editor} value={b.formato ?? ""}
-          onChange={(e) => setBloque({ formato: e.target.value })} onBlur={(e) => guardarBloque({ formato: e.target.value })} />
-        <input className="campo w-32 text-slate-200 hover:border-slate-500 focus:text-slate-900" placeholder="timing" disabled={!editor} value={b.timing ?? ""}
-          onChange={(e) => setBloque({ timing: e.target.value })} onBlur={(e) => guardarBloque({ timing: e.target.value })} />
+        <label className="flex items-center gap-1 text-xs text-slate-500">Formato
+          <input className="celda !w-32" placeholder="p. ej. AMGRAP" disabled={!editor} value={b.formato ?? ""}
+            onChange={(e) => setBloque({ formato: e.target.value })} onBlur={(e) => guardarBloque({ formato: e.target.value })} />
+        </label>
+        <label className="flex items-center gap-1 text-xs text-slate-500">Horario
+          <input className="celda !w-36" placeholder="05-20-35-50" disabled={!editor} value={b.timing ?? ""}
+            onChange={(e) => setBloque({ timing: e.target.value })} onBlur={(e) => guardarBloque({ timing: e.target.value })} />
+        </label>
         {editor && !esWarmUp && !esLibre && (
-          <span className="ml-auto flex items-center gap-1 text-xs text-slate-300">
-            sem.
-            <button className="boton-mini text-slate-300" onClick={() => b.num_semanas > 1 && guardarBloque({ num_semanas: b.num_semanas - 1 })}>−</button>
-            {b.num_semanas}
-            <button className="boton-mini text-slate-300" onClick={() => guardarBloque({ num_semanas: b.num_semanas + 1 })}>+</button>
+          <span className="ml-auto flex items-center gap-1 text-xs text-slate-500">
+            Semanas
+            <button className="boton-mini !text-sm" onClick={() => b.num_semanas > 1 && guardarBloque({ num_semanas: b.num_semanas - 1 })}>−</button>
+            <span className="font-medium text-slate-800">{b.num_semanas}</span>
+            <button className="boton-mini !text-sm" onClick={() => guardarBloque({ num_semanas: b.num_semanas + 1 })}>+</button>
           </span>
         )}
-        {editor && <button className={`boton-mini text-slate-300 ${esWarmUp || esLibre ? "ml-auto" : ""}`} onClick={borrarBloque}>✕</button>}
+        {editor && <button className={`boton-mini ${esWarmUp || esLibre ? "ml-auto" : ""}`} title="Borrar bloque" onClick={borrarBloque}>Borrar bloque</button>}
       </div>
-      {esWarmUp && editor && (
-        <p className="px-2 pt-1 text-[11px] text-slate-500">
-          Guía: movilidad / respiración 4&apos; · control motor 2&apos; · dinámico 4&apos; (plyo extensiva, coordinación). Al escribir, te sugiere los ejercicios de calentamiento de la biblioteca.
-        </p>
-      )}
+      {esWarmUp && editor && <p className="px-3 pt-2 text-xs text-slate-500">{ayudaWarm} Al escribir te sugiere los ejercicios de calentamiento de la biblioteca.</p>}
       {esLibre ? (
-        <textarea className="campo min-h-28 resize-y" disabled={!editor} value={b.texto_libre ?? ""}
-          onChange={(e) => setBloque({ texto_libre: e.target.value })} onBlur={(e) => guardarBloque({ texto_libre: e.target.value })} />
+        <div className="p-3">
+          <textarea className="celda min-h-32 resize-y leading-relaxed" disabled={!editor} value={b.texto_libre ?? ""}
+            placeholder="Escribe el bloque tal como lo verá el equipo"
+            onChange={(e) => setBloque({ texto_libre: e.target.value })} onBlur={(e) => guardarBloque({ texto_libre: e.target.value })} />
+        </div>
       ) : (
-        <table className="w-full text-sm">
-          {!esWarmUp && (
+        <div className="overflow-x-auto p-2">
+          <table className="w-full border-separate border-spacing-x-1 border-spacing-y-1.5 text-sm">
             <thead><tr className="text-left text-xs text-slate-500">
-              <th className="px-2 font-medium">Ejercicio</th><th className="w-28 font-medium">Prog-reg</th>
-              {semanas.map((s) => <th key={s} className="w-12 font-medium">S{s + 1}</th>)}<th className="w-6" />
+              <th className="px-1 font-medium">Ejercicio</th>
+              {esWarmUp ? <th className="w-56 font-medium">Dosis (reps, tiempo…)</th> : (
+                <>
+                  <th className="w-40 font-medium">Prog-reg</th>
+                  {semanas.map((s) => <th key={s} className="w-20 font-medium">S{s + 1}</th>)}
+                </>
+              )}
+              <th className="w-20" />
             </tr></thead>
-          )}
-          <tbody>
-            {lineas.map((l) => (
-              <tr key={l.id} className="group border-t border-slate-100">
-                <td className="px-1">
-                  <input key={nombreLinea(l, d.ejercicios)} className="campo" list={esWarmUp ? "lista-calentamiento" : "lista-ejercicios"} disabled={!editor}
-                    placeholder={esWarmUp ? "Escribe o elige de la biblioteca de calentamiento" : undefined}
-                    defaultValue={nombreLinea(l, d.ejercicios)} onBlur={(e) => elegir(l, e.target.value)} />
-                  {!esWarmUp && (
-                    <div className="flex flex-wrap gap-1 pl-1.5">
-                      {d.reglas.map((r) => {
-                        const on = l.marcas?.includes(r.marca);
-                        return editor || on ? (
-                          <button key={r.id} disabled={!editor}
-                            onClick={() => guardarLinea(l, { marcas: on ? l.marcas.filter((x) => x !== r.marca) : [...(l.marcas ?? []), r.marca] })}
-                            className={`rounded px-1 text-[10px] ${on ? "bg-slate-700 text-white" : "invisible bg-slate-100 text-slate-400 group-hover:visible"}`}>
-                            {r.marca}
-                          </button>
-                        ) : null;
-                      })}
-                    </div>
-                  )}
-                </td>
-                {!esWarmUp && (
-                  <>
-                    <td><input className="campo text-xs" disabled={!editor} value={l.prog_reg ?? ""}
-                      onChange={(e) => setLinea(l, { prog_reg: e.target.value })} onBlur={(e) => guardarLinea(l, { prog_reg: e.target.value })} /></td>
-                    {semanas.map((s) => (
-                      <td key={s}><input className="campo text-xs" disabled={!editor} value={l.semanas?.[s] ?? ""}
-                        onChange={(e) => { const v = [...(l.semanas ?? [])]; v[s] = e.target.value; setLinea(l, { semanas: v }); }}
-                        onBlur={() => guardarLinea(l, { semanas: l.semanas })} /></td>
-                    ))}
-                  </>
-                )}
-                <td className="w-14 whitespace-nowrap text-right">
-                  {editor && (
-                    <span className="invisible group-hover:visible">
-                      <button className="boton-mini" onClick={() => moverLinea(l, -1)}>↑</button>
-                      <button className="boton-mini" onClick={() => moverLinea(l, 1)}>↓</button>
-                      <button className="boton-mini" onClick={() => borrarLinea(l)}>✕</button>
-                    </span>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+            <tbody>
+              {lineas.map((l) => (
+                <tr key={l.id} className="group align-top">
+                  <td className="min-w-56">
+                    <input key={nombreLinea(l, d.ejercicios)} className="celda font-medium" list={esWarmUp ? "lista-calentamiento" : "lista-ejercicios"} disabled={!editor}
+                      placeholder={esWarmUp ? "Ejercicio de calentamiento" : "Ejercicio"}
+                      defaultValue={nombreLinea(l, d.ejercicios)} onBlur={(e) => elegir(l, e.target.value)} />
+                    {!esWarmUp && (
+                      <div className="mt-1 flex flex-wrap gap-1">
+                        {d.reglas.map((r) => {
+                          const on = l.marcas?.includes(r.marca);
+                          return editor || on ? (
+                            <button key={r.id} disabled={!editor}
+                              onClick={() => guardarLinea(l, { marcas: on ? l.marcas.filter((x) => x !== r.marca) : [...(l.marcas ?? []), r.marca] })}
+                              className={`rounded px-1.5 text-[11px] ${on ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-400 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"}`}>
+                              {r.marca}
+                            </button>
+                          ) : null;
+                        })}
+                      </div>
+                    )}
+                  </td>
+                  <td>
+                    <input className="celda" disabled={!editor} value={l.prog_reg ?? ""} placeholder={esWarmUp ? "2 x 8, 30\"…" : "+ / −"}
+                      onChange={(e) => setLinea(l, { prog_reg: e.target.value })} onBlur={(e) => guardarLinea(l, { prog_reg: e.target.value })} />
+                  </td>
+                  {!esWarmUp && semanas.map((s) => (
+                    <td key={s}><input className="celda text-center" disabled={!editor} value={l.semanas?.[s] ?? ""} placeholder="–"
+                      onChange={(e) => { const v = [...(l.semanas ?? [])]; v[s] = e.target.value; setLinea(l, { semanas: v }); }}
+                      onBlur={() => guardarLinea(l, { semanas: l.semanas })} /></td>
+                  ))}
+                  <td className="whitespace-nowrap pt-1.5 text-right">
+                    {editor && (
+                      <span className="opacity-30 group-focus-within:opacity-100 group-hover:opacity-100">
+                        <button className="boton-mini" title="Subir" onClick={() => moverLinea(l, -1)}>↑</button>
+                        <button className="boton-mini" title="Bajar" onClick={() => moverLinea(l, 1)}>↓</button>
+                        <button className="boton-mini" title="Quitar línea" onClick={() => borrarLinea(l)}>✕</button>
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
-      {editor && !esLibre && <button className="boton-mini m-1" onClick={nuevaLinea}>+ línea</button>}
+      {editor && !esLibre && <button className="boton-mini mx-3 mb-2" onClick={nuevaLinea}>+ añadir ejercicio</button>}
     </div>
   );
 }
@@ -253,7 +285,6 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar }: {
 function PlanoModelo({ d, setD, modelo, mes, bloques, editor }: {
   d: DatosMes; setD: (d: DatosMes) => void; modelo: Modelo; mes: number; bloques: Bloque[]; editor: boolean;
 }) {
-  const [abierto, setAbierto] = useState(false);
   const guardar = useGuardadoDiferido(async (els: Elemento[]) => {
     const { error } = await supabase.from("colocaciones")
       .upsert({ sala_id: d.sala!.id, modelo_id: modelo.id, mes, elementos: els }, { onConflict: "sala_id,modelo_id,mes" });
@@ -268,16 +299,12 @@ function PlanoModelo({ d, setD, modelo, mes, bloques, editor }: {
     guardar(els);
   }
   return (
-    <div className="rounded-lg border border-slate-200 p-2">
-      <button className="text-sm font-medium" onClick={() => setAbierto(!abierto)}>{abierto ? "▾" : "▸"} Plano de sala {col ? "" : "(aún igual que el base)"}</button>
-      {abierto && (
-        <div className="mt-2 space-y-2">
-          <PlanoSala ancho={d.sala.ancho_m} largo={d.sala.largo_m} elementos={elementos} editable={editor}
-            bloques={bloques.filter((b) => !b.nombre.toLowerCase().startsWith("warm")).map((b) => b.nombre)} onChange={cambiar} />
-          {editor && col && (
-            <button className="boton-mini" onClick={() => confirm("¿Volver al plano base de la sala?") && cambiar(d.sala!.base)}>Volver al plano base</button>
-          )}
-        </div>
+    <div className="space-y-2">
+      {!col && <p className="text-xs text-slate-500">Ahora mismo es igual que el plano base. En cuanto muevas algo, quedará guardado solo para esta sesión.</p>}
+      <PlanoSala ancho={d.sala.ancho_m} largo={d.sala.largo_m} elementos={elementos} editable={editor} alto={560}
+        bloques={bloques.filter((b) => !b.nombre.toLowerCase().startsWith("warm")).map((b) => b.nombre)} onChange={cambiar} />
+      {editor && col && (
+        <button className="boton-mini" onClick={() => confirm("¿Volver al plano base de la sala? Se pierde lo que hayas movido en esta sesión.") && cambiar(d.sala!.base)}>Volver al plano base</button>
       )}
     </div>
   );

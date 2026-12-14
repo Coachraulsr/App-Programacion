@@ -62,6 +62,7 @@ function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: n
                           {lineas.map((l) => (
                             <tr key={l.id} className="border-t border-slate-200">
                               <td className="px-1 py-0.5 font-medium">{nombreLinea(l, d.ejercicios)}</td>
+                              {warm && <td className="text-slate-600">{l.prog_reg}</td>}
                               {!warm && <><td className="text-slate-600">{l.prog_reg}</td>
                                 {sem.map((s) => <td key={s}>{l.semanas?.[s]}</td>)}</>}
                             </tr>

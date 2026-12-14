@@ -32,7 +32,7 @@ function EditorSala({ centro }: { centro: Centro }) {
     if (error) alert(error.message); else setSala(data);
   }
   function cargarHma() {
-    if (sala!.base.length && !confirm("Se sustituirá el plano actual por el de HMA. ¿Seguir?")) return;
+    if (sala!.base.length && !confirm("Se sustituirá el plano base por el de HMA. Los planos que ya hayas guardado en cada sesión no se tocan. ¿Seguir?")) return;
     cambiar({ nombre: salaHma.nombre, ancho_m: salaHma.ancho_m, largo_m: salaHma.largo_m, base: salaHma.base });
   }
 
@@ -56,6 +56,10 @@ function EditorSala({ centro }: { centro: Centro }) {
         <input className="campo max-w-xs text-xl font-semibold" disabled={!editor} value={sala.nombre} onChange={(e) => cambiar({ nombre: e.target.value })} />
         <label className="text-sm text-slate-600">Ancho (m) <input type="number" min={2} step={0.5} className="campo w-16 bg-white" disabled={!editor} value={sala.ancho_m} onChange={(e) => cambiar({ ancho_m: Number(e.target.value) })} /></label>
         <label className="text-sm text-slate-600">Largo (m) <input type="number" min={2} step={0.5} className="campo w-16 bg-white" disabled={!editor} value={sala.largo_m} onChange={(e) => cambiar({ largo_m: Number(e.target.value) })} /></label>
+      </div>
+      <div className="rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-600">
+        <b className="text-slate-800">Esto es el plano base de la sala</b>: paredes, zonas y el material fijo o que siempre está en el mismo sitio.
+        No es el plano de ninguna sesión. Cada sesión (Sesiones → mes → modelo) empieza con una copia de este plano y guarda allí su propia colocación.
       </div>
       {editor && <button className="boton-sec" onClick={cargarHma}>Cargar plano de HMA</button>}
       <p className="text-sm text-slate-500">Plano base. Arrastra para mover; haz clic para cambiar tamaño, tipo de suelo, girar o quitar. Cada punto marca 1 m. La zona «No usable» sirve para oficinas, pilares o rincones que no se pueden usar.</p>
