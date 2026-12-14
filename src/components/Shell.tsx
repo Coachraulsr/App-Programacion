@@ -1,13 +1,26 @@
 "use client";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { supabase } from "@/lib/supabase";
 import { useCentro } from "@/lib/useCentro";
 import type { Centro } from "@/lib/tipos";
-import { importarDatosHma } from "@/lib/importarHma";
+import { importarCalentamiento, importarDatosHma } from "@/lib/importarHma";
 
 export default function Shell({ children }: { children: (centro: Centro) => ReactNode }) {
   const { session, centro, cargando, recargar } = useCentro();
+  const revisado = useRef(false);
+
+  // Centros con los datos de HMA: si falta el calentamiento, se carga solo una vez.
+  useEffect(() => {
+    if (!centro || centro.rol === "entrenador" || revisado.current) return;
+    revisado.current = true;
+    (async () => {
+      const { data } = await supabase.from("patrones").select("nombre, grupo").eq("centro_id", centro.id);
+      const esHma = data?.some((p) => p.nombre === "Rem horitzontal bi");
+      const tieneCal = data?.some((p) => p.grupo === "Calentamiento");
+      if (esHma && !tieneCal) await importarCalentamiento(centro.id);
+    })();
+  }, [centro]);
 
   if (cargando) return <p className="p-8 text-sm text-slate-500">Cargando…</p>;
   if (!session) return <Login />;
@@ -18,6 +31,7 @@ export default function Shell({ children }: { children: (centro: Centro) => Reac
       <header className="flex items-center gap-6 border-b border-slate-200 bg-white px-6 py-3 print:hidden">
         <Link href="/" className="font-semibold">{centro.nombre}</Link>
         <nav className="flex gap-4 text-sm text-slate-600">
+          <Link href="/sesiones" className="hover:text-slate-900">Sesiones</Link>
           <Link href="/" className="hover:text-slate-900">Planes</Link>
           <Link href="/biblioteca" className="hover:text-slate-900">Biblioteca</Link>
           <Link href="/sala" className="hover:text-slate-900">Sala</Link>

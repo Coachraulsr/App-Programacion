@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Shell from "@/components/Shell";
 import PlanoSala, { type Elemento } from "@/components/PlanoSala";
 import { useGuardadoDiferido } from "@/lib/useGuardadoDiferido";
@@ -23,6 +23,23 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
   const { d, setD, error, cargar } = useMes(centro.id, planId, mes);
   const [aviso, setAviso] = useState<string | null>(null);
   const editor = centro.rol !== "entrenador";
+  const autogen = useRef(false);
+
+  // Al abrir el mes, las sesiones que aún no existen se generan solas desde el plan.
+  useEffect(() => {
+    if (!d || !editor || autogen.current) return;
+    autogen.current = true;
+    const faltan = d.modelos.filter((m) => !d.bloques.some((b) => b.modelo_id === m.id));
+    if (!faltan.length) return;
+    (async () => {
+      for (const m of faltan) {
+        await generarFicha(m.id, mes, d.huecos.filter((h) => h.modelo_id === m.id), d.celdas,
+          d.info?.estructura ?? null, d.info?.conditioning ?? null, d.info?.tuning ?? null);
+      }
+      cargar();
+    })();
+  }, [d, editor, mes, cargar]);
+
   if (error) return <p className="text-sm text-red-600">{error}</p>;
   if (!d) return <p className="text-sm text-slate-500">Cargando…</p>;
 
@@ -44,7 +61,7 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
     <div className="space-y-6">
       <div className="flex flex-wrap items-baseline gap-3">
         <Link href={`/planes/${planId}`} className="text-sm text-slate-500 hover:underline">← {d.plan.nombre}</Link>
-        <h1 className="text-xl font-semibold">{d.info?.nombre || `Mes ${mes}`}</h1>
+        <h1 className="text-xl font-semibold">Sesiones de {d.info?.nombre || `Mes ${mes}`}</h1>
         <span className="text-sm text-slate-500">{[d.info?.estructura, d.info?.tematica].filter(Boolean).join(" · ")}</span>
         <span className="ml-auto flex gap-2">
           {editor && <button className="boton-sec" onClick={sincronizar}>Traer cambios del plan</button>}
@@ -66,7 +83,7 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
                 <span className="text-sm text-slate-500">{m.dias}</span>
               </div>
               {!bloques.length ? (
-                editor ? <button className="boton" onClick={() => generar(m)}>Generar ficha desde el plan</button>
+                editor ? <button className="boton-sec" onClick={() => generar(m)}>Generando sesión… (si no aparece, pulsa aquí)</button>
                   : <p className="text-sm text-slate-500">Aún sin ficha.</p>
               ) : (
                 <>

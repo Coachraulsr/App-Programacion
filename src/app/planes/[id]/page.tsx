@@ -180,13 +180,13 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
       </div>
 
       <div className="flex flex-wrap items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-white">
-        <span className="text-sm font-semibold">Programa del mes:</span>
+        <span className="text-sm font-semibold">Sesiones del mes:</span>
         {meses.map((m) => (
           <Link key={m} href={`/planes/${planId}/mes/${m}`} className="rounded-md bg-white/10 px-3 py-1 text-sm hover:bg-white/20">
             {infoMes(m)?.nombre || `Mes ${m}`}
           </Link>
         ))}
-        <span className="text-xs text-slate-300">Aquí creas la ficha de cada mes: calentamiento, bloques, S1–S4 y plano de sala.</span>
+        <span className="text-xs text-slate-300">Se generan solas con los ejercicios del plan; ahí pones series, prog-reg, calentamiento y plano.</span>
       </div>
 
       <datalist id="lista-ejercicios">{d.ejercicios.map((e) => <option key={e.id} value={e.nombre} />)}</datalist>
