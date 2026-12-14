@@ -13,13 +13,19 @@ entrenadores. Pensada desde el principio para varios centros.
 
 ## Estado
 
-Fase 0: base técnica y modelo de datos (multi-centro y todo configurable: modelos, huecos, bloques, checklist y plano de sala) en
-`supabase/migrations/0001_esquema_inicial.sql`. Pendiente de ajustar con las
-bases de datos actuales de HMA.
+- Fase 1 (hecha): planes de varios meses por patrones (modelos, huecos y meses editables, checklist configurable), biblioteca de ejercicios e importación de los datos de HMA.
+- Siguiente: programa del mes, plano de sala y ficha para el equipo.
+
+## Base de datos
+
+Ejecutar en orden, en el SQL Editor de Supabase, los archivos de `supabase/migrations/`.
 
 ## Arrancar en local
 
 ```bash
+cp .env.example .env.local   # y rellenar con la URL y la publishable key de Supabase
 npm install
 npm run dev
 ```
+
+Los datos de HMA se regeneran con `python3 scripts/generar_seed_hma.py <carpeta con forca.json, model.json, setdes.json>`.

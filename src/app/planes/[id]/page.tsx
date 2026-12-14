@@ -1,0 +1,395 @@
+"use client";
+import { useParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import Shell from "@/components/Shell";
+import { supabase } from "@/lib/supabase";
+import type { Celda, Centro, Ejercicio, Hueco, Modelo, Patron, Plan, PlanMes, Regla } from "@/lib/tipos";
+
+export default function PaginaPlan() {
+  return (
+    <Suspense fallback={<p className="p-8 text-sm text-slate-500">Cargando…</p>}>
+      <ConParams />
+    </Suspense>
+  );
+}
+
+function ConParams() {
+  const { id } = useParams<{ id: string }>();
+  return <Shell>{(centro) => <EditorPlan centro={centro} planId={id} />}</Shell>;
+}
+
+type Datos = {
+  plan: Plan; meses: PlanMes[]; modelos: Modelo[]; huecos: Hueco[]; celdas: Celda[];
+  reglas: Regla[]; patrones: Patron[]; ejercicios: Ejercicio[];
+};
+
+function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
+  const [d, setD] = useState<Datos | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const editor = centro.rol !== "entrenador";
+
+  const cargar = useCallback(async () => {
+    const [plan, meses, modelos, reglas, patrones, ejercicios] = await Promise.all([
+      supabase.from("planes").select("*").eq("id", planId).single(),
+      supabase.from("plan_meses").select("*").eq("plan_id", planId).order("mes"),
+      supabase.from("modelos").select("*").eq("plan_id", planId).order("orden"),
+      supabase.from("checklist_reglas").select("*").eq("plan_id", planId).order("orden"),
+      supabase.from("patrones").select("*").eq("centro_id", centro.id).order("orden"),
+      supabase.from("ejercicios").select("id, nombre, patron_id, lateralidad").eq("centro_id", centro.id).order("nombre"),
+    ]);
+    if (plan.error) { setError(plan.error.message); return; }
+    const idsModelos = (modelos.data ?? []).map((m) => m.id);
+    const huecos = idsModelos.length
+      ? (await supabase.from("huecos").select("*").in("modelo_id", idsModelos).order("orden")).data ?? [] : [];
+    const idsHuecos = huecos.map((h) => h.id);
+    const celdas = idsHuecos.length
+      ? (await supabase.from("plan_celdas").select("*").in("hueco_id", idsHuecos)).data ?? [] : [];
+    setD({ plan: plan.data, meses: meses.data ?? [], modelos: modelos.data ?? [], huecos, celdas,
+      reglas: reglas.data ?? [], patrones: patrones.data ?? [], ejercicios: ejercicios.data ?? [] });
+  }, [planId, centro.id]);
+
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial de datos
+  useEffect(() => { cargar(); }, [cargar]);
+
+  if (error) return <p className="text-sm text-red-600">{error}</p>;
+  if (!d) return <p className="text-sm text-slate-500">Cargando plan…</p>;
+
+  const set = (cambio: Partial<Datos>) => setD({ ...d, ...cambio });
+  const ok = (r: { error: { message: string } | null }) => { if (r.error) alert(r.error.message); };
+
+  // ── Plan y meses ──
+  async function guardarPlan(campo: keyof Plan, valor: string | number) {
+    set({ plan: { ...d!.plan, [campo]: valor } });
+    ok(await supabase.from("planes").update({ [campo]: valor }).eq("id", planId));
+  }
+  async function guardarMes(mes: number, campo: keyof PlanMes, valor: string) {
+    set({ meses: d!.meses.map((m) => (m.mes === mes ? { ...m, [campo]: valor } : m)) });
+    ok(await supabase.from("plan_meses").upsert({ plan_id: planId, mes, [campo]: valor }));
+  }
+  async function cambiarNumMeses(n: number) {
+    if (n < 1 || n > 12) return;
+    if (n < d!.plan.num_meses && !confirm(`Se quitará el mes ${d!.plan.num_meses} y lo que tenga. ¿Seguir?`)) return;
+    await supabase.from("planes").update({ num_meses: n }).eq("id", planId);
+    if (n > d!.plan.num_meses) await supabase.from("plan_meses").upsert({ plan_id: planId, mes: n, nombre: `Mes ${n}` });
+    else {
+      await supabase.from("plan_meses").delete().eq("plan_id", planId).gt("mes", n);
+      const ids = d!.huecos.map((h) => h.id);
+      if (ids.length) await supabase.from("plan_celdas").delete().in("hueco_id", ids).gt("mes", n);
+    }
+    cargar();
+  }
+
+  // ── Modelos y huecos ──
+  async function nuevoModelo() {
+    const nombre = prompt("Nombre del modelo", `Modelo ${String.fromCharCode(65 + d!.modelos.length)}`);
+    if (!nombre) return;
+    const { data, error } = await supabase.from("modelos").insert({ plan_id: planId, nombre, orden: d!.modelos.length }).select().single();
+    if (error) return alert(error.message);
+    await supabase.from("huecos").insert(Array.from({ length: 9 }, (_, i) => ({ modelo_id: data.id, orden: i, etiqueta: "" })));
+    cargar();
+  }
+  async function guardarModelo(m: Modelo, campo: "nombre" | "dias", valor: string) {
+    set({ modelos: d!.modelos.map((x) => (x.id === m.id ? { ...x, [campo]: valor } : x)) });
+    ok(await supabase.from("modelos").update({ [campo]: valor }).eq("id", m.id));
+  }
+  async function borrarModelo(m: Modelo) {
+    if (!confirm(`¿Borrar ${m.nombre} y todo su contenido?`)) return;
+    await supabase.from("modelos").delete().eq("id", m.id); cargar();
+  }
+  async function nuevoHueco(m: Modelo) {
+    const orden = d!.huecos.filter((h) => h.modelo_id === m.id).length;
+    ok(await supabase.from("huecos").insert({ modelo_id: m.id, orden, etiqueta: "" })); cargar();
+  }
+  async function borrarHueco(h: Hueco) {
+    if (!confirm("¿Quitar esta fila?")) return;
+    await supabase.from("huecos").delete().eq("id", h.id); cargar();
+  }
+  async function moverHueco(h: Hueco, dir: -1 | 1) {
+    const lista = d!.huecos.filter((x) => x.modelo_id === h.modelo_id).sort((a, b) => a.orden - b.orden);
+    const i = lista.findIndex((x) => x.id === h.id), j = i + dir;
+    if (j < 0 || j >= lista.length) return;
+    [lista[i], lista[j]] = [lista[j], lista[i]];
+    await Promise.all(lista.map((x, k) => supabase.from("huecos").update({ orden: k }).eq("id", x.id)));
+    cargar();
+  }
+  async function guardarEtiqueta(h: Hueco, etiqueta: string) {
+    set({ huecos: d!.huecos.map((x) => (x.id === h.id ? { ...x, etiqueta } : x)) });
+    ok(await supabase.from("huecos").update({ etiqueta }).eq("id", h.id));
+  }
+
+  // ── Celdas ──
+  async function guardarCelda(h: Hueco, mes: number, cambio: Partial<Celda>) {
+    const actual = d!.celdas.find((c) => c.hueco_id === h.id && c.mes === mes)
+      ?? { hueco_id: h.id, mes, patron_id: null, texto: null, ejercicio_id: null };
+    const nueva = { ...actual, ...cambio };
+    set({ celdas: [...d!.celdas.filter((c) => !(c.hueco_id === h.id && c.mes === mes)), nueva] });
+    ok(await supabase.from("plan_celdas").upsert(nueva));
+  }
+  async function elegirEjercicio(h: Hueco, mes: number, nombre: string, patronId: string | null) {
+    const limpio = nombre.trim();
+    if (!limpio) return guardarCelda(h, mes, { ejercicio_id: null });
+    let ej = d!.ejercicios.find((e) => e.nombre.toLowerCase() === limpio.toLowerCase());
+    if (!ej) {
+      const { data, error } = await supabase.from("ejercicios")
+        .insert({ centro_id: centro.id, nombre: limpio, patron_id: patronId }).select("id, nombre, patron_id, lateralidad").single();
+      if (error) return alert(error.message);
+      ej = data;
+      const lista = [...d!.ejercicios, data].sort((a, b) => a.nombre.localeCompare(b.nombre));
+      const actual = d!.celdas.find((c) => c.hueco_id === h.id && c.mes === mes)
+        ?? { hueco_id: h.id, mes, patron_id: patronId, texto: null, ejercicio_id: null };
+      const nueva = { ...actual, ejercicio_id: data.id };
+      setD({ ...d!, ejercicios: lista, celdas: [...d!.celdas.filter((c) => !(c.hueco_id === h.id && c.mes === mes)), nueva] });
+      ok(await supabase.from("plan_celdas").upsert(nueva));
+      return;
+    }
+    guardarCelda(h, mes, { ejercicio_id: ej.id });
+  }
+
+  // ── Checklist ──
+  async function nuevaRegla() {
+    const marca = prompt("Marca a vigilar (p. ej. S&G, Heel Off)");
+    if (!marca) return;
+    ok(await supabase.from("checklist_reglas").insert({ plan_id: planId, marca, minimo: 1, orden: d!.reglas.length })); cargar();
+  }
+  async function guardarRegla(r: Regla, cambio: Partial<Regla>) {
+    set({ reglas: d!.reglas.map((x) => (x.id === r.id ? { ...x, ...cambio } : x)) });
+    ok(await supabase.from("checklist_reglas").update(cambio).eq("id", r.id));
+  }
+  async function borrarRegla(r: Regla) {
+    await supabase.from("checklist_reglas").delete().eq("id", r.id); cargar();
+  }
+
+  const meses = Array.from({ length: d.plan.num_meses }, (_, i) => i + 1);
+  const infoMes = (m: number) => d.meses.find((x) => x.mes === m);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center gap-3">
+        <input className="campo max-w-md text-xl font-semibold" value={d.plan.nombre} disabled={!editor}
+          onChange={(e) => set({ plan: { ...d.plan, nombre: e.target.value } })}
+          onBlur={(e) => guardarPlan("nombre", e.target.value)} />
+        {editor && (
+          <span className="flex items-center gap-1 text-sm text-slate-600">
+            Meses:
+            <button className="boton-mini" onClick={() => cambiarNumMeses(d.plan.num_meses - 1)}>−</button>
+            {d.plan.num_meses}
+            <button className="boton-mini" onClick={() => cambiarNumMeses(d.plan.num_meses + 1)}>+</button>
+          </span>
+        )}
+      </div>
+
+      <datalist id="lista-ejercicios">{d.ejercicios.map((e) => <option key={e.id} value={e.nombre} />)}</datalist>
+
+      <div className="grid gap-6 xl:grid-cols-[1fr_260px]">
+        <div className="space-y-6 overflow-x-auto">
+          {/* Cabecera de meses */}
+          <Tabla meses={meses} titulo="Meses">
+            {(["nombre", "estructura", "tematica"] as const).map((campo) => (
+              <tr key={campo} className="border-t border-slate-100">
+                <th className="w-44 px-2 py-1 text-left text-xs font-medium text-slate-500">
+                  {campo === "nombre" ? "Mes" : campo === "estructura" ? "Estructura" : "Temática"}
+                </th>
+                {meses.map((m) => (
+                  <td key={m} className="px-1">
+                    <input className="campo" disabled={!editor} value={infoMes(m)?.[campo] ?? ""}
+                      onChange={(e) => set({ meses: upsertMes(d.meses, planId, m, campo, e.target.value) })}
+                      onBlur={(e) => guardarMes(m, campo, e.target.value)} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </Tabla>
+
+          {d.modelos.map((mod) => {
+            const huecos = d.huecos.filter((h) => h.modelo_id === mod.id).sort((a, b) => a.orden - b.orden);
+            return (
+              <div key={mod.id} className="rounded-xl bg-white shadow-sm">
+                <div className="flex items-center gap-2 border-b border-slate-100 px-3 py-2">
+                  <input className="campo w-40 font-semibold" disabled={!editor} value={mod.nombre}
+                    onChange={(e) => set({ modelos: d.modelos.map((x) => (x.id === mod.id ? { ...x, nombre: e.target.value } : x)) })}
+                    onBlur={(e) => guardarModelo(mod, "nombre", e.target.value)} />
+                  <input className="campo w-56 text-slate-500" placeholder="Días (p. ej. Dilluns-Dimarts)" disabled={!editor} value={mod.dias ?? ""}
+                    onChange={(e) => set({ modelos: d.modelos.map((x) => (x.id === mod.id ? { ...x, dias: e.target.value } : x)) })}
+                    onBlur={(e) => guardarModelo(mod, "dias", e.target.value)} />
+                  <span className="text-xs text-slate-400">{huecos.length} ejercicios</span>
+                  {editor && <button className="boton-mini ml-auto" onClick={() => borrarModelo(mod)}>Borrar modelo</button>}
+                </div>
+                <table className="w-full table-fixed text-sm">
+                  <thead>
+                    <tr className="text-xs text-slate-500">
+                      <th className="w-44" />
+                      {meses.map((m) => <th key={m} className="px-2 py-1 text-left font-medium">{infoMes(m)?.nombre || `Mes ${m}`}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {huecos.map((h, i) => (
+                      <tr key={h.id} className="group border-t border-slate-100 align-top">
+                        <td className="px-1 py-1">
+                          <div className="flex items-center">
+                            <span className="w-5 text-xs text-slate-400">{i + 1}</span>
+                            <input className="campo text-xs font-medium text-slate-600" placeholder="Etiqueta" disabled={!editor} value={h.etiqueta ?? ""}
+                              onChange={(e) => set({ huecos: d.huecos.map((x) => (x.id === h.id ? { ...x, etiqueta: e.target.value } : x)) })}
+                              onBlur={(e) => guardarEtiqueta(h, e.target.value)} />
+                          </div>
+                          {editor && (
+                            <div className="invisible flex gap-1 pl-5 group-hover:visible">
+                              <button className="boton-mini" onClick={() => moverHueco(h, -1)}>↑</button>
+                              <button className="boton-mini" onClick={() => moverHueco(h, 1)}>↓</button>
+                              <button className="boton-mini" onClick={() => borrarHueco(h)}>quitar</button>
+                            </div>
+                          )}
+                        </td>
+                        {meses.map((m) => {
+                          const c = d.celdas.find((x) => x.hueco_id === h.id && x.mes === m);
+                          return (
+                            <td key={m} className="px-1 py-1">
+                              <CeldaPlan celda={c} patrones={d.patrones} ejercicios={d.ejercicios} editor={editor}
+                                onPatron={(pid) => guardarCelda(h, m, { patron_id: pid })}
+                                onTexto={(t) => guardarCelda(h, m, { texto: t })}
+                                onEjercicio={(n) => elegirEjercicio(h, m, n, c?.patron_id ?? null)} />
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                    <tr className="border-t border-slate-100 bg-slate-50 text-xs">
+                      <td className="px-2 py-1 text-slate-500">Checklist</td>
+                      {meses.map((m) => (
+                        <td key={m} className="px-2 py-1">
+                          <Checklist reglas={d.reglas} nombres={huecos.map((h) => {
+                            const c = d.celdas.find((x) => x.hueco_id === h.id && x.mes === m);
+                            return d.ejercicios.find((e) => e.id === c?.ejercicio_id)?.nombre ?? "";
+                          })} />
+                        </td>
+                      ))}
+                    </tr>
+                  </tbody>
+                </table>
+                {editor && <button className="boton-mini m-2" onClick={() => nuevoHueco(mod)}>+ añadir ejercicio</button>}
+              </div>
+            );
+          })}
+          {editor && <button className="boton-sec" onClick={nuevoModelo}>+ Añadir modelo</button>}
+
+          <Tabla meses={meses} titulo="Conditioning y Tuning">
+            {(["conditioning", "tuning"] as const).map((campo) => (
+              <tr key={campo} className="border-t border-slate-100 align-top">
+                <th className="w-44 px-2 py-1 text-left text-xs font-medium text-slate-500">{campo === "conditioning" ? "Conditioning" : "Tuning"}</th>
+                {meses.map((m) => (
+                  <td key={m} className="px-1 py-1">
+                    <textarea className="campo min-h-24 resize-y" disabled={!editor} value={infoMes(m)?.[campo] ?? ""}
+                      onChange={(e) => set({ meses: upsertMes(d.meses, planId, m, campo, e.target.value) })}
+                      onBlur={(e) => guardarMes(m, campo, e.target.value)} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </Tabla>
+        </div>
+
+        <aside className="h-fit space-y-3 rounded-xl bg-white p-4 shadow-sm">
+          <h2 className="text-sm font-semibold">Checklist del plan</h2>
+          <p className="text-xs text-slate-500">Mínimo por modelo y mes. Se cuentan los ejercicios cuyo nombre incluye la marca.</p>
+          {d.reglas.map((r) => (
+            <div key={r.id} className="flex items-center gap-2">
+              <input className="campo flex-1" disabled={!editor} value={r.marca}
+                onChange={(e) => set({ reglas: d.reglas.map((x) => (x.id === r.id ? { ...x, marca: e.target.value } : x)) })}
+                onBlur={(e) => guardarRegla(r, { marca: e.target.value })} />
+              <span className="text-xs text-slate-400">x</span>
+              <input type="number" min={0} className="campo w-12" disabled={!editor} value={r.minimo}
+                onChange={(e) => guardarRegla(r, { minimo: Number(e.target.value) })} />
+              {editor && <button className="boton-mini" onClick={() => borrarRegla(r)}>✕</button>}
+            </div>
+          ))}
+          {editor && <button className="boton-mini" onClick={nuevaRegla}>+ añadir regla</button>}
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function upsertMes(lista: PlanMes[], planId: string, mes: number, campo: keyof PlanMes, valor: string): PlanMes[] {
+  const existe = lista.some((m) => m.mes === mes);
+  const base: PlanMes = { plan_id: planId, mes, nombre: null, estructura: null, tematica: null, conditioning: null, tuning: null };
+  return existe ? lista.map((m) => (m.mes === mes ? { ...m, [campo]: valor } : m)) : [...lista, { ...base, [campo]: valor }];
+}
+
+function Tabla({ meses, titulo, children }: { meses: number[]; titulo: string; children: React.ReactNode }) {
+  return (
+    <div className="rounded-xl bg-white shadow-sm">
+      <div className="border-b border-slate-100 px-3 py-2 text-sm font-semibold">{titulo}</div>
+      <table className="w-full table-fixed text-sm">
+        <colgroup><col className="w-44" />{meses.map((m) => <col key={m} />)}</colgroup>
+        <tbody>{children}</tbody>
+      </table>
+    </div>
+  );
+}
+
+function CeldaPlan({ celda, patrones, ejercicios, editor, onPatron, onTexto, onEjercicio }: {
+  celda?: Celda; patrones: Patron[]; ejercicios: Ejercicio[]; editor: boolean;
+  onPatron: (id: string | null) => void; onTexto: (t: string) => void; onEjercicio: (nombre: string) => void;
+}) {
+  const nombreEj = ejercicios.find((e) => e.id === celda?.ejercicio_id)?.nombre ?? "";
+  const [ej, setEj] = useState(nombreEj);
+  const [texto, setTexto] = useState(celda?.texto ?? "");
+  // Si el dato cambia desde fuera, se refleja en el campo.
+  const [prev, setPrev] = useState({ nombreEj, texto: celda?.texto ?? "" });
+  if (prev.nombreEj !== nombreEj || prev.texto !== (celda?.texto ?? "")) {
+    setPrev({ nombreEj, texto: celda?.texto ?? "" });
+    setEj(nombreEj); setTexto(celda?.texto ?? "");
+  }
+  const grupos = useMemo(() => {
+    const g = new Map<string, Patron[]>();
+    patrones.forEach((p) => g.set(p.grupo ?? "Otros", [...(g.get(p.grupo ?? "Otros") ?? []), p]));
+    return [...g.entries()];
+  }, [patrones]);
+  const listaId = celda?.patron_id ? `ej-${celda.patron_id}` : "lista-ejercicios";
+
+  return (
+    <div className="space-y-0.5 rounded-md bg-slate-50 p-1">
+      <select className="campo text-xs text-slate-600" disabled={!editor} value={celda?.patron_id ?? ""}
+        onChange={(e) => onPatron(e.target.value || null)}>
+        <option value="">— patrón —</option>
+        {grupos.map(([g, ps]) => (
+          <optgroup key={g} label={g}>{ps.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}</optgroup>
+        ))}
+      </select>
+      {!celda?.patron_id && (texto || editor) && (
+        <input className="campo text-xs italic text-slate-500" placeholder="nota (p. ej. Variante)" disabled={!editor}
+          value={texto} onChange={(e) => setTexto(e.target.value)} onBlur={() => texto !== (celda?.texto ?? "") && onTexto(texto)} />
+      )}
+      {celda?.patron_id && (
+        <datalist id={listaId}>
+          {ejercicios.filter((e) => e.patron_id === celda.patron_id).map((e) => <option key={e.id} value={e.nombre} />)}
+        </datalist>
+      )}
+      <input className="campo font-medium" placeholder="ejercicio" list={listaId} disabled={!editor}
+        value={ej} onChange={(e) => setEj(e.target.value)} onBlur={() => ej !== nombreEj && onEjercicio(ej)} />
+    </div>
+  );
+}
+
+function Checklist({ reglas, nombres }: { reglas: Regla[]; nombres: string[] }) {
+  return (
+    <div className="flex flex-wrap gap-1">
+      {reglas.map((r) => {
+        const n = contar(r.marca, nombres);
+        const bien = n >= r.minimo;
+        return (
+          <span key={r.id} className={`rounded px-1.5 py-0.5 ${bien ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
+            {r.marca} {n}/{r.minimo}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+function contar(marca: string, nombres: string[]) {
+  const m = marca.toLowerCase();
+  return nombres.filter((n) => {
+    const t = n.toLowerCase();
+    return t.includes(m) || (m === "heel off" && /\bho\b/.test(t));
+  }).length;
+}

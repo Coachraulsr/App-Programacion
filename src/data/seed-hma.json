@@ -1,0 +1,2320 @@
+{
+ "patrones": [
+  {
+   "nombre": "Medball lineal",
+   "grupo": "Potencia"
+  },
+  {
+   "nombre": "Medball lateral",
+   "grupo": "Potencia"
+  },
+  {
+   "nombre": "Medball variant",
+   "grupo": "Potencia"
+  },
+  {
+   "nombre": "Salt vertical",
+   "grupo": "Potencia"
+  },
+  {
+   "nombre": "Salt lateral",
+   "grupo": "Potencia"
+  },
+  {
+   "nombre": "Salt variant",
+   "grupo": "Potencia"
+  },
+  {
+   "nombre": "Anti extensió bi",
+   "grupo": "Core"
+  },
+  {
+   "nombre": "Anti extensió uni",
+   "grupo": "Core"
+  },
+  {
+   "nombre": "Anti rotació",
+   "grupo": "Core"
+  },
+  {
+   "nombre": "Anti flexió lateral",
+   "grupo": "Core"
+  },
+  {
+   "nombre": "Press vertical bi",
+   "grupo": "Empuje"
+  },
+  {
+   "nombre": "Press vertical uni",
+   "grupo": "Empuje"
+  },
+  {
+   "nombre": "Press horitzontal bi",
+   "grupo": "Empuje"
+  },
+  {
+   "nombre": "Press horitzontal uni",
+   "grupo": "Empuje"
+  },
+  {
+   "nombre": "Genoll bi",
+   "grupo": "Rodilla"
+  },
+  {
+   "nombre": "Genoll uni",
+   "grupo": "Rodilla"
+  },
+  {
+   "nombre": "Genoll asimètric",
+   "grupo": "Rodilla"
+  },
+  {
+   "nombre": "Genoll lateral",
+   "grupo": "Rodilla"
+  },
+  {
+   "nombre": "Rem vertical bi",
+   "grupo": "Tracción"
+  },
+  {
+   "nombre": "Rem vertical uni",
+   "grupo": "Tracción"
+  },
+  {
+   "nombre": "Rem horitzontal bi",
+   "grupo": "Tracción"
+  },
+  {
+   "nombre": "Rem horitzontal uni",
+   "grupo": "Tracción"
+  },
+  {
+   "nombre": "Hinge bi",
+   "grupo": "Cadera"
+  },
+  {
+   "nombre": "Hinge uni",
+   "grupo": "Cadera"
+  },
+  {
+   "nombre": "Hinge asimètric",
+   "grupo": "Cadera"
+  },
+  {
+   "nombre": "Bridge bi",
+   "grupo": "Cadera"
+  },
+  {
+   "nombre": "Bridge uni",
+   "grupo": "Cadera"
+  },
+  {
+   "nombre": "Espatlla",
+   "grupo": "Correctivo"
+  },
+  {
+   "nombre": "Turmell",
+   "grupo": "Correctivo"
+  },
+  {
+   "nombre": "Maluc",
+   "grupo": "Correctivo"
+  },
+  {
+   "nombre": "Complementari",
+   "grupo": "Correctivo"
+  },
+  {
+   "nombre": "Osteogènic canells",
+   "grupo": "Correctivo"
+  }
+ ],
+ "ejercicios": [
+  {
+   "nombre": "Body Saw",
+   "patron": "Anti extensió bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "HK Press out",
+   "patron": "Anti rotació",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Planxa lateral",
+   "patron": "Anti flexió lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "Arm bar",
+   "patron": "Complementari",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Planxa arrosegant KB",
+   "patron": "Osteogènic canells",
+   "lateralidad": null
+  },
+  {
+   "nombre": "TK Landmine 2 mans",
+   "patron": "Press vertical bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "HK landmine",
+   "patron": "Press vertical uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Press banca 2 mans",
+   "patron": "Press horitzontal bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Press banca 1 mà",
+   "patron": "Press horitzontal uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Chin up",
+   "patron": "Rem vertical bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Rem vertical politja",
+   "patron": "Rem vertical uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Rem anelles",
+   "patron": "Rem horitzontal bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Rem manuella",
+   "patron": "Rem horitzontal uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Goblet Squat",
+   "patron": "Genoll bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Step up",
+   "patron": "Genoll uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Goblet Split Squat",
+   "patron": "Genoll asimètric",
+   "lateralidad": "asimètric"
+  },
+  {
+   "nombre": "Pes mort",
+   "patron": "Hinge bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "DL asimètric",
+   "patron": "Hinge asimètric",
+   "lateralidad": "asimètric"
+  },
+  {
+   "nombre": "Hollow",
+   "patron": "Anti extensió bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "TK press out",
+   "patron": "Anti rotació",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Oblique hold",
+   "patron": "Anti flexió lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "Scapular push ups",
+   "patron": "Complementari",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Crawl shoulder taps",
+   "patron": "Osteogènic canells",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Chest Pass",
+   "patron": "Medball lineal",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Hip toss",
+   "patron": "Medball lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "Rot slam",
+   "patron": "Medball variant",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Box Jump",
+   "patron": "Salt vertical",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Lateral Bound",
+   "patron": "Salt lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "Swings",
+   "patron": "Salt variant",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Standing landmine 2 mans",
+   "patron": "Press vertical bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Standing landmine press",
+   "patron": "Press vertical uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Press banca inclinat 2 mans",
+   "patron": "Press horitzontal bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Press banca inclinat 1 mà",
+   "patron": "Press horitzontal uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Ring chin ups",
+   "patron": "Rem vertical bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Cross body vertical row",
+   "patron": "Rem vertical uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Rem amb T",
+   "patron": "Rem horitzontal bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "HK rem politja",
+   "patron": "Rem horitzontal uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Wall SQ",
+   "patron": "Genoll bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Step down",
+   "patron": "Genoll uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "RFE Split Squat",
+   "patron": "Genoll asimètric",
+   "lateralidad": "asimètric"
+  },
+  {
+   "nombre": "KB Swing",
+   "patron": "Hinge bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "SLDL",
+   "patron": "Hinge uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "DL amb cama a paret",
+   "patron": "Hinge asimètric",
+   "lateralidad": "asimètric"
+  },
+  {
+   "nombre": "Crawl 3 punts peu",
+   "patron": "Anti extensió bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "SSQ press out",
+   "patron": "Anti rotació",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Suitcase carry",
+   "patron": "Anti flexió lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "Bessó 2 cames",
+   "patron": "Complementari",
+   "lateralidad": null
+  },
+  {
+   "nombre": "High plank shoulder taps",
+   "patron": "Osteogènic canells",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Chest Pass uni",
+   "patron": "Medball lineal",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Lat chest pass",
+   "patron": "Medball lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "Rot slam Stg",
+   "patron": "Medball variant",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Hurdle Jump",
+   "patron": "Salt vertical",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Diagonal Bound",
+   "patron": "Salt lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "Swing lat",
+   "patron": "Salt variant",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Push press 2 mans",
+   "patron": "Press vertical bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Staggered landmine press",
+   "patron": "Press vertical uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Flexions",
+   "patron": "Press horitzontal bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "HK Press amb Cable",
+   "patron": "Press horitzontal uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Band assisted chin ups",
+   "patron": "Rem vertical bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Quad Vert Row",
+   "patron": "Rem vertical uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Pull over",
+   "patron": "Rem horitzontal bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Staggered rem politja",
+   "patron": "Rem horitzontal uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Front SQ",
+   "patron": "Genoll bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "SLSQ",
+   "patron": "Genoll uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "FFE Split Squat",
+   "patron": "Genoll asimètric",
+   "lateralidad": "asimètric"
+  },
+  {
+   "nombre": "KB swing 1 mà",
+   "patron": "Hinge bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Pes mort 1 cama",
+   "patron": "Hinge uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "SL press out",
+   "patron": "Anti rotació",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Bottom Up Carry",
+   "patron": "Anti flexió lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "Bessó 1 cama",
+   "patron": "Complementari",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Crawl endavant /enrere",
+   "patron": "Osteogènic canells",
+   "lateralidad": null
+  },
+  {
+   "nombre": "TK to HK with Lift",
+   "patron": "Medball variant",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Hurdle Lat Jump",
+   "patron": "Salt lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "Alternate Step Up Jump",
+   "patron": "Salt variant",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Push Press 1 mà",
+   "patron": "Press vertical uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Press banca altern",
+   "patron": "Press horitzontal bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Floor press",
+   "patron": "Press horitzontal uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "HK Hrz Cable Row Bi",
+   "patron": "Rem horitzontal bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "SSQ rem politja",
+   "patron": "Rem horitzontal uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Offset Goblet Squat HO",
+   "patron": "Genoll bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Wall SQ 1 cama",
+   "patron": "Genoll uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Lunges",
+   "patron": "Genoll asimètric",
+   "lateralidad": "asimètric"
+  },
+  {
+   "nombre": "KB swing alternant",
+   "patron": "Hinge bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Skater Squat",
+   "patron": "Hinge uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Planxa",
+   "patron": "Anti extensió bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "March press out",
+   "patron": "Anti rotació",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Landmine Twist",
+   "patron": "Anti flexió lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "Bessó 1 cama iso",
+   "patron": "Complementari",
+   "lateralidad": null
+  },
+  {
+   "nombre": "High plank to plank",
+   "patron": "Osteogènic canells",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Split Squat Slam",
+   "patron": "Medball variant",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Lateral Box Jump",
+   "patron": "Salt lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "10m sled sprint",
+   "patron": "Salt variant",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Bottom Up Press",
+   "patron": "Press vertical uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Press banca inclinat altern",
+   "patron": "Press horitzontal bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "HK bottom up press",
+   "patron": "Press horitzontal uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "SL rem politja",
+   "patron": "Rem horitzontal uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Suitcase SSQ",
+   "patron": "Genoll asimètric",
+   "lateralidad": "asimètric"
+  },
+  {
+   "nombre": "Cable SLDL",
+   "patron": "Hinge uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Planxa flexió maluc",
+   "patron": "Anti extensió bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Lateral walk press out",
+   "patron": "Anti rotació",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Grip carry",
+   "patron": "Anti flexió lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "Bessó wall drill",
+   "patron": "Complementari",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Planxa pujant a calaix",
+   "patron": "Osteogènic canells",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Clock bound",
+   "patron": "Salt lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "90º broad jump",
+   "patron": "Salt variant",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Cable row + vertical press",
+   "patron": "Press vertical uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Staggered press cable",
+   "patron": "Press horitzontal uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Rem anella 1 mà",
+   "patron": "Rem horitzontal uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "SSQ heel off",
+   "patron": "Genoll asimètric",
+   "lateralidad": "asimètric"
+  },
+  {
+   "nombre": "Bar SLDL",
+   "patron": "Hinge uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Planxa arrosegant",
+   "patron": "Anti extensió bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "KB chop&lift",
+   "patron": "Anti rotació",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Rack carry",
+   "patron": "Anti flexió lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "KB Hip flexion",
+   "patron": "Complementari",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Renegade row",
+   "patron": "Osteogènic canells",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Diagonal Hurdle Jump",
+   "patron": "Salt lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "Sandbag Deadlift to clean",
+   "patron": "Salt variant",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Contralateral Hip Lift Press",
+   "patron": "Press horitzontal uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Rem arquer",
+   "patron": "Rem horitzontal uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Lunge Enrere",
+   "patron": "Hinge uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Planxa allunyant mans",
+   "patron": "Anti extensió bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "HK Chop cable",
+   "patron": "Anti rotació",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Farmer carry",
+   "patron": "Anti flexió lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "HK bottom up iso",
+   "patron": "Complementari",
+   "lateralidad": null
+  },
+  {
+   "nombre": "90º Box Jump Turn",
+   "patron": "Salt lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "Stepping Uni Cable Press",
+   "patron": "Press horitzontal uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Incline Stg Cable Row",
+   "patron": "Rem horitzontal uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "SQ lateral",
+   "patron": "Genoll asimètric",
+   "lateralidad": "asimètric"
+  },
+  {
+   "nombre": "Sliding lunge enrere",
+   "patron": "Hinge uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Crawl caminat endavant - enrere-costat",
+   "patron": "Anti extensió bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Standing chop cable",
+   "patron": "Anti rotació",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Star plank",
+   "patron": "Anti flexió lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "TGU: fins a colze",
+   "patron": "Complementari",
+   "lateralidad": null
+  },
+  {
+   "nombre": "SQ lateral heel off",
+   "patron": "Genoll asimètric",
+   "lateralidad": "asimètric"
+  },
+  {
+   "nombre": "Sit up uni",
+   "patron": "Anti extensió bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "SSQ chop cable",
+   "patron": "Anti rotació",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Front Rack Uni Carry",
+   "patron": "Anti flexió lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "Carry KB bottom up 90º",
+   "patron": "Complementari",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Lateral Lunge",
+   "patron": "Genoll lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "Lunge lateral",
+   "patron": "Genoll asimètric",
+   "lateralidad": "asimètric"
+  },
+  {
+   "nombre": "Sit up",
+   "patron": "Anti extensió bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "HK lift cable",
+   "patron": "Anti rotació",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Supine KB Pullover",
+   "patron": "Complementari",
+   "lateralidad": null
+  },
+  {
+   "nombre": "SQ lateral slider",
+   "patron": "Genoll asimètric",
+   "lateralidad": "asimètric"
+  },
+  {
+   "nombre": "Ankle Rock Plank",
+   "patron": "Anti extensió bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "SSQ lift cable",
+   "patron": "Anti rotació",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Lunge lateral heel off",
+   "patron": "Genoll asimètric",
+   "lateralidad": "asimètric"
+  },
+  {
+   "nombre": "Leg curl",
+   "patron": "Bridge bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Pont de glutis foam 1 cama",
+   "patron": "Bridge uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Wall Uni Bridge Heel Lift",
+   "patron": "Hinge asimètric",
+   "lateralidad": "asimètric"
+  },
+  {
+   "nombre": "Ring Fallout",
+   "patron": "Anti extensió bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Halo",
+   "patron": "Complementari",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Pont de glutis foam 2",
+   "patron": "Bridge bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Leg Curl Uni",
+   "patron": "Bridge uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Hip flexor plank (Prone Jess)",
+   "patron": "Anti extensió bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "TK Horizontal Chop",
+   "patron": "Anti rotació",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Hip hike",
+   "patron": "Complementari",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Iso SSQ",
+   "patron": "Genoll asimètric",
+   "lateralidad": "asimètric"
+  },
+  {
+   "nombre": "Pont de glutis banc",
+   "patron": "Bridge bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Pont Gluti Unilateral",
+   "patron": "Bridge uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Bear Crawl Slider",
+   "patron": "Anti extensió bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Standing Cable Rot + Stop",
+   "patron": "Anti rotació",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Standing Banded Hip Flex",
+   "patron": "Complementari",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Diagonal Step Down",
+   "patron": "Genoll asimètric",
+   "lateralidad": "asimètric"
+  },
+  {
+   "nombre": "Pont de glutis terra",
+   "patron": "Bridge bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Wide bridge iso 1 leg",
+   "patron": "Bridge uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Wide bridge iso",
+   "patron": "Bridge bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Wide bridge iso caminat",
+   "patron": "Bridge uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Low box bridge iso",
+   "patron": "Bridge bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Low box bridge iso 1 leg",
+   "patron": "Bridge uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Single-leg KB orbit",
+   "patron": "Osteogènic canells",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Cable deadbug",
+   "patron": "Anti extensió bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "open Step Chop",
+   "patron": "Anti rotació",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Calf Raise 2 to 1",
+   "patron": "Turmell",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Calf Raise bi pilota",
+   "patron": "Turmell",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Press out to shoulder flexion",
+   "patron": "Anti extensió bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Quadruped banded hip extension (SLIDER?)",
+   "patron": "Anti extensió bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "HK Windmill",
+   "patron": "Maluc",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Add Ring",
+   "patron": "Maluc",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Scapular Pull Ups",
+   "patron": "Espatlla",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Foam Roll out",
+   "patron": "Espatlla",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Sp Squat Hold Chest Pass",
+   "patron": "Medball lineal",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Stepping Chest Pass",
+   "patron": "Medball lineal",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Swing Uni",
+   "patron": "Medball variant",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Stepping Hip Toss",
+   "patron": "Medball lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "Box Jump 2 a 1",
+   "patron": "Salt vertical",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Box Hop",
+   "patron": "Salt vertical",
+   "lateralidad": null
+  },
+  {
+   "nombre": "45º bound",
+   "patron": "Salt lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "Bear Crawl",
+   "patron": "Anti extensió bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "KB Pull Through",
+   "patron": "Anti extensió bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Step Up-Down Plank",
+   "patron": "Anti extensió uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Frontal Plank KB push-pull",
+   "patron": "Anti extensió uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Incline Bench Press Uni",
+   "patron": "Press vertical uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "HK Landmine Press Uni",
+   "patron": "Press vertical uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "HK uni Cable Press",
+   "patron": "Press horitzontal uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Hip Lift Press Uni",
+   "patron": "Press horitzontal uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Goblet Squat S&G",
+   "patron": "Genoll bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "KB Offset Squat",
+   "patron": "Genoll bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Step Up S&G",
+   "patron": "Genoll uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Split Squat to Clean",
+   "patron": "Genoll uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Lateral Plank",
+   "patron": "Anti flexió lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "HK Inline Press Out",
+   "patron": "Anti rotació",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Anti-rotation march",
+   "patron": "Anti rotació",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Ring Row",
+   "patron": "Rem horitzontal bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Ring Row 2 a 1",
+   "patron": "Rem horitzontal bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Chin Ups",
+   "patron": "Rem vertical bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Cable Pullover",
+   "patron": "Rem vertical bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Hip Lift Foam Hold",
+   "patron": "Bridge uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Hip Lift Uni S&G",
+   "patron": "Bridge uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Lateral KB Stg Deadlift",
+   "patron": "Hinge uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Heel Raise Uni",
+   "patron": "Turmell",
+   "lateralidad": null
+  },
+  {
+   "nombre": "TK Halo",
+   "patron": "Espatlla",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Sp Squat Hold Side Toss",
+   "patron": "Medball lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "Stepping Side Toss",
+   "patron": "Medball lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "Stg OH Throw",
+   "patron": "Medball variant",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Sandbag DL to Clean",
+   "patron": "Medball variant",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Banded Dead Bug",
+   "patron": "Anti extensió uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Flexions S&G",
+   "patron": "Press horitzontal bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Flexions 5\"",
+   "patron": "Press horitzontal bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "HK Landmine Press bi",
+   "patron": "Press vertical bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Cable Row + Press",
+   "patron": "Press vertical bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Lateral Squat Hold",
+   "patron": "Genoll lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "1 leg squat S&G",
+   "patron": "Genoll uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "HK Horizontal Chop",
+   "patron": "Anti rotació",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Stand Horiz Chop Straight",
+   "patron": "Anti rotació",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Lateral Plank DB Raise",
+   "patron": "Anti flexió lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "Seated Vertical Row Uni",
+   "patron": "Rem vertical uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Quad Row Uni S&G",
+   "patron": "Rem vertical uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "HK Cable Row Uni",
+   "patron": "Rem horitzontal uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Wide Bridge Iso KB Pullover",
+   "patron": "Bridge bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Hip Lift Uni",
+   "patron": "Bridge bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Heel Off Farmer Carry",
+   "patron": "Turmell",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Stand Band Hip Flex HO",
+   "patron": "Maluc",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Calf raise Uni",
+   "patron": "Turmell",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Swing",
+   "patron": "Medball variant",
+   "lateralidad": null
+  },
+  {
+   "nombre": "TK to HK Lift",
+   "patron": "Medball variant",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Standing Rot Chest Pass",
+   "patron": "Medball variant",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Slam to Side Toss",
+   "patron": "Medball variant",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Standing OH Throw",
+   "patron": "Salt variant",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Alternate Step Jump",
+   "patron": "Salt variant",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Split Squat Jumps",
+   "patron": "Salt variant",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Front Rack Carry",
+   "patron": "Anti flexió lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "Carry Front-Suitcase",
+   "patron": "Anti flexió lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "Plank Arm Raise",
+   "patron": "Anti extensió uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Press de banca",
+   "patron": "Press horitzontal bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Press de Banca 5\"",
+   "patron": "Press horitzontal bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "DB Bench Press Uni",
+   "patron": "Press horitzontal uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Alternate DB Bench Press",
+   "patron": "Press horitzontal uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Split Squat Hold",
+   "patron": "Genoll uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Lunge Endavant",
+   "patron": "Genoll uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Lateral Squat",
+   "patron": "Genoll lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "Lateral Lunge Clean DB",
+   "patron": "Genoll lateral",
+   "lateralidad": "lateral"
+  },
+  {
+   "nombre": "HK Chop",
+   "patron": "Anti rotació",
+   "lateralidad": null
+  },
+  {
+   "nombre": "HK Lift",
+   "patron": "Anti rotació",
+   "lateralidad": null
+  },
+  {
+   "nombre": "TK Landmine Twist",
+   "patron": "Anti rotació",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Step Up press out",
+   "patron": "Anti rotació",
+   "lateralidad": null
+  },
+  {
+   "nombre": "DB Row",
+   "patron": "Rem horitzontal uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Stg Cable Row",
+   "patron": "Rem horitzontal uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "HK Cross Vertical Row",
+   "patron": "Rem vertical uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "HK X Pulldown",
+   "patron": "Rem vertical uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Stg Deadlift S&G",
+   "patron": "Hinge uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "1 leg wall Deadlift",
+   "patron": "Hinge uni",
+   "lateralidad": "unilateral"
+  },
+  {
+   "nombre": "Pes Mort S&G",
+   "patron": "Hinge bi",
+   "lateralidad": "bilateral"
+  },
+  {
+   "nombre": "Calf Raise Uni ISO",
+   "patron": "Turmell",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Seated Hip Flex Hold",
+   "patron": "Maluc",
+   "lateralidad": null
+  }
+ ],
+ "plan": {
+  "nombre": "SET-DES 2026",
+  "tipo": "grupo",
+  "fecha_inicio": "2026-09-01",
+  "num_meses": 4,
+  "meses": [
+   {
+    "mes": 1,
+    "nombre": "Setembre",
+    "estructura": "3-3-3",
+    "tematica": "Isos",
+    "conditioning": "Airbike 10/20 x8\nRun 6x20m x8\nTrineu Empènyer 4x20m 20\"",
+    "tuning": "Biceps paret x10\nTríceps terra x10"
+   },
+   {
+    "mes": 2,
+    "nombre": "Octubre",
+    "estructura": "3-3-12'",
+    "tematica": "Exc",
+    "conditioning": "Airbike 20/10 x8\nRun 8x20m x6\nTrineu Empènyer-Tirar 4x20m 20\"\nMetcon Swing Altern-Step Up Jump-Pull Through KB Plank (10-8-6-4) 20\" de descans",
+    "tuning": "Bíceps paret 5-5-5 parcials\nTríceps terra 5-5-5 parcials"
+   },
+   {
+    "mes": 3,
+    "nombre": "Novembre",
+    "estructura": "3-3-3",
+    "tematica": "Pausas",
+    "conditioning": "Airbike 90-60-45-30-15\" amb 30\" de descans\nAirbike 10-15 cal x4 amb 30\" de descans\nRun 90-60-45-30-15\" amb 30\" de descans\nTrineu Empènyer 3-2-2-1 20\" de descans",
+    "tuning": "Bíceps paret 15\" iso 90º + 10 reps\nTríceps de peu 15\" iso 90º + 10 reps"
+   },
+   {
+    "mes": 4,
+    "nombre": "Desembre",
+    "estructura": "2-3-14'",
+    "tematica": "Cadenes - metabòlic",
+    "conditioning": "Airbike 30/30 x6\nAirbike 15/15 x8\nCalories 15-10-10-5\nRun Líneas x8 20\" de descans\nTrineu Lateral 4x20m 20\"\nMetcon Inchworm-KB Swing-Thruster (10-20-10 -2 reps fins 4-8-4) 20\" descans",
+    "tuning": "Biceps Drop set 10 reps x3\nTríceps Drop set 10 reps x3"
+   }
+  ],
+  "checklist": [
+   {
+    "marca": "S&G",
+    "minimo": 2
+   },
+   {
+    "marca": "Objectiu del mes",
+    "minimo": 3
+   },
+   {
+    "marca": "Heel Off",
+    "minimo": 2
+   },
+   {
+    "marca": "Osteogènic",
+    "minimo": 2
+   }
+  ],
+  "modelos": [
+   {
+    "nombre": "Modelo A",
+    "dias": "Dilluns-Dimarts",
+    "huecos": [
+     {
+      "etiqueta": "Medball",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Medball lineal",
+        "texto": null,
+        "ejercicio": "Sp Squat Hold Chest Pass"
+       },
+       {
+        "mes": 2,
+        "patron": "Medball lineal",
+        "texto": null,
+        "ejercicio": "Stepping Chest Pass"
+       },
+       {
+        "mes": 3,
+        "patron": "Medball variant",
+        "texto": null,
+        "ejercicio": "Swing Uni"
+       },
+       {
+        "mes": 4,
+        "patron": "Medball lateral",
+        "texto": null,
+        "ejercicio": "Stepping Hip Toss"
+       }
+      ]
+     },
+     {
+      "etiqueta": "Salt",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Salt vertical",
+        "texto": null,
+        "ejercicio": "Box Jump 2 a 1"
+       },
+       {
+        "mes": 2,
+        "patron": "Salt vertical",
+        "texto": null,
+        "ejercicio": "Box Hop"
+       },
+       {
+        "mes": 3,
+        "patron": "Salt variant",
+        "texto": null,
+        "ejercicio": "90º broad jump"
+       },
+       {
+        "mes": 4,
+        "patron": "Salt lateral",
+        "texto": null,
+        "ejercicio": "45º bound"
+       }
+      ]
+     },
+     {
+      "etiqueta": "Core",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Anti extensió bi",
+        "texto": null,
+        "ejercicio": "Bear Crawl"
+       },
+       {
+        "mes": 2,
+        "patron": "Anti extensió bi",
+        "texto": null,
+        "ejercicio": "KB Pull Through"
+       },
+       {
+        "mes": 3,
+        "patron": "Anti extensió uni",
+        "texto": null,
+        "ejercicio": "Step Up-Down Plank"
+       },
+       {
+        "mes": 4,
+        "patron": "Anti extensió uni",
+        "texto": null,
+        "ejercicio": "Frontal Plank KB push-pull"
+       }
+      ]
+     },
+     {
+      "etiqueta": "Empuje",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Press vertical uni",
+        "texto": null,
+        "ejercicio": "Incline Bench Press Uni"
+       },
+       {
+        "mes": 2,
+        "patron": "Press vertical uni",
+        "texto": null,
+        "ejercicio": "HK Landmine Press Uni"
+       },
+       {
+        "mes": 3,
+        "patron": "Press horitzontal uni",
+        "texto": null,
+        "ejercicio": "HK uni Cable Press"
+       },
+       {
+        "mes": 4,
+        "patron": "Press horitzontal uni",
+        "texto": null,
+        "ejercicio": "Hip Lift Press Uni"
+       }
+      ]
+     },
+     {
+      "etiqueta": "Rodilla",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Genoll bi",
+        "texto": null,
+        "ejercicio": "Goblet Squat S&G"
+       },
+       {
+        "mes": 2,
+        "patron": "Genoll bi",
+        "texto": null,
+        "ejercicio": "KB Offset Squat"
+       },
+       {
+        "mes": 3,
+        "patron": "Genoll uni",
+        "texto": null,
+        "ejercicio": "Step Up S&G"
+       },
+       {
+        "mes": 4,
+        "patron": "Genoll uni",
+        "texto": null,
+        "ejercicio": "Split Squat to Clean"
+       }
+      ]
+     },
+     {
+      "etiqueta": "Core",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Anti flexió lateral",
+        "texto": null,
+        "ejercicio": "Lateral Plank"
+       },
+       {
+        "mes": 2,
+        "patron": "Anti flexió lateral",
+        "texto": null,
+        "ejercicio": "Star plank"
+       },
+       {
+        "mes": 3,
+        "patron": "Anti rotació",
+        "texto": null,
+        "ejercicio": "HK Inline Press Out"
+       },
+       {
+        "mes": 4,
+        "patron": "Anti rotació",
+        "texto": null,
+        "ejercicio": "Anti-rotation march"
+       }
+      ]
+     },
+     {
+      "etiqueta": "Tracción",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Rem horitzontal bi",
+        "texto": null,
+        "ejercicio": "Ring Row"
+       },
+       {
+        "mes": 2,
+        "patron": "Rem horitzontal bi",
+        "texto": null,
+        "ejercicio": "Ring Row 2 a 1"
+       },
+       {
+        "mes": 3,
+        "patron": "Rem vertical bi",
+        "texto": null,
+        "ejercicio": "Chin Ups"
+       },
+       {
+        "mes": 4,
+        "patron": "Rem vertical bi",
+        "texto": null,
+        "ejercicio": "Cable Pullover"
+       }
+      ]
+     },
+     {
+      "etiqueta": "Cadera",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Bridge uni",
+        "texto": null,
+        "ejercicio": "Hip Lift Foam Hold"
+       },
+       {
+        "mes": 2,
+        "patron": "Bridge uni",
+        "texto": null,
+        "ejercicio": "Hip Lift Uni S&G"
+       },
+       {
+        "mes": 3,
+        "patron": "Hinge uni",
+        "texto": null,
+        "ejercicio": "SLDL"
+       },
+       {
+        "mes": 4,
+        "patron": "Hinge uni",
+        "texto": null,
+        "ejercicio": "Lateral KB Stg Deadlift"
+       }
+      ]
+     },
+     {
+      "etiqueta": "Correctivo",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Espatlla",
+        "texto": null,
+        "ejercicio": "HK bottom up press"
+       },
+       {
+        "mes": 2,
+        "patron": "Turmell",
+        "texto": null,
+        "ejercicio": "Heel Raise Uni"
+       },
+       {
+        "mes": 3,
+        "patron": "Maluc",
+        "texto": null,
+        "ejercicio": "Add Ring"
+       },
+       {
+        "mes": 4,
+        "patron": "Espatlla",
+        "texto": null,
+        "ejercicio": "TK Halo"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nombre": "Modelo B",
+    "dias": "Dimecres-Dijous",
+    "huecos": [
+     {
+      "etiqueta": "Medball",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Medball lateral",
+        "texto": null,
+        "ejercicio": "Sp Squat Hold Side Toss"
+       },
+       {
+        "mes": 2,
+        "patron": "Medball lateral",
+        "texto": null,
+        "ejercicio": "Stepping Side Toss"
+       },
+       {
+        "mes": 3,
+        "patron": "Medball variant",
+        "texto": null,
+        "ejercicio": "Stg OH Throw"
+       },
+       {
+        "mes": 4,
+        "patron": "Medball variant",
+        "texto": null,
+        "ejercicio": "Sandbag DL to Clean"
+       }
+      ]
+     },
+     {
+      "etiqueta": "Salt",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Salt lateral",
+        "texto": null,
+        "ejercicio": "Lateral Box Jump"
+       },
+       {
+        "mes": 2,
+        "patron": "Salt lateral",
+        "texto": null,
+        "ejercicio": "Diagonal Bound"
+       },
+       {
+        "mes": 3,
+        "patron": "Salt variant",
+        "texto": null,
+        "ejercicio": "Hurdle Jump"
+       },
+       {
+        "mes": 4,
+        "patron": "Salt variant",
+        "texto": null,
+        "ejercicio": "Alternate Step Up Jump"
+       }
+      ]
+     },
+     {
+      "etiqueta": "Core",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Anti extensió uni",
+        "texto": null,
+        "ejercicio": "Banded Dead Bug"
+       },
+       {
+        "mes": 2,
+        "patron": "Anti extensió uni",
+        "texto": null,
+        "ejercicio": "Sit up uni"
+       },
+       {
+        "mes": 3,
+        "patron": "Anti extensió bi",
+        "texto": null,
+        "ejercicio": "Bear Crawl Slider"
+       },
+       {
+        "mes": 4,
+        "patron": "Anti extensió bi",
+        "texto": null,
+        "ejercicio": "Body Saw"
+       }
+      ]
+     },
+     {
+      "etiqueta": "Empuje",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Press horitzontal bi",
+        "texto": null,
+        "ejercicio": "Flexions S&G"
+       },
+       {
+        "mes": 2,
+        "patron": "Press horitzontal bi",
+        "texto": null,
+        "ejercicio": "Flexions 5\""
+       },
+       {
+        "mes": 3,
+        "patron": "Press vertical bi",
+        "texto": null,
+        "ejercicio": "HK Landmine Press bi"
+       },
+       {
+        "mes": 4,
+        "patron": "Press vertical bi",
+        "texto": null,
+        "ejercicio": "Cable Row + Press"
+       }
+      ]
+     },
+     {
+      "etiqueta": "Rodilla",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Genoll lateral",
+        "texto": null,
+        "ejercicio": "Lateral Squat Hold"
+       },
+       {
+        "mes": 2,
+        "patron": "Genoll lateral",
+        "texto": null,
+        "ejercicio": "Lateral Lunge"
+       },
+       {
+        "mes": 3,
+        "patron": "Genoll uni",
+        "texto": null,
+        "ejercicio": "RFE Split Squat"
+       },
+       {
+        "mes": 4,
+        "patron": "Genoll uni",
+        "texto": null,
+        "ejercicio": "1 leg squat S&G"
+       }
+      ]
+     },
+     {
+      "etiqueta": "Core",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Anti rotació",
+        "texto": null,
+        "ejercicio": "HK Horizontal Chop"
+       },
+       {
+        "mes": 2,
+        "patron": "Anti rotació",
+        "texto": null,
+        "ejercicio": "Stand Horiz Chop Straight"
+       },
+       {
+        "mes": 3,
+        "patron": "Anti flexió lateral",
+        "texto": null,
+        "ejercicio": "Oblique hold"
+       },
+       {
+        "mes": 4,
+        "patron": "Anti flexió lateral",
+        "texto": null,
+        "ejercicio": "Lateral Plank DB Raise"
+       }
+      ]
+     },
+     {
+      "etiqueta": "Tracción",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Rem vertical uni",
+        "texto": null,
+        "ejercicio": "Seated Vertical Row Uni"
+       },
+       {
+        "mes": 2,
+        "patron": "Rem vertical uni",
+        "texto": null,
+        "ejercicio": "Quad Row Uni S&G"
+       },
+       {
+        "mes": 3,
+        "patron": "Rem horitzontal uni",
+        "texto": null,
+        "ejercicio": "HK Cable Row Uni"
+       },
+       {
+        "mes": 4,
+        "patron": "Rem horitzontal uni",
+        "texto": null,
+        "ejercicio": "Flexions"
+       }
+      ]
+     },
+     {
+      "etiqueta": "Cadera",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Hinge uni",
+        "texto": null,
+        "ejercicio": "SLDL"
+       },
+       {
+        "mes": 2,
+        "patron": "Hinge bi",
+        "texto": null,
+        "ejercicio": "Pes mort"
+       },
+       {
+        "mes": 3,
+        "patron": "Bridge bi",
+        "texto": null,
+        "ejercicio": "Wide Bridge Iso KB Pullover"
+       },
+       {
+        "mes": 4,
+        "patron": "Bridge bi",
+        "texto": null,
+        "ejercicio": "Hip Lift Uni"
+       }
+      ]
+     },
+     {
+      "etiqueta": "Correctivo",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Turmell",
+        "texto": null,
+        "ejercicio": "Heel Off Farmer Carry"
+       },
+       {
+        "mes": 2,
+        "patron": "Maluc",
+        "texto": null,
+        "ejercicio": "Stand Band Hip Flex HO"
+       },
+       {
+        "mes": 3,
+        "patron": "Espatlla",
+        "texto": null,
+        "ejercicio": "Scapular push ups"
+       },
+       {
+        "mes": 4,
+        "patron": "Turmell",
+        "texto": null,
+        "ejercicio": "Calf raise Uni"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nombre": "Modelo C",
+    "dias": "Divendres-Dissabte",
+    "huecos": [
+     {
+      "etiqueta": "Medball",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Medball variant",
+        "texto": null,
+        "ejercicio": "Swing"
+       },
+       {
+        "mes": 2,
+        "patron": "Medball variant",
+        "texto": null,
+        "ejercicio": "TK to HK Lift"
+       },
+       {
+        "mes": 3,
+        "patron": "Medball variant",
+        "texto": null,
+        "ejercicio": "Standing Rot Chest Pass"
+       },
+       {
+        "mes": 4,
+        "patron": "Medball variant",
+        "texto": null,
+        "ejercicio": "Slam to Side Toss"
+       }
+      ]
+     },
+     {
+      "etiqueta": "Salt",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Salt variant",
+        "texto": null,
+        "ejercicio": "Standing OH Throw"
+       },
+       {
+        "mes": 2,
+        "patron": "Salt variant",
+        "texto": null,
+        "ejercicio": "Alternate Step Jump"
+       },
+       {
+        "mes": 3,
+        "patron": "Salt variant",
+        "texto": null,
+        "ejercicio": "Hurdle Lat Jump"
+       },
+       {
+        "mes": 4,
+        "patron": "Salt variant",
+        "texto": null,
+        "ejercicio": "Split Squat Jumps"
+       }
+      ]
+     },
+     {
+      "etiqueta": "Core",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Anti flexió lateral",
+        "texto": null,
+        "ejercicio": "Front Rack Carry"
+       },
+       {
+        "mes": 2,
+        "patron": "Anti flexió lateral",
+        "texto": null,
+        "ejercicio": "Carry Front-Suitcase"
+       },
+       {
+        "mes": 3,
+        "patron": "Anti extensió uni",
+        "texto": null,
+        "ejercicio": "Plank Arm Raise"
+       },
+       {
+        "mes": 4,
+        "patron": "Anti extensió uni",
+        "texto": null,
+        "ejercicio": "Banded Dead Bug"
+       }
+      ]
+     },
+     {
+      "etiqueta": "Empuje",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Press horitzontal bi",
+        "texto": null,
+        "ejercicio": "Press de banca"
+       },
+       {
+        "mes": 2,
+        "patron": "Press horitzontal bi",
+        "texto": null,
+        "ejercicio": "Press de Banca 5\""
+       },
+       {
+        "mes": 3,
+        "patron": "Press horitzontal uni",
+        "texto": null,
+        "ejercicio": "DB Bench Press Uni"
+       },
+       {
+        "mes": 4,
+        "patron": "Press horitzontal uni",
+        "texto": null,
+        "ejercicio": "Alternate DB Bench Press"
+       }
+      ]
+     },
+     {
+      "etiqueta": "Rodilla",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Genoll uni",
+        "texto": null,
+        "ejercicio": "Split Squat Hold"
+       },
+       {
+        "mes": 2,
+        "patron": "Genoll uni",
+        "texto": null,
+        "ejercicio": "Lunge Endavant"
+       },
+       {
+        "mes": 3,
+        "patron": "Genoll lateral",
+        "texto": null,
+        "ejercicio": "Lateral Squat"
+       },
+       {
+        "mes": 4,
+        "patron": "Genoll lateral",
+        "texto": null,
+        "ejercicio": "Lateral Lunge Clean DB"
+       }
+      ]
+     },
+     {
+      "etiqueta": "Core",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Anti rotació",
+        "texto": null,
+        "ejercicio": "HK Chop"
+       },
+       {
+        "mes": 2,
+        "patron": "Anti rotació",
+        "texto": null,
+        "ejercicio": "HK Lift"
+       },
+       {
+        "mes": 3,
+        "patron": "Anti rotació",
+        "texto": null,
+        "ejercicio": "TK Landmine Twist"
+       },
+       {
+        "mes": 4,
+        "patron": "Anti rotació",
+        "texto": null,
+        "ejercicio": "Step Up press out"
+       }
+      ]
+     },
+     {
+      "etiqueta": "Tracción",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Rem horitzontal uni",
+        "texto": null,
+        "ejercicio": "DB Row"
+       },
+       {
+        "mes": 2,
+        "patron": "Rem horitzontal uni",
+        "texto": null,
+        "ejercicio": "Stg Cable Row"
+       },
+       {
+        "mes": 3,
+        "patron": "Rem vertical uni",
+        "texto": null,
+        "ejercicio": "HK Cross Vertical Row"
+       },
+       {
+        "mes": 4,
+        "patron": "Rem vertical uni",
+        "texto": null,
+        "ejercicio": "HK X Pulldown"
+       }
+      ]
+     },
+     {
+      "etiqueta": "Cadera",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Hinge uni",
+        "texto": null,
+        "ejercicio": "Stg Deadlift S&G"
+       },
+       {
+        "mes": 2,
+        "patron": "Hinge uni",
+        "texto": null,
+        "ejercicio": "1 leg wall Deadlift"
+       },
+       {
+        "mes": 3,
+        "patron": "Hinge bi",
+        "texto": null,
+        "ejercicio": "Pes mort"
+       },
+       {
+        "mes": 4,
+        "patron": "Hinge bi",
+        "texto": null,
+        "ejercicio": "Pes Mort S&G"
+       }
+      ]
+     },
+     {
+      "etiqueta": "Correctivo",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Maluc",
+        "texto": null,
+        "ejercicio": "Add Ring"
+       },
+       {
+        "mes": 2,
+        "patron": "Espatlla",
+        "texto": null,
+        "ejercicio": "Arm bar"
+       },
+       {
+        "mes": 3,
+        "patron": "Turmell",
+        "texto": null,
+        "ejercicio": "Calf Raise Uni ISO"
+       },
+       {
+        "mes": 4,
+        "patron": "Maluc",
+        "texto": null,
+        "ejercicio": "Seated Hip Flex Hold"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

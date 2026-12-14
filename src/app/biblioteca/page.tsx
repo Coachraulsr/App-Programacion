@@ -1,0 +1,124 @@
+"use client";
+import { useEffect, useMemo, useState } from "react";
+import Shell from "@/components/Shell";
+import { supabase } from "@/lib/supabase";
+import type { Centro, Ejercicio, Patron } from "@/lib/tipos";
+
+export default function PaginaBiblioteca() {
+  return <Shell>{(centro) => <Biblioteca centro={centro} />}</Shell>;
+}
+
+const LATERALIDADES = ["bilateral", "unilateral", "asimètric", "lateral"];
+
+function Biblioteca({ centro }: { centro: Centro }) {
+  const [patrones, setPatrones] = useState<Patron[]>([]);
+  const [ejercicios, setEjercicios] = useState<Ejercicio[]>([]);
+  const [buscar, setBuscar] = useState("");
+  const [filtro, setFiltro] = useState("");
+  const editor = centro.rol !== "entrenador";
+
+  async function cargar() {
+    const [p, e] = await Promise.all([
+      supabase.from("patrones").select("*").eq("centro_id", centro.id).order("orden"),
+      supabase.from("ejercicios").select("id, nombre, patron_id, lateralidad").eq("centro_id", centro.id).order("nombre"),
+    ]);
+    setPatrones(p.data ?? []); setEjercicios(e.data ?? []);
+  }
+  // eslint-disable-next-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps -- carga inicial
+  useEffect(() => { cargar(); }, [centro.id]);
+
+  const visibles = useMemo(() => ejercicios.filter((e) =>
+    (!filtro || (filtro === "sin" ? !e.patron_id : e.patron_id === filtro)) &&
+    e.nombre.toLowerCase().includes(buscar.toLowerCase())), [ejercicios, filtro, buscar]);
+
+  async function guardar(e: Ejercicio, cambio: Partial<Ejercicio>) {
+    setEjercicios(ejercicios.map((x) => (x.id === e.id ? { ...x, ...cambio } : x)));
+    const { error } = await supabase.from("ejercicios").update(cambio).eq("id", e.id);
+    if (error) alert(error.message);
+  }
+  async function nuevo() {
+    const nombre = prompt("Nombre del ejercicio");
+    if (!nombre) return;
+    const { error } = await supabase.from("ejercicios").insert({ centro_id: centro.id, nombre, patron_id: filtro && filtro !== "sin" ? filtro : null });
+    if (error) alert(error.message); else cargar();
+  }
+  async function borrar(e: Ejercicio) {
+    if (!confirm(`¿Borrar "${e.nombre}"?`)) return;
+    await supabase.from("ejercicios").delete().eq("id", e.id); cargar();
+  }
+  async function nuevoPatron() {
+    const nombre = prompt("Nombre del patrón (p. ej. Rem horitzontal bi)");
+    if (!nombre) return;
+    const grupo = prompt("Grupo (p. ej. Tracción, Core, Potencia)") ?? null;
+    await supabase.from("patrones").insert({ centro_id: centro.id, nombre, grupo, orden: patrones.length }); cargar();
+  }
+  async function renombrarPatron(p: Patron) {
+    const nombre = prompt("Nuevo nombre del patrón", p.nombre);
+    if (!nombre) return;
+    await supabase.from("patrones").update({ nombre }).eq("id", p.id); cargar();
+  }
+
+  const cuenta = (id: string) => ejercicios.filter((e) => e.patron_id === id).length;
+
+  return (
+    <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-[220px_1fr]">
+      <aside className="space-y-1 text-sm">
+        <h2 className="mb-2 font-semibold">Patrones</h2>
+        <button className={`block w-full rounded px-2 py-1 text-left ${!filtro ? "bg-slate-200" : "hover:bg-slate-100"}`} onClick={() => setFiltro("")}>
+          Todos <span className="text-slate-400">{ejercicios.length}</span>
+        </button>
+        {patrones.map((p) => (
+          <button key={p.id} onDoubleClick={() => editor && renombrarPatron(p)}
+            className={`block w-full rounded px-2 py-1 text-left ${filtro === p.id ? "bg-slate-200" : "hover:bg-slate-100"}`}
+            onClick={() => setFiltro(p.id)}>
+            {p.nombre} <span className="text-slate-400">{cuenta(p.id)}</span>
+          </button>
+        ))}
+        <button className={`block w-full rounded px-2 py-1 text-left ${filtro === "sin" ? "bg-slate-200" : "hover:bg-slate-100"}`} onClick={() => setFiltro("sin")}>
+          Sin patrón <span className="text-slate-400">{ejercicios.filter((e) => !e.patron_id).length}</span>
+        </button>
+        {editor && <button className="boton-mini mt-2" onClick={nuevoPatron}>+ patrón</button>}
+        {editor && <p className="pt-2 text-xs text-slate-400">Doble clic en un patrón para renombrarlo.</p>}
+      </aside>
+
+      <section className="space-y-3">
+        <div className="flex gap-2">
+          <input className="flex-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm" placeholder="Buscar ejercicio…"
+            value={buscar} onChange={(e) => setBuscar(e.target.value)} />
+          {editor && <button className="boton" onClick={nuevo}>Nuevo ejercicio</button>}
+        </div>
+        <div className="rounded-xl bg-white shadow-sm">
+          <table className="w-full text-sm">
+            <thead><tr className="text-left text-xs text-slate-500">
+              <th className="px-3 py-2 font-medium">Ejercicio</th><th className="font-medium">Patrón</th><th className="font-medium">Lateralidad</th><th />
+            </tr></thead>
+            <tbody>
+              {visibles.map((e) => (
+                <tr key={e.id} className="border-t border-slate-100">
+                  <td className="px-2 py-0.5">
+                    <input className="campo" disabled={!editor} defaultValue={e.nombre}
+                      onBlur={(ev) => ev.target.value !== e.nombre && guardar(e, { nombre: ev.target.value })} />
+                  </td>
+                  <td>
+                    <select className="campo" disabled={!editor} value={e.patron_id ?? ""} onChange={(ev) => guardar(e, { patron_id: ev.target.value || null })}>
+                      <option value="">—</option>
+                      {patrones.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
+                    </select>
+                  </td>
+                  <td>
+                    <select className="campo" disabled={!editor} value={e.lateralidad ?? ""} onChange={(ev) => guardar(e, { lateralidad: ev.target.value || null })}>
+                      <option value="">—</option>
+                      {LATERALIDADES.map((l) => <option key={l}>{l}</option>)}
+                    </select>
+                  </td>
+                  <td className="pr-2 text-right">{editor && <button className="boton-mini" onClick={() => borrar(e)}>✕</button>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!visibles.length && <p className="px-3 py-6 text-sm text-slate-500">No hay ejercicios con ese filtro.</p>}
+        </div>
+      </section>
+    </div>
+  );
+}
