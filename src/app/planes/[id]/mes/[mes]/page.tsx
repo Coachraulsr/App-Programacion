@@ -53,6 +53,9 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
       </div>
       {aviso && <p className="text-sm text-slate-600">{aviso}</p>}
       <datalist id="lista-ejercicios">{d.ejercicios.map((e) => <option key={e.id} value={e.nombre} />)}</datalist>
+      <datalist id="lista-calentamiento">
+        {d.ejercicios.filter((e) => e.patron_id && d.idsCalentamiento.includes(e.patron_id)).map((e) => <option key={e.id} value={e.nombre} />)}
+      </datalist>
       <div className="grid gap-6 2xl:grid-cols-3">
         {d.modelos.map((m) => {
           const bloques = d.bloques.filter((b) => b.modelo_id === m.id).sort((a, b) => a.orden - b.orden);
@@ -162,6 +165,11 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar }: {
         )}
         {editor && <button className={`boton-mini text-slate-300 ${esWarmUp || esLibre ? "ml-auto" : ""}`} onClick={borrarBloque}>✕</button>}
       </div>
+      {esWarmUp && editor && (
+        <p className="px-2 pt-1 text-[11px] text-slate-500">
+          Guía: movilidad / respiración 4&apos; · control motor 2&apos; · dinámico 4&apos; (plyo extensiva, coordinación). Al escribir, te sugiere los ejercicios de calentamiento de la biblioteca.
+        </p>
+      )}
       {esLibre ? (
         <textarea className="campo min-h-28 resize-y" disabled={!editor} value={b.texto_libre ?? ""}
           onChange={(e) => setBloque({ texto_libre: e.target.value })} onBlur={(e) => guardarBloque({ texto_libre: e.target.value })} />
@@ -177,7 +185,8 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar }: {
             {lineas.map((l) => (
               <tr key={l.id} className="group border-t border-slate-100">
                 <td className="px-1">
-                  <input key={nombreLinea(l, d.ejercicios)} className="campo" list={esWarmUp ? undefined : "lista-ejercicios"} disabled={!editor}
+                  <input key={nombreLinea(l, d.ejercicios)} className="campo" list={esWarmUp ? "lista-calentamiento" : "lista-ejercicios"} disabled={!editor}
+                    placeholder={esWarmUp ? "Escribe o elige de la biblioteca de calentamiento" : undefined}
                     defaultValue={nombreLinea(l, d.ejercicios)} onBlur={(e) => elegir(l, e.target.value)} />
                   {!esWarmUp && (
                     <div className="flex flex-wrap gap-1 pl-1.5">

@@ -74,9 +74,13 @@ function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: n
               })}
               {d.sala && (() => {
                 const col = d.colocaciones.find((c) => c.modelo_id === m.id);
-                return col ? (
-                  <PlanoSala ancho={d.sala.ancho_m} largo={d.sala.largo_m} elementos={col.elementos} editable={false} alto={260}
-                    bloques={bloques.filter((b) => !b.nombre.toLowerCase().startsWith("warm")).map((b) => b.nombre)} />
+                const elementos = col?.elementos ?? d.sala.base;
+                return elementos.length ? (
+                  <div className="break-inside-avoid">
+                    <div className="font-semibold">Plano de sala</div>
+                    <PlanoSala ancho={d.sala.ancho_m} largo={d.sala.largo_m} elementos={elementos} editable={false} alto={260}
+                      bloques={bloques.filter((b) => !b.nombre.toLowerCase().startsWith("warm")).map((b) => b.nombre)} />
+                  </div>
                 ) : null;
               })()}
             </section>

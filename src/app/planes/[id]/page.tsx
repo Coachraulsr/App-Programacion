@@ -179,6 +179,16 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
         )}
       </div>
 
+      <div className="flex flex-wrap items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-white">
+        <span className="text-sm font-semibold">Programa del mes:</span>
+        {meses.map((m) => (
+          <Link key={m} href={`/planes/${planId}/mes/${m}`} className="rounded-md bg-white/10 px-3 py-1 text-sm hover:bg-white/20">
+            {infoMes(m)?.nombre || `Mes ${m}`}
+          </Link>
+        ))}
+        <span className="text-xs text-slate-300">Aquí creas la ficha de cada mes: calentamiento, bloques, S1–S4 y plano de sala.</span>
+      </div>
+
       <datalist id="lista-ejercicios">{d.ejercicios.map((e) => <option key={e.id} value={e.nombre} />)}</datalist>
 
       <div className="grid gap-6 xl:grid-cols-[1fr_260px]">
@@ -249,7 +259,8 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
                           const c = d.celdas.find((x) => x.hueco_id === h.id && x.mes === m);
                           return (
                             <td key={m} className="px-1 py-1">
-                              <CeldaPlan celda={c} patrones={d.patrones} ejercicios={d.ejercicios} editor={editor}
+                              <CeldaPlan celda={c} patrones={d.patrones} ejercicios={d.ejercicios} editor={editor} reglas={d.reglas}
+                                onMarcas={(mk) => guardarCelda(h, m, { marcas: mk })}
                                 onPatron={(pid) => guardarCelda(h, m, { patron_id: pid })}
                                 onTexto={(t) => guardarCelda(h, m, { texto: t })}
                                 onEjercicio={(n) => elegirEjercicio(h, m, n, c?.patron_id ?? null)} />
@@ -262,9 +273,9 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
                       <td className="px-2 py-1 text-slate-500">Checklist</td>
                       {meses.map((m) => (
                         <td key={m} className="px-2 py-1">
-                          <Checklist reglas={d.reglas} nombres={huecos.map((h) => {
+                          <Checklist reglas={d.reglas} items={huecos.map((h) => {
                             const c = d.celdas.find((x) => x.hueco_id === h.id && x.mes === m);
-                            return d.ejercicios.find((e) => e.id === c?.ejercicio_id)?.nombre ?? "";
+                            return { nombre: d.ejercicios.find((e) => e.id === c?.ejercicio_id)?.nombre ?? "", marcas: c?.marcas ?? [] };
                           })} />
                         </td>
                       ))}
@@ -295,7 +306,11 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
 
         <aside className="h-fit space-y-3 rounded-xl bg-white p-4 shadow-sm">
           <h2 className="text-sm font-semibold">Checklist del plan</h2>
-          <p className="text-xs text-slate-500">Mínimo por modelo y mes. Se cuentan los ejercicios cuyo nombre incluye la marca.</p>
+          <div className="space-y-1 text-xs text-slate-500">
+            <p>Cada regla es una marca y el mínimo de veces que debe aparecer en cada modelo, cada mes.</p>
+            <p>Debajo de cada ejercicio del plan salen las marcas: haz clic para marcar las que cumple (p. ej. que un Calf Raise es Osteogènic). Si el nombre ya la incluye (&quot;Goblet Squat S&amp;G&quot;), cuenta sola y sale en gris.</p>
+            <p>La fila <b>Checklist</b> bajo cada modelo se pone en verde cuando se cumple el mínimo. Las marcas pasan a la ficha del mes.</p>
+          </div>
           {d.reglas.map((r) => (
             <div key={r.id} className="flex items-center gap-2">
               <input className="campo flex-1" disabled={!editor} value={r.marca}
@@ -332,9 +347,10 @@ function Tabla({ meses, titulo, children }: { meses: number[]; titulo: string; c
   );
 }
 
-function CeldaPlan({ celda, patrones, ejercicios, editor, onPatron, onTexto, onEjercicio }: {
-  celda?: Celda; patrones: Patron[]; ejercicios: Ejercicio[]; editor: boolean;
+function CeldaPlan({ celda, patrones, ejercicios, editor, reglas, onPatron, onTexto, onEjercicio, onMarcas }: {
+  celda?: Celda; patrones: Patron[]; ejercicios: Ejercicio[]; editor: boolean; reglas: Regla[];
   onPatron: (id: string | null) => void; onTexto: (t: string) => void; onEjercicio: (nombre: string) => void;
+  onMarcas: (marcas: string[]) => void;
 }) {
   const nombreEj = ejercicios.find((e) => e.id === celda?.ejercicio_id)?.nombre ?? "";
   const [ej, setEj] = useState(nombreEj);
@@ -372,15 +388,30 @@ function CeldaPlan({ celda, patrones, ejercicios, editor, onPatron, onTexto, onE
       )}
       <input className="campo font-medium" placeholder="ejercicio" list={listaId} disabled={!editor}
         value={ej} onChange={(e) => setEj(e.target.value)} onBlur={() => ej !== nombreEj && onEjercicio(ej)} />
+      <div className="flex flex-wrap gap-0.5 px-1">
+        {reglas.map((r) => {
+          const marcas = celda?.marcas ?? [];
+          const on = marcas.includes(r.marca);
+          const porNombre = !on && cumpleNombre(r.marca, ej);
+          if (!editor && !on && !porNombre) return null;
+          return (
+            <button key={r.id} disabled={!editor || porNombre} title={porNombre ? "Cuenta porque el nombre lo incluye" : "Clic para marcar o desmarcar"}
+              onClick={() => onMarcas(on ? marcas.filter((x) => x !== r.marca) : [...marcas, r.marca])}
+              className={`rounded px-1 text-[10px] ${on ? "bg-slate-700 text-white" : porNombre ? "bg-slate-300 text-slate-700" : "bg-white text-slate-400 hover:text-slate-700"}`}>
+              {r.marca}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
 
-function Checklist({ reglas, nombres }: { reglas: Regla[]; nombres: string[] }) {
+function Checklist({ reglas, items }: { reglas: Regla[]; items: { nombre: string; marcas: string[] }[] }) {
   return (
     <div className="flex flex-wrap gap-1">
       {reglas.map((r) => {
-        const n = contar(r.marca, nombres);
+        const n = items.filter((it) => it.marcas.includes(r.marca) || cumpleNombre(r.marca, it.nombre)).length;
         const bien = n >= r.minimo;
         return (
           <span key={r.id} className={`rounded px-1.5 py-0.5 ${bien ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
@@ -392,10 +423,8 @@ function Checklist({ reglas, nombres }: { reglas: Regla[]; nombres: string[] }) 
   );
 }
 
-function contar(marca: string, nombres: string[]) {
-  const m = marca.toLowerCase();
-  return nombres.filter((n) => {
-    const t = n.toLowerCase();
-    return t.includes(m) || (m === "heel off" && /\bho\b/.test(t));
-  }).length;
+/** El nombre del ejercicio ya indica la marca (p. ej. "Goblet Squat S&G", "Calf raise HO"). */
+function cumpleNombre(marca: string, nombre: string) {
+  const m = marca.toLowerCase(), t = nombre.toLowerCase();
+  return !!t && (t.includes(m) || (m === "heel off" && /\bho\b/.test(t)));
 }

@@ -7,6 +7,7 @@ src = Path(sys.argv[1])
 forca = json.loads((src / "forca.json").read_text())
 model = json.loads((src / "model.json").read_text())
 setdes = json.loads((src / "setdes.json").read_text())
+escalfament = json.loads((src / "escalfament.json").read_text())
 
 # Patrones canónicos (nombre, grupo), con el vocabulario de HMA.
 PATRONES = [
@@ -147,6 +148,27 @@ seed = {
         "modelos": modelos,
     },
 }
+# Calentamiento (pestaña Escalfament)
+CAL_COLS = {0: "Mobilitat maluc", 1: "Mobilitat maluc", 2: "Mobilitat maluc", 3: "Mobilitat maluc", 4: "Mobilitat maluc",
+            5: "Mobilitat espatlla", 6: "Mobilitat espatlla", 7: "Mobilitat turmell",
+            8: "Activació maluc", 9: "Activació espatlla", 10: "Activació turmell",
+            11: "Dinàmic", 12: "Dinàmic", 13: "Dinàmic", 14: "Coordinació", 15: "Coordinació",
+            16: "Jocs", 17: "Medball (escalfament)", 18: "Wall drill", 19: "Ground up"}
+cal_pat = list(dict.fromkeys(CAL_COLS.values()))
+cal_ej, cal_vistos = [], set()
+for r, fila in enumerate(escalfament):
+    if r == 0: continue
+    for c, val in enumerate(fila):
+        v = " ".join(val.split())
+        if not v or c not in CAL_COLS: continue
+        if r == 1 and c < 16: continue
+        if r == 2 and c < 7: continue
+        k = norm(v)
+        if k in cal_vistos or k in vistos: continue
+        cal_vistos.add(k); cal_ej.append({"nombre": v, "patron": CAL_COLS[c], "lateralidad": None})
+seed["calentamiento"] = {"patrones": [{"nombre": p, "grupo": "Calentamiento"} for p in cal_pat], "ejercicios": cal_ej}
+print(len(cal_pat), "patrones de calentamiento,", len(cal_ej), "ejercicios de calentamiento")
+
 out = Path(__file__).resolve().parent.parent / "src/data/seed-hma.json"
 out.write_text(json.dumps(seed, ensure_ascii=False, indent=1))
 print(len(seed["patrones"]), "patrones,", len(ejercicios), "ejercicios")

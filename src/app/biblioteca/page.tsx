@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import Shell from "@/components/Shell";
 import { supabase } from "@/lib/supabase";
 import type { Centro, Ejercicio, Patron } from "@/lib/tipos";
+import { importarCalentamiento } from "@/lib/importarHma";
 
 export default function PaginaBiblioteca() {
   return <Shell>{(centro) => <Biblioteca centro={centro} />}</Shell>;
@@ -78,6 +79,11 @@ function Biblioteca({ centro }: { centro: Centro }) {
           Sin patrón <span className="text-slate-400">{ejercicios.filter((e) => !e.patron_id).length}</span>
         </button>
         {editor && <button className="boton-mini mt-2" onClick={nuevoPatron}>+ patrón</button>}
+        {editor && !patrones.some((p) => p.grupo === "Calentamiento") && (
+          <button className="boton-sec mt-2 w-full text-xs" onClick={async () => {
+            try { await importarCalentamiento(centro.id); cargar(); } catch (e) { alert((e as Error).message); }
+          }}>Importar calentamiento de HMA</button>
+        )}
         {editor && <p className="pt-2 text-xs text-slate-400">Doble clic en un patrón para renombrarlo.</p>}
       </aside>
 

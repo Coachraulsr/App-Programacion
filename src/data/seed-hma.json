@@ -2316,5 +2316,324 @@
     ]
    }
   ]
+ },
+ "calentamiento": {
+  "patrones": [
+   {
+    "nombre": "Mobilitat maluc",
+    "grupo": "Calentamiento"
+   },
+   {
+    "nombre": "Mobilitat espatlla",
+    "grupo": "Calentamiento"
+   },
+   {
+    "nombre": "Mobilitat turmell",
+    "grupo": "Calentamiento"
+   },
+   {
+    "nombre": "Activació maluc",
+    "grupo": "Calentamiento"
+   },
+   {
+    "nombre": "Activació espatlla",
+    "grupo": "Calentamiento"
+   },
+   {
+    "nombre": "Activació turmell",
+    "grupo": "Calentamiento"
+   },
+   {
+    "nombre": "Dinàmic",
+    "grupo": "Calentamiento"
+   },
+   {
+    "nombre": "Coordinació",
+    "grupo": "Calentamiento"
+   },
+   {
+    "nombre": "Jocs",
+    "grupo": "Calentamiento"
+   },
+   {
+    "nombre": "Medball (escalfament)",
+    "grupo": "Calentamiento"
+   },
+   {
+    "nombre": "Wall drill",
+    "grupo": "Calentamiento"
+   },
+   {
+    "nombre": "Ground up",
+    "grupo": "Calentamiento"
+   }
+  ],
+  "ejercicios": [
+   {
+    "nombre": "En parejas, cono y pelota, vamos diciendo premisas (sentadillas, me toco la cabeza, giro 360... y a la señal, coger pelota de tenis o cono)",
+    "patron": "Jocs",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Stg Hip Hinge x5c",
+    "patron": "Medball (escalfament)",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Wall Drill Hold",
+    "patron": "Wall drill",
+    "lateralidad": null
+   },
+   {
+    "nombre": "prono-gateig enrere-squat-up",
+    "patron": "Ground up",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Quad Hip Ext",
+    "patron": "Activació maluc",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Child Pose w Band",
+    "patron": "Activació espatlla",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Hip Hinge Heel Off",
+    "patron": "Dinàmic",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Lat Squat",
+    "patron": "Dinàmic",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Marxa",
+    "patron": "Coordinació",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Escales",
+    "patron": "Coordinació",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Squat Press Out x5",
+    "patron": "Medball (escalfament)",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Wall Drill Load&Lift",
+    "patron": "Wall drill",
+    "lateralidad": null
+   },
+   {
+    "nombre": "planxa invertida-quad plank-squat-up",
+    "patron": "Ground up",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Quad hip RI/RE",
+    "patron": "Mobilitat maluc",
+    "lateralidad": null
+   },
+   {
+    "nombre": "add rock",
+    "patron": "Mobilitat maluc",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Posterior hip rock",
+    "patron": "Mobilitat maluc",
+    "lateralidad": null
+   },
+   {
+    "nombre": "HK Hip Flexion Stretch x5c",
+    "patron": "Mobilitat maluc",
+    "lateralidad": null
+   },
+   {
+    "nombre": "HK Hamstring Stretch x5c",
+    "patron": "Mobilitat maluc",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Shoulder flex sup w band x8",
+    "patron": "Mobilitat espatlla",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Quad Thoracic rot x5c",
+    "patron": "Mobilitat espatlla",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Hip Lift Uni + Hip Flex Press",
+    "patron": "Activació maluc",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Duck Walk",
+    "patron": "Dinàmic",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Skip lineal",
+    "patron": "Coordinació",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Lateral Skip",
+    "patron": "Coordinació",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Iso SSQ OH Side to Side x5c",
+    "patron": "Medball (escalfament)",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Lateral wall drill hold",
+    "patron": "Wall drill",
+    "lateralidad": null
+   },
+   {
+    "nombre": "HK shift to step up medball",
+    "patron": "Ground up",
+    "lateralidad": null
+   },
+   {
+    "nombre": "90/90",
+    "patron": "Mobilitat maluc",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Lateral Hip Roll x5c",
+    "patron": "Mobilitat maluc",
+    "lateralidad": null
+   },
+   {
+    "nombre": "HK Lat Hinge",
+    "patron": "Mobilitat maluc",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Quadruped Hip Ext x5c",
+    "patron": "Mobilitat maluc",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Prone swimmer x 5",
+    "patron": "Mobilitat espatlla",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Hk rot torac x5c",
+    "patron": "Mobilitat espatlla",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Lateral Swing",
+    "patron": "Coordinació",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Pogos Alterns x10c",
+    "patron": "Medball (escalfament)",
+    "lateralidad": null
+   },
+   {
+    "nombre": "90/90-rotacio-HK-step up medball",
+    "patron": "Ground up",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Pigeon Stretch",
+    "patron": "Mobilitat maluc",
+    "lateralidad": null
+   },
+   {
+    "nombre": "ante-retro foam x 8",
+    "patron": "Mobilitat maluc",
+    "lateralidad": null
+   },
+   {
+    "nombre": "supine arm retrac-protacc- 5c",
+    "patron": "Mobilitat espatlla",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Chest Opener",
+    "patron": "Mobilitat espatlla",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Shuffle Canvi",
+    "patron": "Coordinació",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Deixe'm caure pilotes i l'han d'agafar",
+    "patron": "Jocs",
+    "lateralidad": null
+   },
+   {
+    "nombre": "HK Hinge",
+    "patron": "Mobilitat maluc",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Quad arm ret-pro",
+    "patron": "Mobilitat espatlla",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Wide T Rotation",
+    "patron": "Mobilitat espatlla",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Fent Pogos diem numero i han de fer una cosa",
+    "patron": "Jocs",
+    "lateralidad": null
+   },
+   {
+    "nombre": "leg lower",
+    "patron": "Mobilitat maluc",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Downward Dog",
+    "patron": "Mobilitat espatlla",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Foam Thoracic Ext",
+    "patron": "Mobilitat espatlla",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Reaccio pilota paret",
+    "patron": "Jocs",
+    "lateralidad": null
+   },
+   {
+    "nombre": "HK to Ham stretch back x5c",
+    "patron": "Mobilitat maluc",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Floor Slide",
+    "patron": "Mobilitat espatlla",
+    "lateralidad": null
+   },
+   {
+    "nombre": "Open book",
+    "patron": "Mobilitat espatlla",
+    "lateralidad": null
+   }
+  ]
  }
 }

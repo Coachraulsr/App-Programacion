@@ -42,7 +42,7 @@ export async function generarFicha(modeloId: string, mes: number, huecos: Hueco[
       const h = orden[k];
       const c = celdas.find((x) => x.hueco_id === h.id && x.mes === mes);
       lineas.push({ bloque_id: bloques[i + 1].id, hueco_id: h.id, orden: j, ejercicio_id: c?.ejercicio_id ?? null,
-        texto: c?.ejercicio_id ? null : c?.texto ?? null, semanas: ["", "", "", ""] });
+        texto: c?.ejercicio_id ? null : c?.texto ?? null, semanas: ["", "", "", ""], marcas: c?.marcas ?? [] });
     }
   });
   lineas.push(...Array.from({ length: 5 }, (_, j) => ({ bloque_id: bloques[0].id, orden: j, texto: "", semanas: [] })));
@@ -53,8 +53,10 @@ export async function generarFicha(modeloId: string, mes: number, huecos: Hueco[
 export async function sincronizarConPlan(lineas: Linea[], celdas: Celda[], mes: number) {
   const cambios = lineas.filter((l) => l.hueco_id).map((l) => {
     const c = celdas.find((x) => x.hueco_id === l.hueco_id && x.mes === mes);
-    return { l, ej: c?.ejercicio_id ?? null };
-  }).filter(({ l, ej }) => ej && ej !== l.ejercicio_id);
-  await Promise.all(cambios.map(({ l, ej }) => supabase.from("lineas").update({ ejercicio_id: ej }).eq("id", l.id)));
+    const ej = c?.ejercicio_id ?? null;
+    return { l, ej, marcas: c?.marcas ?? [] };
+  }).filter(({ l, ej, marcas }) => (ej && ej !== l.ejercicio_id) || marcas.some((m) => !l.marcas?.includes(m)));
+  await Promise.all(cambios.map(({ l, ej, marcas }) => supabase.from("lineas")
+    .update({ ejercicio_id: ej ?? l.ejercicio_id, marcas: [...new Set([...(l.marcas ?? []), ...marcas])] }).eq("id", l.id)));
   return cambios.length;
 }

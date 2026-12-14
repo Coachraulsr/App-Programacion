@@ -6,7 +6,7 @@ import type { Bloque, Celda, Colocacion, Ejercicio, Hueco, Linea, Modelo, Plan, 
 export type DatosMes = {
   plan: Plan; info: PlanMes | null; modelos: Modelo[]; huecos: Hueco[]; celdas: Celda[];
   bloques: Bloque[]; lineas: Linea[]; reglas: Regla[]; ejercicios: Ejercicio[];
-  sala: Sala | null; colocaciones: Colocacion[];
+  sala: Sala | null; colocaciones: Colocacion[]; idsCalentamiento: string[];
 };
 
 export function useMes(centroId: string, planId: string, mes: number) {
@@ -14,13 +14,14 @@ export function useMes(centroId: string, planId: string, mes: number) {
   const [error, setError] = useState<string | null>(null);
 
   const cargar = useCallback(async () => {
-    const [plan, info, modelos, reglas, ejercicios, sala] = await Promise.all([
+    const [plan, info, modelos, reglas, ejercicios, sala, patCal] = await Promise.all([
       supabase.from("planes").select("*").eq("id", planId).single(),
       supabase.from("plan_meses").select("*").eq("plan_id", planId).eq("mes", mes).maybeSingle(),
       supabase.from("modelos").select("*").eq("plan_id", planId).order("orden"),
       supabase.from("checklist_reglas").select("*").eq("plan_id", planId).order("orden"),
       supabase.from("ejercicios").select("id, nombre, patron_id, lateralidad").eq("centro_id", centroId).order("nombre"),
       supabase.from("salas").select("*").eq("centro_id", centroId).order("nombre").limit(1).maybeSingle(),
+      supabase.from("patrones").select("id").eq("centro_id", centroId).eq("grupo", "Calentamiento"),
     ]);
     if (plan.error) { setError(plan.error.message); return; }
     const idsM = (modelos.data ?? []).map((m) => m.id);
@@ -38,7 +39,7 @@ export function useMes(centroId: string, planId: string, mes: number) {
     setD({ plan: plan.data, info: info.data, modelos: modelos.data ?? [], huecos: huecos.data ?? [],
       celdas: celdas.data ?? [], bloques: bloques.data ?? [], lineas: lineas.data ?? [],
       reglas: reglas.data ?? [], ejercicios: ejercicios.data ?? [],
-      sala: sala.data, colocaciones: colocaciones.data ?? [] });
+      sala: sala.data, colocaciones: colocaciones.data ?? [], idsCalentamiento: (patCal.data ?? []).map((p) => p.id) });
   }, [centroId, planId, mes]);
 
   // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial de datos

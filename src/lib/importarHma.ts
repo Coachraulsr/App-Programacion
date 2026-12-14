@@ -21,6 +21,8 @@ export async function importarDatosHma(centroId: string, avisar: (m: string) => 
     s.ejercicios.map((e) => ({ centro_id: centroId, nombre: e.nombre, patron_id: e.patron ? idPatron.get(e.patron) : null, lateralidad: e.lateralidad })));
   const idEj = new Map(ejercicios.map((e) => [e.nombre, e.id]));
 
+  await importarCalentamiento(centroId, s);
+
   avisar("Importando el plan SET-DES…");
   const pl = s.plan;
   const [plan] = await insertar<{ id: string }>("planes",
@@ -41,4 +43,13 @@ export async function importarDatosHma(centroId: string, avisar: (m: string) => 
     }))));
   }
   avisar("Listo");
+}
+
+/** Patrones y ejercicios de calentamiento de HMA (pestaña Escalfament). */
+export async function importarCalentamiento(centroId: string, s: Seed = seed) {
+  const { count } = await supabase.from("patrones").select("id", { count: "exact", head: true }).eq("centro_id", centroId);
+  const pats = await insertar<{ id: string; nombre: string }>("patrones",
+    s.calentamiento.patrones.map((p, i) => ({ centro_id: centroId, nombre: p.nombre, grupo: p.grupo, orden: (count ?? 0) + i })));
+  const id = new Map(pats.map((p) => [p.nombre, p.id]));
+  await insertar("ejercicios", s.calentamiento.ejercicios.map((e) => ({ centro_id: centroId, nombre: e.nombre, patron_id: id.get(e.patron) })));
 }
