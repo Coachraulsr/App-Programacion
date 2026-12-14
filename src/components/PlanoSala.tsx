@@ -13,6 +13,7 @@ export type Elemento = {
 export const CATALOGO: { tipo: string; w: number; h: number; fijo?: boolean }[] = [
   { tipo: "Zona", w: 4, h: 3 },
   { tipo: "No usable", w: 3, h: 3 },
+  { tipo: "Escaleras", w: 1.2, h: 2 },
   { tipo: "Rack", w: 1.4, h: 1.4, fijo: true },
   { tipo: "Polea", w: 0.55, h: 0.6, fijo: true },
   { tipo: "Banco", w: 1.2, h: 0.45 },
@@ -43,6 +44,13 @@ const TINTA = "#27272a", LINEA = "#a1a1aa", MURO = "#18181b";
 const FUENTE = "ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif";
 
 /** Tamaño de letra para que la etiqueta quepa en el elemento (girada si es alargado). */
+/** Caja tal como se ve después de girarla (giros de 90º): el texto se coloca sobre esta caja. */
+function visible(e: Elemento): Elemento {
+  if (Math.round(e.rot / 90) % 2 === 0) return e;
+  const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
+  return { ...e, x: cx - e.h / 2, y: cy - e.w / 2, w: e.h, h: e.w };
+}
+
 function tamañoTexto(e: Elemento) {
   const vertical = e.h > e.w * 1.4;
   const largo = vertical ? e.h : e.w, corto = vertical ? e.w : e.h;
@@ -82,7 +90,7 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
   const r2 = (n: number) => Math.round(n * 10) / 10;
 
   // Orden de pintado: suelos, zonas no usables, material y, encima de los muros, puertas y ventanas.
-  const capa = (t: string) => (t === "Zona" ? 0 : t === "No usable" ? 1 : esMuro(t) ? 3 : 2);
+  const capa = (t: string) => (t === "Zona" ? 0 : t === "No usable" || t === "Escaleras" ? 1 : esMuro(t) ? 3 : 2);
   const ordenados = [...els].sort((a, b) => capa(a.tipo) - capa(b.tipo));
   const margen = 0.4, pie = 0.9;
   const escala = ancho >= 15 ? 5 : ancho >= 6 ? 2 : 1;
@@ -126,6 +134,15 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
               <rect x={e.x} y={e.y} width={e.w} height={e.h} fill="#fafafa" />
               <rect x={e.x} y={e.y} width={e.w} height={e.h} fill={`url(#${rayado})`} stroke={MURO} strokeWidth={0.08} />
             </g>;
+          } else if (e.tipo === "Escaleras") {
+            const pasos = Math.max(2, Math.round(e.h / 0.28));
+            cuerpo = <g transform={giro}>
+              <rect x={e.x} y={e.y} width={e.w} height={e.h} fill="#fafafa" stroke={MURO} strokeWidth={0.04} />
+              {Array.from({ length: pasos - 1 }, (_, i) => {
+                const y = e.y + ((i + 1) * e.h) / pasos;
+                return <line key={i} x1={e.x} y1={y} x2={e.x + e.w} y2={y} stroke={MURO} strokeWidth={0.02} />;
+              })}
+            </g>;
           } else if (e.tipo === "Ventana") {
             cuerpo = <g transform={giro}>
               <rect x={e.x} y={e.y} width={e.w} height={e.h} fill="#ffffff" stroke={MURO} strokeWidth={0.02} />
@@ -143,21 +160,26 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
               stroke={cb ?? TINTA} strokeWidth={cb ? 0.045 : 0.025} />;
           }
 
-          const vertical = e.h > e.w * 1.4;
+          const v = visible(e);
+          const vertical = v.h > v.w * 1.4;
           let rotulo: React.ReactNode = null;
           if (zona || noUsable) {
-            if (e.etiqueta) rotulo = <text x={e.x + 0.2} y={e.y + 0.2} dominantBaseline="hanging" fontSize={0.24}
+            if (e.etiqueta) rotulo = <text x={v.x + 0.2} y={v.y + 0.2} dominantBaseline="hanging" fontSize={0.24}
               letterSpacing={0.04} fill={noUsable ? TINTA : "#52525b"} fontWeight={600}>{e.etiqueta.toUpperCase()}</text>;
           } else if (muro) {
             if (e.etiqueta) {
-              const enVertical = e.h > e.w || e.rot % 180 !== 0;
-              rotulo = <text x={e.x + e.w / 2} y={e.y + e.h / 2} textAnchor="middle" dominantBaseline="central" fontSize={0.2}
-                fill="#71717a" transform={enVertical ? `rotate(-90 ${e.x + e.w / 2} ${e.y + e.h / 2}) translate(0 ${e.h > e.w ? -0.32 : 0.32})` : `translate(0 ${-0.32})`}>{e.etiqueta}</text>;
+              const enVertical = v.h > v.w;
+              const cx = v.x + v.w / 2, cy = v.y + v.h / 2;
+              // Fuera de la sala: a la izquierda/derecha si el muro es vertical, arriba/abajo si es horizontal.
+              const fuera = enVertical ? (cx < ancho / 2 ? -0.32 : 0.32) : (cy < largo / 2 ? -0.32 : 0.32);
+              rotulo = <text x={enVertical ? cx + fuera : cx} y={enVertical ? cy : cy + fuera} textAnchor="middle" dominantBaseline="central" fontSize={0.2}
+                fill="#71717a" transform={enVertical ? `rotate(-90 ${cx + fuera} ${cy})` : undefined}>{e.etiqueta}</text>;
             }
           } else {
-            rotulo = <text x={e.x + e.w / 2} y={e.y + e.h / 2} textAnchor="middle" dominantBaseline="central"
-              transform={vertical ? `rotate(-90 ${e.x + e.w / 2} ${e.y + e.h / 2})` : undefined}
-              fontSize={texto ? 0.3 : tamañoTexto(e)} fill={fijo && !cb ? "#ffffff" : TINTA} fontWeight={texto ? 600 : 500}>
+            rotulo = <text x={v.x + v.w / 2} y={v.y + v.h / 2} textAnchor="middle" dominantBaseline="central"
+              transform={vertical ? `rotate(-90 ${v.x + v.w / 2} ${v.y + v.h / 2})` : undefined}
+              fontSize={texto ? 0.3 : tamañoTexto(v)} fill={fijo && !cb ? "#ffffff" : TINTA} fontWeight={texto ? 600 : 500}
+              {...(e.tipo === "Escaleras" ? { stroke: "#fafafa", strokeWidth: 0.08, paintOrder: "stroke" } : {})}>
               {e.etiqueta}
             </text>;
           }
