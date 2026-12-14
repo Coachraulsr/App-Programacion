@@ -1,41 +1,62 @@
 "use client";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 export type Elemento = {
   id: string; tipo: string; x: number; y: number; w: number; h: number; rot: number;
   etiqueta: string; bloque?: string | null; color?: string;
 };
 
-/** Material típico con su tamaño por defecto (metros). */
-export const CATALOGO: { tipo: string; w: number; h: number; color: string }[] = [
-  { tipo: "Zona", w: 3, h: 2, color: "#e2e8f0" },
-  { tipo: "Rack", w: 1.2, h: 1.2, color: "#475569" },
-  { tipo: "Airbike", w: 0.6, h: 1.3, color: "#0f766e" },
-  { tipo: "Trineo", w: 0.8, h: 1.2, color: "#b45309" },
-  { tipo: "Polea", w: 1.2, h: 0.6, color: "#6d28d9" },
-  { tipo: "Banco", w: 0.4, h: 1.2, color: "#64748b" },
-  { tipo: "Cajón", w: 0.6, h: 0.75, color: "#a16207" },
-  { tipo: "Kettlebells", w: 1, h: 0.4, color: "#334155" },
-  { tipo: "Mancuernas", w: 1.4, h: 0.4, color: "#334155" },
-  { tipo: "Medball", w: 0.5, h: 0.5, color: "#be123c" },
-  { tipo: "Landmine", w: 0.4, h: 1.5, color: "#1e293b" },
-  { tipo: "Texto", w: 1.5, h: 0.4, color: "transparent" },
+/**
+ * Material típico con su tamaño por defecto (metros).
+ * fijo: se dibuja relleno oscuro (racks, poleas…); el resto, en blanco con borde fino.
+ */
+export const CATALOGO: { tipo: string; w: number; h: number; fijo?: boolean }[] = [
+  { tipo: "Zona", w: 4, h: 3 },
+  { tipo: "No usable", w: 3, h: 3 },
+  { tipo: "Rack", w: 1.4, h: 1.4, fijo: true },
+  { tipo: "Polea", w: 0.55, h: 0.6, fijo: true },
+  { tipo: "Banco", w: 1.2, h: 0.45 },
+  { tipo: "Airbike", w: 0.6, h: 1.3 },
+  { tipo: "Trineo", w: 0.8, h: 1.2 },
+  { tipo: "Cajón", w: 0.75, h: 0.6 },
+  { tipo: "Kettlebells", w: 1.5, h: 0.5 },
+  { tipo: "Mancuernas", w: 2, h: 0.5 },
+  { tipo: "Medball", w: 1, h: 0.5 },
+  { tipo: "Landmine", w: 1.5, h: 0.4 },
+  { tipo: "Estantería", w: 1, h: 0.5 },
+  { tipo: "Puerta", w: 1, h: 0.16 },
+  { tipo: "Ventana", w: 1.5, h: 0.16 },
+  { tipo: "Texto", w: 1.5, h: 0.4 },
+];
+
+/** Tonos de suelo para las zonas: suaves, para que el material sea lo que destaque. */
+export const SUELOS: { nombre: string; color: string }[] = [
+  { nombre: "Neutro", color: "#f4f4f5" },
+  { nombre: "Césped", color: "#e4ece1" },
+  { nombre: "Pista", color: "#f4e1de" },
+  { nombre: "Goma", color: "#e9e9ec" },
+  { nombre: "Contorno", color: "none" },
 ];
 const COLORES_BLOQUE = ["#2563eb", "#16a34a", "#dc2626", "#9333ea", "#ea580c", "#0891b2"];
 
+const TINTA = "#27272a", LINEA = "#a1a1aa", MURO = "#18181b";
+const FUENTE = "ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif";
+
 /** Tamaño de letra para que la etiqueta quepa en el elemento (girada si es alargado). */
 function tamañoTexto(e: Elemento) {
-  const largo = e.h > e.w * 1.6 ? e.h : e.w, corto = e.h > e.w * 1.6 ? e.w : e.h;
-  return Math.max(0.12, Math.min(0.32, corto * 0.5, (largo * 0.9) / Math.max(1, e.etiqueta.length * 0.55)));
+  const vertical = e.h > e.w * 1.4;
+  const largo = vertical ? e.h : e.w, corto = vertical ? e.w : e.h;
+  return Math.max(0.13, Math.min(0.26, corto * 0.42, (largo * 0.88) / Math.max(1, e.etiqueta.length * 0.58)));
 }
-
-const colorTipo = (t: string) => CATALOGO.find((c) => c.tipo === t)?.color ?? "#64748b";
+const esFijo = (t: string) => !!CATALOGO.find((c) => c.tipo === t)?.fijo;
+const esMuro = (t: string) => t === "Puerta" || t === "Ventana";
 
 export default function PlanoSala({ ancho, largo, elementos, onChange, bloques = [], editable = true, alto = 420 }: {
   ancho: number; largo: number; elementos: Elemento[]; onChange?: (els: Elemento[]) => void;
   bloques?: string[]; editable?: boolean; alto?: number;
 }) {
   const svg = useRef<SVGSVGElement>(null);
+  const rayado = `rayado-${useId().replace(/:/g, "")}`;
   const [sel, setSel] = useState<string | null>(null);
   const [arrastre, setArrastre] = useState<{ id: string; dx: number; dy: number } | null>(null);
   const [local, setLocal] = useState<Elemento[] | null>(null);
@@ -54,10 +75,17 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
   const añadir = (tipo: string) => {
     const c = CATALOGO.find((x) => x.tipo === tipo)!;
     const nuevo: Elemento = { id: crypto.randomUUID(), tipo, x: ancho / 2 - c.w / 2, y: largo / 2 - c.h / 2, w: c.w, h: c.h, rot: 0,
-      etiqueta: tipo === "Texto" ? "Texto" : tipo === "Zona" ? "" : tipo };
+      etiqueta: tipo === "Zona" ? "Zona" : tipo === "No usable" ? "No usable" : esMuro(tipo) ? "" : tipo,
+      color: tipo === "Zona" ? SUELOS[0].color : undefined };
     onChange?.([...els, nuevo]); setSel(nuevo.id);
   };
   const r2 = (n: number) => Math.round(n * 10) / 10;
+
+  // Orden de pintado: suelos, zonas no usables, material y, encima de los muros, puertas y ventanas.
+  const capa = (t: string) => (t === "Zona" ? 0 : t === "No usable" ? 1 : esMuro(t) ? 3 : 2);
+  const ordenados = [...els].sort((a, b) => capa(a.tipo) - capa(b.tipo));
+  const margen = 0.4, pie = 0.9;
+  const escala = ancho >= 15 ? 5 : ancho >= 6 ? 2 : 1;
 
   return (
     <div className="space-y-2">
@@ -66,36 +94,111 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
           {CATALOGO.map((c) => <button key={c.tipo} className="boton-sec !px-2 !py-0.5 text-xs" onClick={() => añadir(c.tipo)}>+ {c.tipo}</button>)}
         </div>
       )}
-      <svg ref={svg} viewBox={`-0.2 -0.2 ${ancho + 0.4} ${largo + 0.4}`} style={{ maxHeight: alto }} className="w-full touch-none select-none rounded border border-slate-300 bg-white"
+      <svg ref={svg} viewBox={`${-margen} ${-margen} ${ancho + margen * 2} ${largo + margen + pie}`} style={{ maxHeight: alto, fontFamily: FUENTE }}
+        className="w-full touch-none select-none bg-white"
         onPointerMove={(ev) => { if (!arrastre) return; const p = punto(ev); cambiar(arrastre.id, { x: r2(p.x - arrastre.dx), y: r2(p.y - arrastre.dy) }, false); }}
         onPointerUp={() => { if (arrastre && local) { onChange?.(local); setLocal(null); } setArrastre(null); }}
-        onPointerDown={(ev) => { if (ev.target === svg.current) setSel(null); }}>
-        <rect x={0} y={0} width={ancho} height={largo} fill="#f8fafc" stroke="#0f172a" strokeWidth={0.06} />
-        {Array.from({ length: Math.floor(ancho) }, (_, i) => <line key={`v${i}`} x1={i + 1} y1={0} x2={i + 1} y2={largo} stroke="#e2e8f0" strokeWidth={0.01} />)}
-        {Array.from({ length: Math.floor(largo) }, (_, i) => <line key={`h${i}`} x1={0} y1={i + 1} x2={ancho} y2={i + 1} stroke="#e2e8f0" strokeWidth={0.01} />)}
-        {[...els].sort((a, b) => (a.tipo === "Zona" ? -1 : 0) - (b.tipo === "Zona" ? -1 : 0)).map((e) => {
+        onPointerDown={(ev) => { if (ev.target === svg.current || (ev.target as Element).getAttribute?.("data-fondo")) setSel(null); }}>
+        <defs>
+          <pattern id={rayado} width={0.25} height={0.25} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1={0} y1={0} x2={0} y2={0.25} stroke={LINEA} strokeWidth={0.025} />
+          </pattern>
+        </defs>
+
+        <rect data-fondo="1" x={0} y={0} width={ancho} height={largo} fill="#ffffff" />
+        {editable && Array.from({ length: Math.floor(ancho) - 1 }, (_, i) =>
+          Array.from({ length: Math.floor(largo) - 1 }, (_, j) => <circle key={`${i}-${j}`} cx={i + 1} cy={j + 1} r={0.025} fill="#d4d4d8" pointerEvents="none" />))}
+
+        {ordenados.map((e) => {
           const cb = colorBloque(e.bloque);
-          const zona = e.tipo === "Zona", texto = e.tipo === "Texto";
+          const zona = e.tipo === "Zona", noUsable = e.tipo === "No usable", texto = e.tipo === "Texto";
+          const fijo = esFijo(e.tipo), muro = esMuro(e.tipo);
+          const giro = `rotate(${e.rot} ${e.x + e.w / 2} ${e.y + e.h / 2})`;
+          const marcado = sel === e.id;
+          let cuerpo: React.ReactNode = null;
+          if (zona) {
+            const contorno = !e.color || e.color === "none";
+            cuerpo = <rect x={e.x} y={e.y} width={e.w} height={e.h} transform={giro}
+              fill={contorno ? "transparent" : e.color} stroke={cb ?? (contorno ? LINEA : "none")}
+              strokeWidth={0.03} strokeDasharray={contorno || cb ? "0.18 0.12" : undefined} />;
+          } else if (noUsable) {
+            cuerpo = <g transform={giro}>
+              <rect x={e.x} y={e.y} width={e.w} height={e.h} fill="#fafafa" />
+              <rect x={e.x} y={e.y} width={e.w} height={e.h} fill={`url(#${rayado})`} stroke={MURO} strokeWidth={0.08} />
+            </g>;
+          } else if (e.tipo === "Ventana") {
+            cuerpo = <g transform={giro}>
+              <rect x={e.x} y={e.y} width={e.w} height={e.h} fill="#ffffff" stroke={MURO} strokeWidth={0.02} />
+              <line x1={e.x} y1={e.y + e.h / 2} x2={e.x + e.w} y2={e.y + e.h / 2} stroke={MURO} strokeWidth={0.02} />
+            </g>;
+          } else if (e.tipo === "Puerta") {
+            cuerpo = <g transform={giro}>
+              <rect x={e.x} y={e.y} width={e.w} height={e.h} fill="#ffffff" />
+              <line x1={e.x} y1={e.y} x2={e.x} y2={e.y + e.h} stroke={MURO} strokeWidth={0.03} />
+              <line x1={e.x + e.w} y1={e.y} x2={e.x + e.w} y2={e.y + e.h} stroke={MURO} strokeWidth={0.03} />
+            </g>;
+          } else if (!texto) {
+            cuerpo = <rect x={e.x} y={e.y} width={e.w} height={e.h} rx={0.06} transform={giro}
+              fill={cb ? cb : fijo ? TINTA : "#ffffff"} fillOpacity={cb ? 0.14 : 1}
+              stroke={cb ?? TINTA} strokeWidth={cb ? 0.045 : 0.025} />;
+          }
+
+          const vertical = e.h > e.w * 1.4;
+          let rotulo: React.ReactNode = null;
+          if (zona || noUsable) {
+            if (e.etiqueta) rotulo = <text x={e.x + 0.2} y={e.y + 0.2} dominantBaseline="hanging" fontSize={0.24}
+              letterSpacing={0.04} fill={noUsable ? TINTA : "#52525b"} fontWeight={600}>{e.etiqueta.toUpperCase()}</text>;
+          } else if (muro) {
+            if (e.etiqueta) {
+              const enVertical = e.h > e.w || e.rot % 180 !== 0;
+              rotulo = <text x={e.x + e.w / 2} y={e.y + e.h / 2} textAnchor="middle" dominantBaseline="central" fontSize={0.2}
+                fill="#71717a" transform={enVertical ? `rotate(-90 ${e.x + e.w / 2} ${e.y + e.h / 2}) translate(0 ${e.h > e.w ? -0.32 : 0.32})` : `translate(0 ${-0.32})`}>{e.etiqueta}</text>;
+            }
+          } else {
+            rotulo = <text x={e.x + e.w / 2} y={e.y + e.h / 2} textAnchor="middle" dominantBaseline="central"
+              transform={vertical ? `rotate(-90 ${e.x + e.w / 2} ${e.y + e.h / 2})` : undefined}
+              fontSize={texto ? 0.3 : tamañoTexto(e)} fill={fijo && !cb ? "#ffffff" : TINTA} fontWeight={texto ? 600 : 500}>
+              {e.etiqueta}
+            </text>;
+          }
+
           return (
             <g key={e.id} style={{ cursor: editable ? "move" : "default" }}
               onPointerDown={(ev) => { if (!editable) return; ev.stopPropagation(); setSel(e.id); const p = punto(ev); setArrastre({ id: e.id, dx: p.x - e.x, dy: p.y - e.y }); }}>
-              {!texto && <rect x={e.x} y={e.y} width={e.w} height={e.h} rx={0.05}
-                transform={`rotate(${e.rot} ${e.x + e.w / 2} ${e.y + e.h / 2})`}
-                fill={zona ? (cb ?? e.color ?? "#94a3b8") : e.color ?? colorTipo(e.tipo)} fillOpacity={zona ? (e.color && !cb ? 0.35 : 0.15) : 0.9}
-                stroke={sel === e.id ? "#f59e0b" : cb ?? (zona ? "#94a3b8" : "none")} strokeWidth={sel === e.id ? 0.06 : 0.04}
-                strokeDasharray={zona ? "0.15 0.1" : undefined} />}
-              {zona ? (
-                <text x={e.x + 0.12} y={e.y + 0.12} dominantBaseline="hanging" fontSize={0.3} fill="#334155" fontWeight={600}>{e.etiqueta}</text>
-              ) : (
-                <text x={e.x + e.w / 2} y={e.y + e.h / 2} textAnchor="middle" dominantBaseline="central"
-                  transform={e.h > e.w * 1.6 ? `rotate(-90 ${e.x + e.w / 2} ${e.y + e.h / 2})` : undefined}
-                  fontSize={tamañoTexto(e)} fill={texto ? "#0f172a" : "white"} fontWeight={600}>
-                  {e.etiqueta}
-                </text>
-              )}
+              {cuerpo}
+              {texto && marcado && <rect x={e.x} y={e.y} width={e.w} height={e.h} fill="none" stroke="#f59e0b" strokeWidth={0.03} />}
+              {rotulo}
+              {marcado && !texto && <rect x={e.x - 0.06} y={e.y - 0.06} width={e.w + 0.12} height={e.h + 0.12} rx={0.1} transform={giro}
+                fill="none" stroke="#f59e0b" strokeWidth={0.05} pointerEvents="none" />}
             </g>
           );
         })}
+
+        {/* Muros: se pintan después de las zonas para que queden limpios; puertas y ventanas van encima. */}
+        <rect x={0} y={0} width={ancho} height={largo} fill="none" stroke={MURO} strokeWidth={0.14} pointerEvents="none" />
+        {ordenados.filter((e) => esMuro(e.tipo)).map((e) => {
+          const giro = `rotate(${e.rot} ${e.x + e.w / 2} ${e.y + e.h / 2})`;
+          return e.tipo === "Ventana" ? (
+            <g key={`m-${e.id}`} transform={giro} pointerEvents="none">
+              <rect x={e.x} y={e.y} width={e.w} height={e.h} fill="#ffffff" stroke={MURO} strokeWidth={0.02} />
+              <line x1={e.x} y1={e.y + e.h / 2} x2={e.x + e.w} y2={e.y + e.h / 2} stroke={MURO} strokeWidth={0.02} />
+            </g>
+          ) : (
+            <g key={`m-${e.id}`} transform={giro} pointerEvents="none">
+              <rect x={e.x} y={e.y} width={e.w} height={e.h} fill="#ffffff" />
+              <line x1={e.x} y1={e.y} x2={e.x} y2={e.y + e.h} stroke={MURO} strokeWidth={0.03} />
+              <line x1={e.x + e.w} y1={e.y} x2={e.x + e.w} y2={e.y + e.h} stroke={MURO} strokeWidth={0.03} />
+            </g>
+          );
+        })}
+
+        {/* Escala */}
+        <g transform={`translate(${ancho - escala} ${largo + 0.45})`} pointerEvents="none">
+          <line x1={0} y1={0} x2={escala} y2={0} stroke="#71717a" strokeWidth={0.03} />
+          <line x1={0} y1={-0.08} x2={0} y2={0.08} stroke="#71717a" strokeWidth={0.03} />
+          <line x1={escala} y1={-0.08} x2={escala} y2={0.08} stroke="#71717a" strokeWidth={0.03} />
+          <text x={-0.15} y={0} textAnchor="end" dominantBaseline="central" fontSize={0.22} fill="#71717a">{escala} m</text>
+        </g>
       </svg>
       {editable && elegido && (
         <div className="flex flex-wrap items-center gap-2 rounded-md bg-slate-50 p-2 text-xs">
@@ -103,7 +206,16 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
           <label>An <input type="number" step={0.1} min={0.1} className="campo w-14 bg-white" value={elegido.w} onChange={(ev) => cambiar(elegido.id, { w: Number(ev.target.value) })} /></label>
           <label>Lar <input type="number" step={0.1} min={0.1} className="campo w-14 bg-white" value={elegido.h} onChange={(ev) => cambiar(elegido.id, { h: Number(ev.target.value) })} /></label>
           <button className="boton-sec !px-2 !py-0.5" onClick={() => cambiar(elegido.id, { rot: (elegido.rot + 90) % 360 })}>Girar 90º</button>
-          {bloques.length > 0 && (
+          {elegido.tipo === "Zona" && (
+            <span className="flex items-center gap-1">Suelo
+              {SUELOS.map((s) => (
+                <button key={s.nombre} title={s.nombre} onClick={() => cambiar(elegido.id, { color: s.color })}
+                  className={`h-5 rounded border px-1 ${elegido.color === s.color ? "border-slate-900" : "border-slate-300"}`}
+                  style={{ background: s.color === "none" ? "#fff" : s.color }}>{s.nombre}</button>
+              ))}
+            </span>
+          )}
+          {bloques.length > 0 && !esMuro(elegido.tipo) && (
             <select className="campo w-32 bg-white" value={elegido.bloque ?? ""} onChange={(ev) => cambiar(elegido.id, { bloque: ev.target.value || null })}>
               <option value="">Sin bloque</option>
               {bloques.map((b) => <option key={b}>{b}</option>)}
@@ -114,7 +226,7 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
         </div>
       )}
       {bloques.length > 0 && (
-        <div className="flex flex-wrap gap-2 text-[10px]">
+        <div className="flex flex-wrap gap-3 text-[10px] text-slate-600">
           {bloques.map((b) => <span key={b} className="flex items-center gap-1"><span className="inline-block h-2 w-2 rounded-sm" style={{ background: colorBloque(b)! }} />{b}</span>)}
         </div>
       )}

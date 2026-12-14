@@ -58,7 +58,7 @@ function EditorSala({ centro }: { centro: Centro }) {
         <label className="text-sm text-slate-600">Largo (m) <input type="number" min={2} step={0.5} className="campo w-16 bg-white" disabled={!editor} value={sala.largo_m} onChange={(e) => cambiar({ largo_m: Number(e.target.value) })} /></label>
       </div>
       {editor && <button className="boton-sec" onClick={cargarHma}>Cargar plano de HMA</button>}
-      <p className="text-sm text-slate-500">Plano base. Arrastra para mover, haz clic para cambiar tamaño, girar o quitar. Cada cuadro de la rejilla es 1 m.</p>
+      <p className="text-sm text-slate-500">Plano base. Arrastra para mover; haz clic para cambiar tamaño, tipo de suelo, girar o quitar. Cada punto marca 1 m. La zona «No usable» sirve para oficinas, pilares o rincones que no se pueden usar.</p>
       <div className="rounded-xl bg-white p-4 shadow-sm">
         <PlanoSala ancho={sala.ancho_m} largo={sala.largo_m} elementos={sala.base} editable={editor} alto={600}
           onChange={(els: Elemento[]) => cambiar({ base: els })} />
