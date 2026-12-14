@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 
 export type Elemento = {
   id: string; tipo: string; x: number; y: number; w: number; h: number; rot: number;
-  etiqueta: string; bloque?: string | null;
+  etiqueta: string; bloque?: string | null; color?: string;
 };
 
 /** Material típico con su tamaño por defecto (metros). */
@@ -22,6 +22,12 @@ export const CATALOGO: { tipo: string; w: number; h: number; color: string }[] =
   { tipo: "Texto", w: 1.5, h: 0.4, color: "transparent" },
 ];
 const COLORES_BLOQUE = ["#2563eb", "#16a34a", "#dc2626", "#9333ea", "#ea580c", "#0891b2"];
+
+/** Tamaño de letra para que la etiqueta quepa en el elemento (girada si es alargado). */
+function tamañoTexto(e: Elemento) {
+  const largo = e.h > e.w * 1.6 ? e.h : e.w, corto = e.h > e.w * 1.6 ? e.w : e.h;
+  return Math.max(0.12, Math.min(0.32, corto * 0.5, (largo * 0.9) / Math.max(1, e.etiqueta.length * 0.55)));
+}
 
 const colorTipo = (t: string) => CATALOGO.find((c) => c.tipo === t)?.color ?? "#64748b";
 
@@ -75,13 +81,18 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
               onPointerDown={(ev) => { if (!editable) return; ev.stopPropagation(); setSel(e.id); const p = punto(ev); setArrastre({ id: e.id, dx: p.x - e.x, dy: p.y - e.y }); }}>
               {!texto && <rect x={e.x} y={e.y} width={e.w} height={e.h} rx={0.05}
                 transform={`rotate(${e.rot} ${e.x + e.w / 2} ${e.y + e.h / 2})`}
-                fill={zona ? (cb ?? "#94a3b8") : colorTipo(e.tipo)} fillOpacity={zona ? 0.15 : 0.9}
+                fill={zona ? (cb ?? e.color ?? "#94a3b8") : e.color ?? colorTipo(e.tipo)} fillOpacity={zona ? (e.color && !cb ? 0.35 : 0.15) : 0.9}
                 stroke={sel === e.id ? "#f59e0b" : cb ?? (zona ? "#94a3b8" : "none")} strokeWidth={sel === e.id ? 0.06 : 0.04}
                 strokeDasharray={zona ? "0.15 0.1" : undefined} />}
-              <text x={e.x + e.w / 2} y={e.y + e.h / 2} textAnchor="middle" dominantBaseline="central"
-                fontSize={Math.min(0.32, Math.max(0.16, Math.min(e.w, e.h) / 3))} fill={zona || texto ? "#0f172a" : "white"} fontWeight={600}>
-                {e.etiqueta}
-              </text>
+              {zona ? (
+                <text x={e.x + 0.12} y={e.y + 0.12} dominantBaseline="hanging" fontSize={0.3} fill="#334155" fontWeight={600}>{e.etiqueta}</text>
+              ) : (
+                <text x={e.x + e.w / 2} y={e.y + e.h / 2} textAnchor="middle" dominantBaseline="central"
+                  transform={e.h > e.w * 1.6 ? `rotate(-90 ${e.x + e.w / 2} ${e.y + e.h / 2})` : undefined}
+                  fontSize={tamañoTexto(e)} fill={texto ? "#0f172a" : "white"} fontWeight={600}>
+                  {e.etiqueta}
+                </text>
+              )}
             </g>
           );
         })}

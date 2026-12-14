@@ -1,0 +1,355 @@
+{
+ "nombre": "Sala de grups HMA",
+ "ancho_m": 12.7,
+ "largo_m": 24,
+ "base": [
+  {
+   "id": "0fdbe2fd-c8fc-48e1-a67f-ab605a57fe2d",
+   "tipo": "Zona",
+   "x": 0,
+   "y": 0,
+   "w": 3,
+   "h": 20.5,
+   "rot": 0,
+   "etiqueta": "Turf",
+   "color": "#4ade80"
+  },
+  {
+   "id": "0a08ee45-fcdc-4358-aee0-58ca08aa4588",
+   "tipo": "Zona",
+   "x": 3,
+   "y": 0,
+   "w": 2,
+   "h": 20.5,
+   "rot": 0,
+   "etiqueta": "Pista sprint",
+   "color": "#f87171"
+  },
+  {
+   "id": "e2c36b29-80a3-47e9-923b-68c8ef1718ab",
+   "tipo": "Zona",
+   "x": 5,
+   "y": 0,
+   "w": 7.7,
+   "h": 5,
+   "rot": 0,
+   "etiqueta": "Turf entrada",
+   "color": "#4ade80"
+  },
+  {
+   "id": "fb6f77eb-431b-4263-aa89-e70a6e7a0532",
+   "tipo": "Zona",
+   "x": 5,
+   "y": 5,
+   "w": 7.7,
+   "h": 15.5,
+   "rot": 0,
+   "etiqueta": "Goma",
+   "color": "#475569"
+  },
+  {
+   "id": "7252ed82-36ae-4afd-9234-066647109b86",
+   "tipo": "Zona",
+   "x": 0,
+   "y": 20.5,
+   "w": 12.7,
+   "h": 3.5,
+   "rot": 0,
+   "etiqueta": "Altell",
+   "color": "#cbd5e1"
+  },
+  {
+   "id": "eff83a09-e4b6-4d70-b7f3-5d0533676a25",
+   "tipo": "Rack",
+   "x": 11.4,
+   "y": 6.5,
+   "w": 1.2,
+   "h": 1.2,
+   "rot": 0,
+   "etiqueta": "Rack 1"
+  },
+  {
+   "id": "d5b0d6a1-f654-45be-8ed1-a6f69add5e6d",
+   "tipo": "Rack",
+   "x": 11.4,
+   "y": 9.2,
+   "w": 1.2,
+   "h": 1.2,
+   "rot": 0,
+   "etiqueta": "Rack 2"
+  },
+  {
+   "id": "0681efd6-83d5-48ea-9d0e-6ac2ad0274fb",
+   "tipo": "Rack",
+   "x": 11.4,
+   "y": 11.9,
+   "w": 1.2,
+   "h": 1.2,
+   "rot": 0,
+   "etiqueta": "Rack 3"
+  },
+  {
+   "id": "65ab239f-f3bf-44ec-a2bb-e267aae01179",
+   "tipo": "Rack",
+   "x": 11.4,
+   "y": 14.6,
+   "w": 1.2,
+   "h": 1.2,
+   "rot": 0,
+   "etiqueta": "Rack 4"
+  },
+  {
+   "id": "74f3fa12-84b3-4e89-9e23-c9e0e94f07bd",
+   "tipo": "Landmine",
+   "x": 12.2,
+   "y": 16.5,
+   "w": 0.4,
+   "h": 1.4,
+   "rot": 0,
+   "etiqueta": "Barres"
+  },
+  {
+   "id": "880db331-25af-4258-b846-7637372c1c57",
+   "tipo": "Polea",
+   "x": 6.2,
+   "y": 23.2,
+   "w": 1.2,
+   "h": 0.6,
+   "rot": 0,
+   "etiqueta": "Polea 1"
+  },
+  {
+   "id": "ea1cb1b8-470c-4947-8b73-1c2dd506ede3",
+   "tipo": "Polea",
+   "x": 7.8,
+   "y": 23.2,
+   "w": 1.2,
+   "h": 0.6,
+   "rot": 0,
+   "etiqueta": "Polea 2"
+  },
+  {
+   "id": "55898f71-1e1b-422a-b120-23112fd2006a",
+   "tipo": "Polea",
+   "x": 9.4,
+   "y": 23.2,
+   "w": 1.2,
+   "h": 0.6,
+   "rot": 0,
+   "etiqueta": "Polea 3"
+  },
+  {
+   "id": "8a443adb-1fb7-47c8-a885-34316fcd47c9",
+   "tipo": "Polea",
+   "x": 11.0,
+   "y": 23.2,
+   "w": 1.2,
+   "h": 0.6,
+   "rot": 0,
+   "etiqueta": "Polea 4"
+  },
+  {
+   "id": "0799887f-cadd-4216-8bde-6ddd54e0142f",
+   "tipo": "Banco",
+   "x": 10.3,
+   "y": 6.5,
+   "w": 0.4,
+   "h": 1.2,
+   "rot": 0,
+   "etiqueta": "Banc"
+  },
+  {
+   "id": "20e10608-b6d8-44aa-8056-a39840c52598",
+   "tipo": "Banco",
+   "x": 10.3,
+   "y": 9.2,
+   "w": 0.4,
+   "h": 1.2,
+   "rot": 0,
+   "etiqueta": "Banc"
+  },
+  {
+   "id": "e90fdd93-0828-49cd-ad23-198bb969906d",
+   "tipo": "Banco",
+   "x": 10.3,
+   "y": 11.9,
+   "w": 0.4,
+   "h": 1.2,
+   "rot": 0,
+   "etiqueta": "Banc"
+  },
+  {
+   "id": "429be345-eb4e-47d0-ab5c-ba66a089d7af",
+   "tipo": "Banco",
+   "x": 10.3,
+   "y": 14.6,
+   "w": 0.4,
+   "h": 1.2,
+   "rot": 0,
+   "etiqueta": "Banc"
+  },
+  {
+   "id": "12d405f0-8139-4ffd-bd67-4174ae4a386a",
+   "tipo": "Kettlebells",
+   "x": 5.1,
+   "y": 5.6,
+   "w": 0.6,
+   "h": 3.2,
+   "rot": 0,
+   "etiqueta": "KB"
+  },
+  {
+   "id": "1dd0d02c-3ff2-4f21-89df-adfabba5b37b",
+   "tipo": "Kettlebells",
+   "x": 5.1,
+   "y": 8.9,
+   "w": 0.6,
+   "h": 0.9,
+   "rot": 0,
+   "etiqueta": "Coixins",
+   "color": "#0ea5e9"
+  },
+  {
+   "id": "99133660-0cbe-4054-b5d0-25712933d3c9",
+   "tipo": "Mancuernas",
+   "x": 5.1,
+   "y": 10.0,
+   "w": 0.6,
+   "h": 4.6,
+   "rot": 0,
+   "etiqueta": "Manuelles"
+  },
+  {
+   "id": "3d204ddd-a60d-45a5-89b2-66f33865a5d9",
+   "tipo": "Cajón",
+   "x": 5.1,
+   "y": 14.9,
+   "w": 1.2,
+   "h": 1.2,
+   "rot": 0,
+   "etiqueta": "Calaixos metall"
+  },
+  {
+   "id": "28f3ef53-c8b7-47ec-ae21-a19c5a490a88",
+   "tipo": "Cajón",
+   "x": 0.1,
+   "y": 3.6,
+   "w": 1.2,
+   "h": 1.4,
+   "rot": 0,
+   "etiqueta": "Calaixos espuma"
+  },
+  {
+   "id": "9d1c127f-b449-491b-b8f7-65215e618d1d",
+   "tipo": "Medball",
+   "x": 8.3,
+   "y": 0.1,
+   "w": 1.4,
+   "h": 0.5,
+   "rot": 0,
+   "etiqueta": "Medballs"
+  },
+  {
+   "id": "ccc3e1c4-4ffd-4c05-a845-c007c4f35c92",
+   "tipo": "Kettlebells",
+   "x": 11.9,
+   "y": 0.6,
+   "w": 0.7,
+   "h": 1.2,
+   "rot": 0,
+   "etiqueta": "Foam rollers",
+   "color": "#0ea5e9"
+  },
+  {
+   "id": "1ee9e64c-ed80-4b13-befe-baa30e5f2ba7",
+   "tipo": "Trineo",
+   "x": 3.2,
+   "y": 0.6,
+   "w": 1.6,
+   "h": 0.8,
+   "rot": 0,
+   "etiqueta": "Trineus"
+  },
+  {
+   "id": "c9e011e4-9c95-4f35-a263-0cfb51f7824b",
+   "tipo": "Airbike",
+   "x": 0.4,
+   "y": 21.2,
+   "w": 0.6,
+   "h": 1.3,
+   "rot": 0,
+   "etiqueta": "AB"
+  },
+  {
+   "id": "2a9b4186-3969-4dac-ac5c-07a163a2a7ed",
+   "tipo": "Airbike",
+   "x": 1.25,
+   "y": 21.2,
+   "w": 0.6,
+   "h": 1.3,
+   "rot": 0,
+   "etiqueta": "AB"
+  },
+  {
+   "id": "51fbe31e-dbe3-42ba-a3bc-1a57e686df9e",
+   "tipo": "Airbike",
+   "x": 2.1,
+   "y": 21.2,
+   "w": 0.6,
+   "h": 1.3,
+   "rot": 0,
+   "etiqueta": "AB"
+  },
+  {
+   "id": "3e94149e-248d-4b97-b038-4aae206258fe",
+   "tipo": "Airbike",
+   "x": 2.9499999999999997,
+   "y": 21.2,
+   "w": 0.6,
+   "h": 1.3,
+   "rot": 0,
+   "etiqueta": "AB"
+  },
+  {
+   "id": "2b14d3a0-e218-48d2-948f-dd93483efbcc",
+   "tipo": "Airbike",
+   "x": 3.8,
+   "y": 21.2,
+   "w": 0.6,
+   "h": 1.3,
+   "rot": 0,
+   "etiqueta": "AB"
+  },
+  {
+   "id": "00ec1a88-b0e7-46ea-a2bf-6c0f797f10ff",
+   "tipo": "Medball",
+   "x": 0.1,
+   "y": 23.3,
+   "w": 1.4,
+   "h": 0.6,
+   "rot": 0,
+   "etiqueta": "Medballs"
+  },
+  {
+   "id": "08b795d5-37a4-48fa-8253-1094613a8e02",
+   "tipo": "Kettlebells",
+   "x": 4.7,
+   "y": 21.6,
+   "w": 1.3,
+   "h": 0.9,
+   "rot": 0,
+   "etiqueta": "Trap bars",
+   "color": "#1e293b"
+  },
+  {
+   "id": "aaadbeb0-6fbd-416f-a844-dff05f1f57db",
+   "tipo": "Texto",
+   "x": 9.0,
+   "y": -0.0,
+   "w": 3.6,
+   "h": 0.4,
+   "rot": 0,
+   "etiqueta": "Entrada"
+  }
+ ]
+}

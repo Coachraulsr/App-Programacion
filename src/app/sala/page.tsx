@@ -5,6 +5,7 @@ import PlanoSala, { type Elemento } from "@/components/PlanoSala";
 import { supabase } from "@/lib/supabase";
 import { useGuardadoDiferido } from "@/lib/useGuardadoDiferido";
 import type { Centro, Sala } from "@/lib/tipos";
+import salaHma from "@/data/sala-hma.json";
 
 export default function PaginaSala() {
   return <Shell>{(centro) => <EditorSala centro={centro} />}</Shell>;
@@ -25,9 +26,14 @@ function EditorSala({ centro }: { centro: Centro }) {
 
   const cambiar = (c: Partial<Sala>) => { const s = { ...sala!, ...c }; setSala(s); guardar(s); };
 
-  async function crear() {
-    const { data, error } = await supabase.from("salas").insert({ centro_id: centro.id, nombre: "Sala principal", ancho_m: 12, largo_m: 8 }).select().single();
+  async function crear(hma: boolean) {
+    const fila = hma ? { ...salaHma, centro_id: centro.id } : { centro_id: centro.id, nombre: "Sala principal", ancho_m: 12, largo_m: 8 };
+    const { data, error } = await supabase.from("salas").insert(fila).select().single();
     if (error) alert(error.message); else setSala(data);
+  }
+  function cargarHma() {
+    if (sala!.base.length && !confirm("Se sustituirá el plano actual por el de HMA. ¿Seguir?")) return;
+    cambiar({ nombre: salaHma.nombre, ancho_m: salaHma.ancho_m, largo_m: salaHma.largo_m, base: salaHma.base });
   }
 
   if (sala === undefined) return <p className="text-sm text-slate-500">Cargando…</p>;
@@ -35,7 +41,12 @@ function EditorSala({ centro }: { centro: Centro }) {
     <div className="mx-auto max-w-xl space-y-3 rounded-xl bg-white p-6 shadow-sm">
       <h1 className="text-lg font-semibold">Plano de la sala</h1>
       <p className="text-sm text-slate-600">Dibuja una vez la sala con su material fijo. Después, en cada mes, colocas el material de cada modelo partiendo de este plano.</p>
-      {editor && <button className="boton" onClick={crear}>Crear plano</button>}
+      {editor && (
+        <div className="flex gap-2">
+          <button className="boton" onClick={() => crear(true)}>Crear plano de HMA (ya montado)</button>
+          <button className="boton-sec" onClick={() => crear(false)}>Plano vacío</button>
+        </div>
+      )}
     </div>
   );
 
@@ -46,6 +57,7 @@ function EditorSala({ centro }: { centro: Centro }) {
         <label className="text-sm text-slate-600">Ancho (m) <input type="number" min={2} step={0.5} className="campo w-16 bg-white" disabled={!editor} value={sala.ancho_m} onChange={(e) => cambiar({ ancho_m: Number(e.target.value) })} /></label>
         <label className="text-sm text-slate-600">Largo (m) <input type="number" min={2} step={0.5} className="campo w-16 bg-white" disabled={!editor} value={sala.largo_m} onChange={(e) => cambiar({ largo_m: Number(e.target.value) })} /></label>
       </div>
+      {editor && <button className="boton-sec" onClick={cargarHma}>Cargar plano de HMA</button>}
       <p className="text-sm text-slate-500">Plano base. Arrastra para mover, haz clic para cambiar tamaño, girar o quitar. Cada cuadro de la rejilla es 1 m.</p>
       <div className="rounded-xl bg-white p-4 shadow-sm">
         <PlanoSala ancho={sala.ancho_m} largo={sala.largo_m} elementos={sala.base} editable={editor} alto={600}
