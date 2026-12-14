@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Suspense } from "react";
 import Shell from "@/components/Shell";
+import PlanoSala from "@/components/PlanoSala";
 import { nombreLinea, useMes } from "@/lib/useMes";
 import type { Centro } from "@/lib/tipos";
 
@@ -71,6 +72,13 @@ function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: n
                   </div>
                 );
               })}
+              {d.sala && (() => {
+                const col = d.colocaciones.find((c) => c.modelo_id === m.id);
+                return col ? (
+                  <PlanoSala ancho={d.sala.ancho_m} largo={d.sala.largo_m} elementos={col.elementos} editable={false} alto={260}
+                    bloques={bloques.filter((b) => !b.nombre.toLowerCase().startsWith("warm")).map((b) => b.nombre)} />
+                ) : null;
+              })()}
             </section>
           );
         })}

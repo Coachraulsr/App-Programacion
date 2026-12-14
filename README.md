@@ -14,7 +14,8 @@ entrenadores. Pensada desde el principio para varios centros.
 ## Estado
 
 - Fase 1 (hecha): planes de varios meses por patrones (modelos, huecos y meses editables, checklist configurable), biblioteca de ejercicios e importación de los datos de HMA.
-- Siguiente: programa del mes, plano de sala y ficha para el equipo.
+- Fase 2 (hecha): programa del mes por modelo (bloques, S1-S4, marcas) y ficha imprimible.
+- Fase 3 (hecha): plano 2D de la sala y colocación del material por modelo y mes.
 
 ## Base de datos
 

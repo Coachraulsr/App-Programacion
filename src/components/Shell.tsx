@@ -20,6 +20,7 @@ export default function Shell({ children }: { children: (centro: Centro) => Reac
         <nav className="flex gap-4 text-sm text-slate-600">
           <Link href="/" className="hover:text-slate-900">Planes</Link>
           <Link href="/biblioteca" className="hover:text-slate-900">Biblioteca</Link>
+          <Link href="/sala" className="hover:text-slate-900">Sala</Link>
         </nav>
         <button className="ml-auto text-sm text-slate-500 hover:text-slate-900" onClick={() => supabase.auth.signOut()}>
           Salir

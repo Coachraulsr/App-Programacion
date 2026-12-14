@@ -3,6 +3,8 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import Shell from "@/components/Shell";
+import PlanoSala, { type Elemento } from "@/components/PlanoSala";
+import { useGuardadoDiferido } from "@/lib/useGuardadoDiferido";
 import { supabase } from "@/lib/supabase";
 import { generarFicha, sincronizarConPlan } from "@/lib/fichas";
 import { contarMarca, nombreLinea, useMes, type DatosMes } from "@/lib/useMes";
@@ -68,6 +70,7 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
                   <ChecklistModelo d={d} bloques={bloques} />
                   {bloques.map((b) => <EditorBloque key={b.id} d={d} setD={setD} b={b} editor={editor} centroId={centro.id} recargar={cargar} />)}
                   {editor && <NuevoBloque modelo={m} mes={mes} orden={bloques.length} recargar={cargar} />}
+                  <PlanoModelo d={d} setD={setD} modelo={m} mes={mes} bloques={bloques} editor={editor} />
                 </>
               )}
             </section>
@@ -217,6 +220,39 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar }: {
         </table>
       )}
       {editor && !esLibre && <button className="boton-mini m-1" onClick={nuevaLinea}>+ línea</button>}
+    </div>
+  );
+}
+
+function PlanoModelo({ d, setD, modelo, mes, bloques, editor }: {
+  d: DatosMes; setD: (d: DatosMes) => void; modelo: Modelo; mes: number; bloques: Bloque[]; editor: boolean;
+}) {
+  const [abierto, setAbierto] = useState(false);
+  const guardar = useGuardadoDiferido(async (els: Elemento[]) => {
+    const { error } = await supabase.from("colocaciones")
+      .upsert({ sala_id: d.sala!.id, modelo_id: modelo.id, mes, elementos: els }, { onConflict: "sala_id,modelo_id,mes" });
+    if (error) alert(error.message);
+  });
+  if (!d.sala) return <p className="text-xs text-slate-500">Para colocar el material, primero dibuja la sala en <Link href="/sala" className="underline">Sala</Link>.</p>;
+  const col = d.colocaciones.find((c) => c.modelo_id === modelo.id);
+  const elementos = col?.elementos ?? d.sala.base;
+  function cambiar(els: Elemento[]) {
+    const resto = d.colocaciones.filter((c) => c.modelo_id !== modelo.id);
+    setD({ ...d, colocaciones: [...resto, { sala_id: d.sala!.id, modelo_id: modelo.id, mes, elementos: els }] });
+    guardar(els);
+  }
+  return (
+    <div className="rounded-lg border border-slate-200 p-2">
+      <button className="text-sm font-medium" onClick={() => setAbierto(!abierto)}>{abierto ? "▾" : "▸"} Plano de sala {col ? "" : "(aún igual que el base)"}</button>
+      {abierto && (
+        <div className="mt-2 space-y-2">
+          <PlanoSala ancho={d.sala.ancho_m} largo={d.sala.largo_m} elementos={elementos} editable={editor}
+            bloques={bloques.filter((b) => !b.nombre.toLowerCase().startsWith("warm")).map((b) => b.nombre)} onChange={cambiar} />
+          {editor && col && (
+            <button className="boton-mini" onClick={() => confirm("¿Volver al plano base de la sala?") && cambiar(d.sala!.base)}>Volver al plano base</button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
