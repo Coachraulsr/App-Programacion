@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Shell from "@/components/Shell";
@@ -218,7 +219,12 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
                   <thead>
                     <tr className="text-xs text-slate-500">
                       <th className="w-44" />
-                      {meses.map((m) => <th key={m} className="px-2 py-1 text-left font-medium">{infoMes(m)?.nombre || `Mes ${m}`}</th>)}
+                      {meses.map((m) => (
+                        <th key={m} className="px-2 py-1 text-left font-medium">
+                          {infoMes(m)?.nombre || `Mes ${m}`}{" "}
+                          <Link href={`/planes/${planId}/mes/${m}`} className="font-normal text-sky-700 hover:underline">ficha →</Link>
+                        </th>
+                      ))}
                     </tr>
                   </thead>
                   <tbody>

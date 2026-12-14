@@ -8,3 +8,11 @@ export type Hueco = { id: string; modelo_id: string; orden: number; etiqueta: st
 export type Celda = { hueco_id: string; mes: number; patron_id: string | null; texto: string | null; ejercicio_id: string | null };
 export type PlanMes = { plan_id: string; mes: number; nombre: string | null; estructura: string | null; tematica: string | null; conditioning: string | null; tuning: string | null };
 export type Regla = { id: string; plan_id: string; marca: string; minimo: number; ambito: string; orden: number };
+export type Bloque = {
+  id: string; modelo_id: string; mes: number; nombre: string; orden: number;
+  formato: string | null; timing: string | null; num_semanas: number; texto_libre: string | null;
+};
+export type Linea = {
+  id: string; bloque_id: string; hueco_id: string | null; orden: number; ejercicio_id: string | null;
+  texto: string | null; prog_reg: string | null; semanas: string[]; marcas: string[];
+};
