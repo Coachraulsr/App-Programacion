@@ -179,10 +179,12 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar }: {
     if (limpio === nombreLinea(l, d.ejercicios)) return;
     const ej = d.ejercicios.find((e) => e.nombre.toLowerCase() === limpio.toLowerCase());
     if (ej || esWarmUp || !limpio) return guardarLinea(l, { ejercicio_id: ej?.id ?? null, texto: ej ? null : limpio });
-    if (confirm(`"${limpio}" no está en la biblioteca. ¿Añadirlo?`)) {
-      const { data } = await supabase.from("ejercicios").insert({ centro_id: centroId, nombre: limpio }).select("id, nombre, patron_id, lateralidad").single();
-      if (data) { await supabase.from("lineas").update({ ejercicio_id: data.id, texto: null }).eq("id", l.id); recargar(); }
-    } else guardarLinea(l, { ejercicio_id: null, texto: limpio });
+    // Ejercicio nuevo: se guarda solo en la biblioteca, con el patrón que tiene ese hueco en el plan.
+    const patron = d.celdas.find((c) => c.hueco_id === l.hueco_id && c.mes === b.mes)?.patron_id ?? null;
+    const { data, error } = await supabase.from("ejercicios").insert({ centro_id: centroId, nombre: limpio, patron_id: patron })
+      .select("id, nombre, patron_id, lateralidad").single();
+    if (error || !data) return guardarLinea(l, { ejercicio_id: null, texto: limpio });
+    await supabase.from("lineas").update({ ejercicio_id: data.id, texto: null }).eq("id", l.id); recargar();
   }
   async function nuevaLinea() {
     await supabase.from("lineas").insert({ bloque_id: b.id, orden: lineas.length, semanas: esWarmUp ? [] : Array(b.num_semanas).fill("") });
