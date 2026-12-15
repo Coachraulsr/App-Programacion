@@ -9,7 +9,8 @@ import { supabase } from "@/lib/supabase";
 import { calcularHorarios, generarFicha, lineasAcond, minutosDe, sincronizarConPlan } from "@/lib/fichas";
 import { nombreLinea, useMes, type DatosMes } from "@/lib/useMes";
 import { esEstructura, planoDeSesion } from "@/lib/sala";
-import { CAMPOS, EJEMPLOS, esBloqueAcond, textoAcondAntiguo, tipoDeLinea } from "@/lib/acond";
+import CampoEjercicio from "@/components/CampoEjercicio";
+import { CAMPOS, EJEMPLOS, esBloqueAcond, textoAcondAntiguo, tipoDeBloque, tipoDeLinea } from "@/lib/acond";
 import { estructuraDePatron, faseDeBloque, faseDePatron } from "@/lib/calentamiento";
 import type { Bloque, Centro, Linea, Modelo } from "@/lib/tipos";
 
@@ -41,13 +42,16 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
     // Sesiones sin bloque de Foam roller (anteriores a él): se añade al principio.
     const sinFoam = d.modelos.filter((m) => bloquesDe(m.id).length && !bloquesDe(m.id).some((b) => b.nombre.toLowerCase().startsWith("foam")));
     // Bloques sin minutos en el formato: se les ponen los habituales para poder calcular el horario.
-    const MINUTOS: Record<string, number> = { "potència": 5, "bloc 1": 12, "bloc 2": 14, "acondicionament + extra": 8 };
+    const MINUTOS: Record<string, number> = { "potència": 5, "bloc 1": 12, "bloc 2": 14, "acondicionament + extra": 8, "acondicionament": 5, "tuning": 3 };
     const sinMinutos = d.bloques.filter((b) => MINUTOS[b.nombre.toLowerCase()] && minutosDe(b.formato) === null);
     // Acondicionament antiguo en texto libre (vacío o tal cual salía del plan): pasa a líneas de ejercicios de la biblioteca.
     const antiguo = textoAcondAntiguo(d.info?.conditioning, d.info?.tuning).trim();
     const acondTexto = d.bloques.filter((b) => esBloqueAcond(b.nombre) && b.texto_libre !== null && !d.lineas.some((l) => l.bloque_id === b.id)
       && (!b.texto_libre.trim() || b.texto_libre.trim() === antiguo) && !faltan.some((m) => m.id === b.modelo_id));
-    if (!faltan.length && !unicos.length && !sinFoam.length && !sinMinutos.length && !acondTexto.length) return;
+    // Sesiones con un solo bloque «Acondicionament + Extra»: se separa en Acondicionament (conditioning) y Tuning.
+    const sinTuning = d.bloques.filter((b) => tipoDeBloque(b.nombre) === "Conditioning" && !faltan.some((m) => m.id === b.modelo_id)
+      && !d.bloques.some((x) => x.modelo_id === b.modelo_id && tipoDeBloque(x.nombre) === "Tuning"));
+    if (!faltan.length && !unicos.length && !sinFoam.length && !sinMinutos.length && !acondTexto.length && !sinTuning.length) return;
     (async () => {
       try {
         for (const b of sinMinutos) {
@@ -69,8 +73,25 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
         }
         for (const b of acondTexto) {
           await supabase.from("bloques").update({ texto_libre: null }).eq("id", b.id);
-          const nuevas = lineasAcond(b.id, d.info?.conditioning ?? null, d.info?.tuning ?? null, d.ejercicios);
+          const nuevas = lineasAcond(b.id, d.info?.conditioning ?? null, null, d.ejercicios);
           if (nuevas.length) await supabase.from("lineas").insert(nuevas);
+        }
+        for (const b of sinTuning) {
+          const siguientes = d.bloques.filter((x) => x.modelo_id === b.modelo_id && x.orden > b.orden);
+          await Promise.all(siguientes.map((x) => supabase.from("bloques").update({ orden: x.orden + 1 }).eq("id", x.id)));
+          const formato = !b.formato || b.formato.trim() === "8'" ? "5'" : b.formato;
+          await supabase.from("bloques").update({ nombre: "Acondicionament", formato }).eq("id", b.id);
+          const { data: tun } = await supabase.from("bloques").insert({ modelo_id: b.modelo_id, mes, nombre: "Tuning", orden: b.orden + 1,
+            formato: "3'", timing: null, texto_libre: null }).select("id").single();
+          if (!tun) continue;
+          // Las líneas de tuning que ya estaban en el bloque pasan al nuevo; si el bloque se acaba de convertir, se crean desde el plan.
+          const deTuning = d.lineas.filter((l) => l.bloque_id === b.id && tipoDeLinea(l.semanas) === "Tuning");
+          if (acondTexto.some((x) => x.id === b.id)) {
+            const nuevas = lineasAcond(tun.id, null, d.info?.tuning ?? null, d.ejercicios);
+            if (nuevas.length) await supabase.from("lineas").insert(nuevas);
+          } else {
+            await Promise.all(deTuning.map((l, k) => supabase.from("lineas").update({ bloque_id: tun.id, orden: k }).eq("id", l.id)));
+          }
         }
         for (const m of faltan) {
           const viejos = bloquesDe(m.id).map((b) => b.id);
@@ -122,10 +143,6 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
         </span>
       </div>
       {aviso && <p className="text-sm text-slate-600">{aviso}</p>}
-      <datalist id="lista-ejercicios">{d.ejercicios.map((e) => <option key={e.id} value={e.nombre} />)}</datalist>
-      <datalist id="lista-calentamiento">
-        {d.ejercicios.filter((e) => e.patron_id && d.idsCalentamiento.includes(e.patron_id)).map((e) => <option key={e.id} value={e.nombre} />)}
-      </datalist>
 
       {/* Una sesión por modelo: se elige arriba y se trabaja a pantalla completa. */}
       <div className="flex flex-wrap gap-2">
@@ -192,9 +209,10 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
   const lineas = d.lineas.filter((l) => l.bloque_id === b.id).sort((a, x) => a.orden - x.orden);
   // Calentamiento y Acondicionament funcionan igual: ejercicio + dosis, con filtro por estructura o tipo.
   const esCalent = b.nombre.toLowerCase().startsWith("warm");
-  const esAcond = esBloqueAcond(b.nombre);
+  const tipoAcond = tipoDeBloque(b.nombre);   // "Conditioning" (Acondicionament), "Tuning" o null
+  const esAcond = tipoAcond !== null;
   const esWarmUp = esCalent || esAcond;
-  const tipoBloque = (x: Bloque) => (x.nombre.toLowerCase().startsWith("warm") ? "warm" : esBloqueAcond(x.nombre) ? "acond" : "entreno");
+  const tipoBloque = (x: Bloque) => (x.nombre.toLowerCase().startsWith("warm") ? "warm" : tipoDeBloque(x.nombre) ?? "entreno");
   const esLibre = b.texto_libre !== null && !lineas.length;
   const [filtro, setFiltro] = useState<Record<string, string>>({});
   const semanas = Array.from({ length: b.num_semanas }, (_, i) => i);
@@ -225,7 +243,7 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
     await supabase.from("lineas").update({ ejercicio_id: data.id, texto: null }).eq("id", l.id); recargar();
   }
   async function nuevaLinea() {
-    await supabase.from("lineas").insert({ bloque_id: b.id, orden: lineas.length, semanas: esAcond ? ["", "", ""] : esWarmUp ? [] : Array(b.num_semanas).fill("") });
+    await supabase.from("lineas").insert({ bloque_id: b.id, orden: lineas.length, semanas: tipoAcond === "Conditioning" ? ["", "", ""] : tipoAcond === "Tuning" ? [""] : esWarmUp ? [] : Array(b.num_semanas).fill("") });
     recargar();
   }
   async function borrarLinea(l: Linea) { await supabase.from("lineas").delete().eq("id", l.id); recargar(); }
@@ -279,12 +297,14 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
     : fase === "dinamico" ? "Guía: dinámico 4' (plyo extensiva, coordinación, juegos)."
     : "Guía: movilidad / respiración 4' · control motor 2' · dinámico 4' (plyo extensiva, coordinación).";
   // Patrones de calentamiento de esta fase, agrupados por estructura (Cadera, Hombro, Tobillo…).
-  const patronesFase = esAcond ? d.patronesAcond : d.patronesCalentamiento.filter((p) => !fase || faseDePatron(p.nombre) === fase);
+  const patronesFase = esAcond ? d.patronesAcond.filter((p) => p.grupo === tipoAcond) : d.patronesCalentamiento.filter((p) => !fase || faseDePatron(p.nombre) === fase);
   const estructuras = [...new Set(patronesFase.map((p) => estructuraDePatron(p.nombre)))];
   const estructuraDeLinea = (l: Linea) => {
     const p = [...d.patronesCalentamiento, ...d.patronesAcond].find((x) => x.id === d.ejercicios.find((e) => e.id === l.ejercicio_id)?.patron_id);
     return p ? estructuraDePatron(p.nombre) : "";
   };
+  // En los bloques de entreno no se sugieren ejercicios de calentamiento ni de acondicionamiento.
+  const idsNoEntreno = new Set([...d.patronesCalentamiento, ...d.patronesAcond].map((p) => p.id));
   const ejerciciosCal = (estructura: string) => {
     const ids = patronesFase.filter((p) => !estructura || estructuraDePatron(p.nombre) === estructura).map((p) => p.id);
     return d.ejercicios.filter((e) => e.patron_id && ids.includes(e.patron_id));
@@ -320,7 +340,8 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
         {editor && <button className={`boton-mini ${esWarmUp || esLibre ? "ml-auto" : ""}`} title="Borrar bloque" onClick={borrarBloque}>Borrar bloque</button>}
       </div>
       {esCalent && editor && <p className="px-3 pt-2 text-xs text-slate-500">{ayudaWarm} Elige la estructura y al escribir te salen sus ejercicios.</p>}
-      {esAcond && editor && <p className="px-3 pt-2 text-xs text-slate-500">Elige el patrón (Airbike, Trineu, Bíceps…) y al escribir te salen sus ejercicios. Conditioning: treball, descans y sèries. Tuning: dosi y modalitat (drop set, parcials…).
+      {esAcond && editor && <p className="px-3 pt-2 text-xs text-slate-500">{tipoAcond === "Tuning" ? "Elige el patrón (Bíceps, Tríceps…) y el ejercicio; luego la dosi y la modalitat (drop set, parcials…)."
+          : "Elige el patrón (Airbike, Run, Trineu, Metcon) y el ejercicio; luego treball, descans y sèries."}
         {!d.patronesAcond.length && " (Faltan los patrones de Conditioning y Tuning en la biblioteca: ejecuta el SQL que te pasé.)"}</p>}
       {esLibre ? (
         <div className="p-3">
@@ -338,7 +359,7 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
               {editor && <th className="w-4" />}
               {esWarmUp && <th className="w-36 px-1 font-medium">{esAcond ? "Patrón" : fase === "dinamico" ? "Tipo" : "Estructura"}</th>}
               <th className="px-1 font-medium">Ejercicio</th>
-              {esAcond ? <th className="w-96 font-medium">Treball · Descans · Sèries / Dosi · Modalitat</th> : esWarmUp ? <th className="w-56 font-medium">Dosis (reps, tiempo…)</th> : (
+              {esAcond ? <th className="w-96 font-medium">{CAMPOS[tipoAcond].join(" · ")}</th> : esWarmUp ? <th className="w-56 font-medium">Dosis (reps, tiempo…)</th> : (
                 <>
                   <th className="w-40 font-medium">Prog-reg</th>
                   {semanas.map((s) => <th key={s} className="w-20 font-medium">S{s + 1}</th>)}
@@ -364,27 +385,16 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
                   {esWarmUp && (
                     <td>
                       <select className="celda" disabled={!editor} value={filtro[l.id] ?? estructuraDeLinea(l)}
-                        onChange={(e) => {
-                          setFiltro({ ...filtro, [l.id]: e.target.value });
-                          // En Acondicionament, pasar de un patrón de Conditioning a uno de Tuning (o al revés) cambia los campos de la línea.
-                          const g = d.patronesAcond.find((p) => p.nombre === e.target.value)?.grupo;
-                          if (esAcond && g && g !== tipoDeLinea(l.semanas)) {
-                            const v = g === "Conditioning" ? [l.semanas?.[0] ?? "", "", ""] : [l.semanas?.[0] ?? ""];
-                            guardarLinea(l, { semanas: v });
-                          }
-                        }}>
+                        onChange={(e) => setFiltro({ ...filtro, [l.id]: e.target.value })}>
                         <option value="">Todas</option>
                         {estructuras.map((x) => <option key={x}>{x}</option>)}
                       </select>
-                      <datalist id={`cal-${l.id}`}>
-                        {ejerciciosCal(filtro[l.id] ?? estructuraDeLinea(l)).map((e) => <option key={e.id} value={e.nombre} />)}
-                      </datalist>
                     </td>
                   )}
                   <td className="min-w-56">
-                    <input key={nombreLinea(l, d.ejercicios)} className="celda font-medium" list={esWarmUp ? `cal-${l.id}` : "lista-ejercicios"} disabled={!editor}
-                      placeholder={esCalent ? "Ejercicio de calentamiento" : "Ejercicio"}
-                      defaultValue={nombreLinea(l, d.ejercicios)} onBlur={(e) => elegir(l, e.target.value)} />
+                    <CampoEjercicio className="celda font-medium" disabled={!editor} placeholder={esCalent ? "Ejercicio de calentamiento" : "Ejercicio"}
+                      valor={nombreLinea(l, d.ejercicios)} onConfirmar={(v) => elegir(l, v)}
+                      opciones={(esWarmUp ? ejerciciosCal(filtro[l.id] ?? estructuraDeLinea(l)) : d.ejercicios.filter((e) => !e.patron_id || !idsNoEntreno.has(e.patron_id))).map((e) => e.nombre)} />
                     {editor && !l.ejercicio_id && !!l.texto?.trim() && (
                       esWarmUp && !patronPara(l)
                         ? <label className="mt-0.5 flex items-center gap-1 px-1 text-[11px] text-sky-700">+ guardar «{l.texto.trim()}» en la biblioteca, en
@@ -412,7 +422,7 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
                     )}
                   </td>
                   {esAcond ? (() => {
-                    const tipo = tipoDeLinea(l.semanas);
+                    const tipo = tipoAcond;
                     const n = CAMPOS[tipo].length;
                     return (
                       <td><div className="flex gap-1">

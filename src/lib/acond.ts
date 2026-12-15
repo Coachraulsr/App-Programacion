@@ -42,7 +42,12 @@ export function textoAcondAntiguo(conditioning: string | null | undefined, tunin
   return [conditioning, tuning ? `Tuning\n${tuning}` : null].filter(Boolean).join("\n\n");
 }
 
-export const esBloqueAcond = (nombre: string) => nombre.toLowerCase().startsWith("acond");
+/** Bloque de la sesión: «Acondicionament…» = Conditioning; «Tuning» = Tuning. */
+export function tipoDeBloque(nombre: string): TipoAcond | null {
+  const n = nombre.toLowerCase().trim();
+  return n.startsWith("acond") ? "Conditioning" : n.startsWith("tuning") ? "Tuning" : null;
+}
+export const esBloqueAcond = (nombre: string) => tipoDeBloque(nombre) !== null;
 
 /** Tipo de una línea de la sesión: Conditioning guarda 3 campos; Tuning, 1. */
 export const tipoDeLinea = (semanas: string[] | null | undefined): TipoAcond => ((semanas?.length ?? 0) >= 3 ? "Conditioning" : "Tuning");

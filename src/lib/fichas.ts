@@ -60,8 +60,8 @@ export async function generarFicha(modeloId: string, mes: number, huecos: Hueco[
     { modelo_id: modeloId, mes, nombre: "Warm Up estàtic", orden: 1, formato: "5'", timing: null, texto_libre: null },
     { modelo_id: modeloId, mes, nombre: "Warm Up dinàmic", orden: 2, formato: "5'", timing: null, texto_libre: null },
     ...partes.map((p, i) => ({ modelo_id: modeloId, mes, nombre: p.nombre, orden: i + 3, formato: p.formato, timing: null, texto_libre: null })),
-    { modelo_id: modeloId, mes, nombre: "Acondicionament + Extra", orden: partes.length + 3, formato: "8'", timing: null,
-      texto_libre: null },
+    { modelo_id: modeloId, mes, nombre: "Acondicionament", orden: partes.length + 3, formato: "5'", timing: null, texto_libre: null },
+    { modelo_id: modeloId, mes, nombre: "Tuning", orden: partes.length + 4, formato: "3'", timing: null, texto_libre: null },
   ]);
   bloques.sort((a, b) => a.orden - b.orden);
   let k = 0;
@@ -75,7 +75,8 @@ export async function generarFicha(modeloId: string, mes: number, huecos: Hueco[
     }
   });
   // Todas las filas con las mismas columnas: si falta una, la base de datos la recibe como null.
-  lineas.push(...lineasAcond(bloques[bloques.length - 1].id, conditioning, tuning, ejercicios));
+  lineas.push(...lineasAcond(bloques[bloques.length - 2].id, conditioning, null, ejercicios));
+  lineas.push(...lineasAcond(bloques[bloques.length - 1].id, null, tuning, ejercicios));
   for (const w of [bloques[1], bloques[2]]) {
     lineas.push(...Array.from({ length: 3 }, (_, j) => ({ bloque_id: w.id, hueco_id: null, orden: j, ejercicio_id: null,
       texto: "", semanas: [], marcas: [] })));

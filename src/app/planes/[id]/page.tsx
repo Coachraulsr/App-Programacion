@@ -5,6 +5,7 @@ import { CAMPOS, EJEMPLOS, escribirAcond, leerAcond, type ItemAcond, type TipoAc
 import { useParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Shell from "@/components/Shell";
+import CampoEjercicio from "@/components/CampoEjercicio";
 import { supabase } from "@/lib/supabase";
 import type { Celda, Centro, Ejercicio, Hueco, Modelo, Patron, Plan, PlanMes, Regla } from "@/lib/tipos";
 
@@ -233,7 +234,6 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
       </div>
       )}
 
-      <datalist id="lista-ejercicios">{d.ejercicios.map((e) => <option key={e.id} value={e.nombre} />)}</datalist>
 
       <div className="grid gap-6 xl:grid-cols-[1fr_260px]">
         <div className="space-y-6 overflow-x-auto">
@@ -436,7 +436,6 @@ function CeldaPlan({ celda, patrones, ejercicios, editor, reglas, onPatron, onTe
     patrones.forEach((p) => g.set(p.grupo ?? "Otros", [...(g.get(p.grupo ?? "Otros") ?? []), p]));
     return [...g.entries()];
   }, [patrones]);
-  const listaId = celda?.patron_id ? `ej-${celda.patron_id}` : "lista-ejercicios";
 
   return (
     <div className="space-y-0.5 rounded-md bg-slate-50 p-1">
@@ -451,14 +450,10 @@ function CeldaPlan({ celda, patrones, ejercicios, editor, reglas, onPatron, onTe
         <input className="campo text-xs italic text-slate-500" placeholder="nota (p. ej. Variante)" disabled={!editor}
           value={texto} onChange={(e) => setTexto(e.target.value)} onBlur={() => texto !== (celda?.texto ?? "") && onTexto(texto)} />
       )}
-      {celda?.patron_id && (
-        <datalist id={listaId}>
-          {ejercicios.filter((e) => e.patron_id === celda.patron_id).map((e) => <option key={e.id} value={e.nombre} />)}
-        </datalist>
-      )}
       {celda?.patron_id || celda?.ejercicio_id ? (
-        <input className="campo font-medium" placeholder="ejercicio" list={listaId} disabled={!editor}
-          value={ej} onChange={(e) => setEj(e.target.value)} onBlur={() => ej !== nombreEj && onEjercicio(ej)} />
+        <CampoEjercicio className="campo font-medium" placeholder="ejercicio" disabled={!editor} valor={nombreEj}
+          opciones={(celda?.patron_id ? ejercicios.filter((e) => e.patron_id === celda.patron_id) : ejercicios).map((e) => e.nombre)}
+          onCambio={setEj} onConfirmar={(v) => v !== nombreEj && onEjercicio(v)} />
       ) : editor && <p className="px-1 text-[10px] text-slate-400">Elige el patrón para poner el ejercicio.</p>}
       {editor && sinGuardar.trim() && (
         <button className="px-1 text-left text-[11px] text-sky-700 hover:underline" onClick={onBiblioteca}>+ guardar «{sinGuardar.trim()}» en la biblioteca</button>
@@ -555,12 +550,8 @@ function AcondPlan({ texto, tipo, ejercicios, patrones, editor, onGuardar, onBib
     <div className="space-y-1">
       {items.map((it, i) => {
         const pat = patronDe(it);
-        const lista = `acond-${tipo}-${pat?.id ?? "todos"}`;
         return (
           <div key={i} className="group space-y-0.5 rounded-md bg-slate-50 p-1">
-            <datalist id={lista}>
-              {ejercicios.filter((e) => (pat ? e.patron_id === pat.id : patrones.some((p) => p.id === e.patron_id))).map((e) => <option key={e.id} value={e.nombre} />)}
-            </datalist>
             <div className="flex gap-1">
               <select className="campo text-xs text-slate-600" disabled={!editor} value={pat?.nombre ?? ""}
                 onChange={(e) => { const l = items.map((x, k) => (k === i ? { ...x, patron: e.target.value } : x)); setItems(l); guardar(l); }}>
@@ -570,8 +561,9 @@ function AcondPlan({ texto, tipo, ejercicios, patrones, editor, onGuardar, onBib
               {editor && <button className="boton-mini opacity-30 group-hover:opacity-100" title="Quitar"
                 onClick={() => { const l = items.filter((_, k) => k !== i); setItems(l); guardar(l); }}>✕</button>}
             </div>
-            <input className="campo font-medium" placeholder="ejercicio" list={lista} disabled={!editor} value={it.nombre}
-              onChange={(e) => cambiar(i, { nombre: e.target.value })} onBlur={() => guardar(items)} />
+            <CampoEjercicio className="campo font-medium" placeholder="ejercicio" disabled={!editor} valor={it.nombre}
+              opciones={ejercicios.filter((e) => (pat ? e.patron_id === pat.id : patrones.some((p) => p.id === e.patron_id))).map((e) => e.nombre)}
+              onConfirmar={(v) => { const l = items.map((x, k) => (k === i ? { ...x, nombre: v } : x)); setItems(l); guardar(l); }} />
             <div className="flex gap-1">
               {etiquetas.map((et, c) => (
                 <input key={et} className="campo min-w-0 text-xs text-slate-600" title={et} placeholder={`${et.toLowerCase()} (${ejemplos[c]})`} disabled={!editor}
