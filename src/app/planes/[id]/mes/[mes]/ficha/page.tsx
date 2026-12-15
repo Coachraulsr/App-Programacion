@@ -5,6 +5,7 @@ import { Suspense, useState } from "react";
 import Shell from "@/components/Shell";
 import { ESTILOS_HOJA, FichaMes, type DatosFicha, type Letra } from "@/components/FichaMes";
 import { useMes } from "@/lib/useMes";
+import { planoDeSesion } from "@/lib/sala";
 import type { Centro } from "@/lib/tipos";
 
 export default function PaginaFicha() {
@@ -35,7 +36,7 @@ function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: n
     sala: d.sala ? { ancho: d.sala.ancho_m, largo: d.sala.largo_m } : null,
     sesiones: d.modelos.map((m) => ({
       modelo: m, bloques: d.bloques.filter((b) => b.modelo_id === m.id),
-      elementos: d.colocaciones.find((c) => c.modelo_id === m.id)?.elementos ?? d.sala?.base ?? null,
+      elementos: d.sala ? planoDeSesion(d.sala.base, d.colocaciones.find((c) => c.modelo_id === m.id)?.elementos) : null,
     })),
   };
   const efectivo: "1" | "2" = modo === "auto" ? (noCabe1 ? "2" : "1") : modo;

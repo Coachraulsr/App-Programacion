@@ -8,6 +8,7 @@ import { useGuardadoDiferido } from "@/lib/useGuardadoDiferido";
 import { supabase } from "@/lib/supabase";
 import { calcularHorarios, generarFicha, minutosDe, sincronizarConPlan } from "@/lib/fichas";
 import { nombreLinea, useMes, type DatosMes } from "@/lib/useMes";
+import { esEstructura, planoDeSesion } from "@/lib/sala";
 import { estructuraDePatron, faseDeBloque, faseDePatron } from "@/lib/calentamiento";
 import type { Bloque, Centro, Linea, Modelo } from "@/lib/tipos";
 
@@ -409,9 +410,6 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
   );
 }
 
-// En el plano de una sesión no se mueve la estructura del centro (suelos, paredes, puertas, lo fijo): eso se cambia en Sala.
-const ESTRUCTURA_SALA = ["Zona", "No usable", "Escaleras", "Puerta", "Ventana", "Rack", "Polea"];
-
 function PlanoModelo({ d, setD, modelo, mes, bloques, editor }: {
   d: DatosMes; setD: (d: DatosMes) => void; modelo: Modelo; mes: number; bloques: Bloque[]; editor: boolean;
 }) {
@@ -422,7 +420,7 @@ function PlanoModelo({ d, setD, modelo, mes, bloques, editor }: {
   });
   if (!d.sala) return <p className="text-xs text-slate-500">Para colocar el material, primero dibuja la sala en <Link href="/sala" className="underline">Sala</Link>.</p>;
   const col = d.colocaciones.find((c) => c.modelo_id === modelo.id);
-  const elementos = col?.elementos ?? d.sala.base;
+  const elementos = planoDeSesion(d.sala.base, col?.elementos);
   async function guardarCatalogo(catalogo: MaterialPropio[]) {
     const { error } = await supabase.from("salas").update({ catalogo }).eq("id", d.sala!.id);
     if (error) alert(error.message.includes("catalogo") ? "Falta activar «Mi material» en Supabase (SQL 0005_material_propio)." : error.message);
@@ -440,7 +438,7 @@ function PlanoModelo({ d, setD, modelo, mes, bloques, editor }: {
       <PlanoSala ancho={d.sala.ancho_m} largo={d.sala.largo_m} elementos={elementos} editable={editor} alto={560}
         propios={d.sala.catalogo ?? []} onPropios={guardarCatalogo}
         bloques={bloques.filter((b) => !b.nombre.toLowerCase().startsWith("warm")).map((b) => b.nombre)} onChange={cambiar}
-        bloqueados={elementos.filter((e) => ESTRUCTURA_SALA.includes(e.tipo)).map((e) => e.id)}
+        bloqueados={elementos.filter(esEstructura).map((e) => e.id)}
         ejercicios={[...bloques].sort((a, b) => a.orden - b.orden).filter((b) => !b.nombre.toLowerCase().startsWith("warm"))
           .flatMap((b) => d.lineas.filter((l) => l.bloque_id === b.id).sort((a, x) => a.orden - x.orden)
             .map((l) => ({ nombre: nombreLinea(l, d.ejercicios).trim(), bloque: b.nombre })).filter((x) => x.nombre))} />
