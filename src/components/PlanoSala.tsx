@@ -1,5 +1,5 @@
 "use client";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 export type Elemento = {
   id: string; tipo: string; x: number; y: number; w: number; h: number; rot: number;
@@ -59,6 +59,16 @@ function visible(e: Elemento): Elemento {
   return { ...e, x: cx - e.h / 2, y: cy - e.w / 2, w: e.h, h: e.w };
 }
 
+/** Busca la línea de referencia más cercana (a menos de 15 cm) a alguno de los puntos del elemento. */
+function imantar(puntos: number[], refs: number[], tol = 0.15) {
+  let mejor: { delta: number; linea: number } | null = null;
+  for (const p of puntos) for (const r of refs) {
+    const d = r - p;
+    if (Math.abs(d) <= tol && (!mejor || Math.abs(d) < Math.abs(mejor.delta))) mejor = { delta: d, linea: r };
+  }
+  return mejor;
+}
+
 function tamañoTexto(e: Elemento) {
   const vertical = e.h > e.w * 1.4;
   const largo = vertical ? e.h : e.w, corto = vertical ? e.w : e.h;
@@ -78,6 +88,7 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
   // Arrastre: mover el elemento o, desde la esquina, cambiarle el tamaño.
   const [arrastre, setArrastre] = useState<{ id: string; dx: number; dy: number; modo?: "tamaño" } | null>(null);
   const [local, setLocal] = useState<Elemento[] | null>(null);
+  const [guias, setGuias] = useState<{ x: number[]; y: number[] }>({ x: [], y: [] });
   const els = local ?? elementos;
   const elegido = els.find((e) => e.id === sel);
   const colorBloque = (b?: string | null) => (b ? COLORES_BLOQUE[Math.max(0, bloques.indexOf(b)) % COLORES_BLOQUE.length] : null);
@@ -91,6 +102,20 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
     if (guardar) { setLocal(null); onChange?.(nuevos); } else setLocal(nuevos);
   };
   const r2 = (n: number) => Math.round(n * 10) / 10;
+
+  // Tecla Supr / Borrar: quita el elemento seleccionado (si no se está escribiendo en un campo).
+  useEffect(() => {
+    if (!editable || !sel) return;
+    const tecla = (ev: KeyboardEvent) => {
+      const t = ev.target as HTMLElement;
+      if (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT") return;
+      if (ev.key === "Delete" || ev.key === "Backspace") {
+        ev.preventDefault(); onChange?.(elementos.filter((x) => x.id !== sel)); setSel(null);
+      } else if (ev.key === "Escape") setSel(null);
+    };
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  }, [editable, sel, elementos, onChange]);
   const añadir = (tipo: string, propio?: MaterialPropio) => {
     const c = propio ?? CATALOGO.find((x) => x.tipo === tipo)!;
     const nuevo: Elemento = { id: crypto.randomUUID(), tipo, x: r2(ancho / 2 - c.w / 2), y: r2(largo / 2 - c.h / 2), w: c.w, h: c.h, rot: 0,
@@ -105,10 +130,11 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
     onPropios?.([...propios.filter((p) => p.nombre !== nombre), item]);
   };
   // Orden de pintado: suelos, zonas no usables, material y, encima de los muros, puertas y ventanas.
-  const capa = (t: string) => (t === "Zona" ? 0 : t === "No usable" || t === "Escaleras" ? 1 : esMuro(t) ? 3 : 2);
+  const capa = (t: string) => (t === "Zona" ? 0 : t === "No usable" || t === "Escaleras" ? 1 : esMuro(t) ? 3 : t === "Texto" ? 2.5 : 2);
   const ordenados = [...els].sort((a, b) => capa(a.tipo) - capa(b.tipo));
   const margen = 0.4, pie = 0.9;
-  const escala = ancho >= 15 ? 5 : ancho >= 6 ? 2 : 1;
+  const derecha = 0.9;
+  const metros = (n: number) => `${n.toLocaleString("es-ES", { maximumFractionDigits: 2 })} m`;
 
   return (
     <div className="space-y-2">
@@ -130,21 +156,33 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
           )}
         </div>
       )}
-      <svg ref={svg} viewBox={`${-margen} ${-margen} ${ancho + margen * 2} ${largo + margen + pie}`} style={{ maxHeight: alto, fontFamily: FUENTE }}
+      <svg ref={svg} viewBox={`${-margen} ${-margen} ${ancho + margen + derecha} ${largo + margen + pie}`} style={{ maxHeight: alto, fontFamily: FUENTE }}
         className="w-full touch-none select-none bg-white"
         onPointerMove={(ev) => {
           if (!arrastre) return;
           const p = punto(ev);
-          if (arrastre.modo !== "tamaño") return cambiar(arrastre.id, { x: r2(p.x - arrastre.dx), y: r2(p.y - arrastre.dy) }, false);
           const e = els.find((x) => x.id === arrastre.id); if (!e) return;
+          const otros = els.filter((x) => x.id !== e.id && !esMuro(x.tipo)).map(visible);
+          // Líneas de referencia: bordes y centros de los demás elementos y las paredes.
+          const refX = [0, ancho / 2, ancho, ...otros.flatMap((o) => [o.x, o.x + o.w / 2, o.x + o.w])];
+          const refY = [0, largo / 2, largo, ...otros.flatMap((o) => [o.y, o.y + o.h / 2, o.y + o.h])];
+          if (arrastre.modo !== "tamaño") {
+            const nx = r2(p.x - arrastre.dx), ny = r2(p.y - arrastre.dy);
+            const v = visible({ ...e, x: nx, y: ny });
+            const ix = imantar([v.x, v.x + v.w / 2, v.x + v.w], refX), iy = imantar([v.y, v.y + v.h / 2, v.y + v.h], refY);
+            setGuias({ x: ix ? [ix.linea] : [], y: iy ? [iy.linea] : [] });
+            return cambiar(e.id, { x: nx + (ix?.delta ?? 0), y: ny + (iy?.delta ?? 0) }, false);
+          }
           const v = visible(e);
-          const vw = Math.max(0.2, r2(p.x - v.x)), vh = Math.max(0.1, r2(p.y - v.y));
+          const ix = imantar([p.x], refX), iy = imantar([p.y], refY);
+          setGuias({ x: ix ? [ix.linea] : [], y: iy ? [iy.linea] : [] });
+          const vw = Math.max(0.2, ix ? ix.linea - v.x : r2(p.x - v.x)), vh = Math.max(0.1, iy ? iy.linea - v.y : r2(p.y - v.y));
           const girado = v !== e;
           const w = girado ? vh : vw, h = girado ? vw : vh;
           const cx = v.x + vw / 2, cy = v.y + vh / 2;   // la esquina superior izquierda visible se queda fija
           cambiar(e.id, { w, h, x: r2(cx - w / 2), y: r2(cy - h / 2) }, false);
         }}
-        onPointerUp={() => { if (arrastre && local) { onChange?.(local); setLocal(null); } setArrastre(null); }}
+        onPointerUp={() => { if (arrastre && local) { onChange?.(local); setLocal(null); } setArrastre(null); setGuias({ x: [], y: [] }); }}
         onPointerDown={(ev) => { if (ev.target === svg.current || (ev.target as Element).getAttribute?.("data-fondo")) setSel(null); }}>
         <defs>
           <pattern id={rayado} width={0.25} height={0.25} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -263,12 +301,21 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
           );
         })}
 
-        {/* Escala */}
-        <g transform={`translate(${ancho - escala} ${largo + 0.45})`} pointerEvents="none">
-          <line x1={0} y1={0} x2={escala} y2={0} stroke="#71717a" strokeWidth={0.03} />
-          <line x1={0} y1={-0.08} x2={0} y2={0.08} stroke="#71717a" strokeWidth={0.03} />
-          <line x1={escala} y1={-0.08} x2={escala} y2={0.08} stroke="#71717a" strokeWidth={0.03} />
-          <text x={-0.15} y={0} textAnchor="end" dominantBaseline="central" fontSize={0.22} fill="#71717a">{escala} m</text>
+        {/* Guías de alineación mientras se arrastra */}
+        {guias.x.map((x) => <line key={`gx${x}`} x1={x} y1={-margen} x2={x} y2={largo + margen} stroke="#ec4899" strokeWidth={0.03} pointerEvents="none" />)}
+        {guias.y.map((y) => <line key={`gy${y}`} x1={-margen} y1={y} x2={ancho + margen} y2={y} stroke="#ec4899" strokeWidth={0.03} pointerEvents="none" />)}
+
+        {/* Medidas totales de la sala */}
+        <g pointerEvents="none" stroke="#a1a1aa" strokeWidth={0.025} fill="#71717a" fontSize={0.24}>
+          <line x1={0} y1={largo + 0.5} x2={ancho} y2={largo + 0.5} />
+          <line x1={0} y1={largo + 0.38} x2={0} y2={largo + 0.62} />
+          <line x1={ancho} y1={largo + 0.38} x2={ancho} y2={largo + 0.62} />
+          <text x={ancho / 2} y={largo + 0.5} textAnchor="middle" dominantBaseline="central" stroke="#ffffff" strokeWidth={0.18} paintOrder="stroke">{metros(ancho)}</text>
+          <line x1={ancho + 0.5} y1={0} x2={ancho + 0.5} y2={largo} />
+          <line x1={ancho + 0.38} y1={0} x2={ancho + 0.62} y2={0} />
+          <line x1={ancho + 0.38} y1={largo} x2={ancho + 0.62} y2={largo} />
+          <text x={ancho + 0.5} y={largo / 2} textAnchor="middle" dominantBaseline="central" stroke="#ffffff" strokeWidth={0.18} paintOrder="stroke"
+            transform={`rotate(-90 ${ancho + 0.5} ${largo / 2})`}>{metros(largo)}</text>
         </g>
       </svg>
       {editable && elegido && (
