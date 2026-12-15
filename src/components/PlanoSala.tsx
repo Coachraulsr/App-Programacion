@@ -114,6 +114,14 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
       if (ev.key === "Delete" || ev.key === "Backspace") {
         ev.preventDefault(); onChange?.(elementos.filter((x) => x.id !== sel)); setSel(null);
       } else if (ev.key === "Escape") setSel(null);
+      else if (ev.key.startsWith("Arrow")) {
+        // Flechas: mover 5 cm (con Mayúsculas, 50 cm) para ajustar fino.
+        ev.preventDefault();
+        const paso = ev.shiftKey ? 0.5 : 0.05;
+        const dx = ev.key === "ArrowLeft" ? -paso : ev.key === "ArrowRight" ? paso : 0;
+        const dy = ev.key === "ArrowUp" ? -paso : ev.key === "ArrowDown" ? paso : 0;
+        onChange?.(elementos.map((x) => (x.id === sel ? { ...x, x: Math.round((x.x + dx) * 100) / 100, y: Math.round((x.y + dy) * 100) / 100 } : x)));
+      }
     };
     window.addEventListener("keydown", tecla);
     return () => window.removeEventListener("keydown", tecla);
@@ -193,7 +201,11 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
           if (arrastre.modo !== "tamaño") {
             const nx = r2(p.x - arrastre.dx), ny = r2(p.y - arrastre.dy);
             const v = visible({ ...e, x: nx, y: ny });
-            const ix = imantar([v.x, v.x + v.w / 2, v.x + v.w], refX), iy = imantar([v.y, v.y + v.h / 2, v.y + v.h], refY);
+            // Primero centro con centro (más imán), y si no, bordes.
+            const piezas = otros.filter((o) => o.tipo !== "Zona" && o.tipo !== "No usable");
+            const cX = [ancho / 2, ...piezas.map((o) => o.x + o.w / 2)], cY = [largo / 2, ...piezas.map((o) => o.y + o.h / 2)];
+            const ix = imantar([v.x + v.w / 2], cX, 0.3) ?? imantar([v.x, v.x + v.w], refX);
+            const iy = imantar([v.y + v.h / 2], cY, 0.3) ?? imantar([v.y, v.y + v.h], refY);
             setGuias({ x: ix ? [ix.linea] : [], y: iy ? [iy.linea] : [] });
             return cambiar(e.id, { x: nx + (ix?.delta ?? 0), y: ny + (iy?.delta ?? 0) }, false);
           }
