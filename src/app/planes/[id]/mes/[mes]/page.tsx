@@ -30,13 +30,19 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
   useEffect(() => {
     if (!d || !editor || autogen.current) return;
     autogen.current = true;
-    const faltan = d.modelos.filter((m) => !d.bloques.some((b) => b.modelo_id === m.id));
+    // Falta la sesión si el modelo no tiene bloques, o si tiene bloques sin ninguna línea (generación a medias).
+    const bloquesDe = (id: string) => d.bloques.filter((b) => b.modelo_id === id);
+    const faltan = d.modelos.filter((m) => !bloquesDe(m.id).some((b) => d.lineas.some((l) => l.bloque_id === b.id)));
     if (!faltan.length) return;
     (async () => {
-      for (const m of faltan) {
-        await generarFicha(m.id, mes, d.huecos.filter((h) => h.modelo_id === m.id), d.celdas,
-          d.info?.estructura ?? null, d.info?.conditioning ?? null, d.info?.tuning ?? null);
-      }
+      try {
+        for (const m of faltan) {
+          const viejos = bloquesDe(m.id).map((b) => b.id);
+          if (viejos.length) await supabase.from("bloques").delete().in("id", viejos);
+          await generarFicha(m.id, mes, d.huecos.filter((h) => h.modelo_id === m.id), d.celdas,
+            d.info?.estructura ?? null, d.info?.conditioning ?? null, d.info?.tuning ?? null);
+        }
+      } catch (e) { setAviso((e as Error).message); }
       cargar();
     })();
   }, [d, editor, mes, cargar]);
@@ -51,6 +57,12 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
         d!.info?.estructura ?? null, d!.info?.conditioning ?? null, d!.info?.tuning ?? null);
       setAviso(null); cargar();
     } catch (e) { setAviso((e as Error).message); }
+  }
+  async function rehacer(m: Modelo) {
+    if (!confirm(`Se borrará la sesión de ${m.nombre} de este mes (calentamiento, series, prog-reg) y se generará de nuevo desde el plan. ¿Seguir?`)) return;
+    const ids = d!.bloques.filter((b) => b.modelo_id === m.id).map((b) => b.id);
+    if (ids.length) await supabase.from("bloques").delete().in("id", ids);
+    await generar(m);
   }
   async function sincronizar() {
     const n = await sincronizarConPlan(d!.lineas, d!.celdas, mes);
@@ -96,6 +108,7 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
             <div className="flex flex-wrap items-baseline gap-3">
               <h2 className="text-lg font-semibold">1. Sesión</h2>
               {editor && <p className="text-sm text-slate-500">Los ejercicios vienen del plan. Rellena el calentamiento, la prog-reg y las series/reps de cada semana. Se guarda solo.</p>}
+              {editor && bloques.length > 0 && <button className="boton-mini ml-auto" onClick={() => rehacer(modelo)}>Rehacer desde el plan</button>}
             </div>
             {!bloques.length ? (
               editor ? <button className="boton-sec" onClick={() => generar(modelo)}>Generando sesión… (si no aparece, pulsa aquí)</button>

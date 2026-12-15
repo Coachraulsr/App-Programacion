@@ -45,8 +45,16 @@ export async function generarFicha(modeloId: string, mes: number, huecos: Hueco[
         texto: c?.ejercicio_id ? null : c?.texto ?? null, semanas: ["", "", "", ""], marcas: c?.marcas ?? [] });
     }
   });
-  lineas.push(...Array.from({ length: 5 }, (_, j) => ({ bloque_id: bloques[0].id, orden: j, texto: "", semanas: [] })));
-  await ins<Linea>("lineas", lineas);
+  // Todas las filas con las mismas columnas: si falta una, la base de datos la recibe como null.
+  lineas.push(...Array.from({ length: 5 }, (_, j) => ({ bloque_id: bloques[0].id, hueco_id: null, orden: j, ejercicio_id: null,
+    texto: "", semanas: [], marcas: [] })));
+  try {
+    await ins<Linea>("lineas", lineas);
+  } catch (e) {
+    // Si fallan las líneas, no dejamos bloques vacíos: así la sesión se puede volver a generar.
+    await supabase.from("bloques").delete().in("id", bloques.map((b) => b.id));
+    throw e;
+  }
 }
 
 /** Vuelve a copiar en la ficha los ejercicios del plan (por si se cambiaron allí). */
