@@ -218,6 +218,26 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
     if (!confirm(`¿Borrar el bloque ${b.nombre}?`)) return;
     await supabase.from("bloques").delete().eq("id", b.id); recargar();
   }
+  // ── Arrastrar ejercicios (dentro del bloque o a otro bloque del mismo tipo) ──
+  const tipoDrag = esWarmUp ? "application/x-linea-warm" : "application/x-linea-entreno";
+  const [sobre, setSobre] = useState<number | null>(null);
+  const aceptaDrag = (e: React.DragEvent) => editor && e.dataTransfer.types.includes(tipoDrag);
+  async function soltar(id: string, indice: number) {
+    setSobre(null);
+    const l = d.lineas.find((x) => x.id === id); if (!l) return;
+    const resto = lineas.filter((x) => x.id !== id);
+    const antes = lineas.findIndex((x) => x.id === id);
+    const pos = antes >= 0 && antes < indice ? indice - 1 : indice;
+    const nuevas = [...resto.slice(0, pos), l, ...resto.slice(pos)];
+    if (antes === pos && l.bloque_id === b.id) return;
+    const origen = l.bloque_id === b.id ? [] : d.lineas.filter((x) => x.bloque_id === l.bloque_id && x.id !== id).sort((a, x) => a.orden - x.orden);
+    await Promise.all([
+      ...nuevas.map((x, k) => supabase.from("lineas").update(x.id === id ? { bloque_id: b.id, orden: k } : { orden: k }).eq("id", x.id)),
+      ...origen.map((x, k) => supabase.from("lineas").update({ orden: k }).eq("id", x.id)),
+    ]);
+    recargar();
+  }
+
   async function moverLinea(l: Linea, dir: -1 | 1) {
     const i = lineas.findIndex((x) => x.id === l.id), j = i + dir;
     if (j < 0 || j >= lineas.length) {
@@ -292,9 +312,13 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
             onChange={(e) => setBloque({ texto_libre: e.target.value })} onBlur={(e) => guardarBloque({ texto_libre: e.target.value })} />
         </div>
       ) : (
-        <div className="overflow-x-auto p-2">
+        <div className="overflow-x-auto p-2"
+          onDragOver={(e) => { if (!aceptaDrag(e)) return; e.preventDefault(); if (sobre === null) setSobre(lineas.length); }}
+          onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setSobre(null); }}
+          onDrop={(e) => { if (!aceptaDrag(e)) return; e.preventDefault(); soltar(e.dataTransfer.getData(tipoDrag), sobre ?? lineas.length); }}>
           <table className="w-full border-separate border-spacing-x-1 border-spacing-y-1.5 text-sm">
             <thead><tr className="text-left text-xs text-slate-500">
+              {editor && <th className="w-4" />}
               {esWarmUp && <th className="w-36 px-1 font-medium">{fase === "dinamico" ? "Tipo" : "Estructura"}</th>}
               <th className="px-1 font-medium">Ejercicio</th>
               {esWarmUp ? <th className="w-56 font-medium">Dosis (reps, tiempo…)</th> : (
@@ -306,8 +330,20 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
               <th className="w-20" />
             </tr></thead>
             <tbody>
-              {lineas.map((l) => (
-                <tr key={l.id} className="group align-top">
+              {lineas.map((l, i) => (
+                <tr key={l.id} className={`group align-top ${sobre === i ? "[&>td]:shadow-[inset_0_2px_0_#0ea5e9]" : ""} ${sobre === lineas.length && i === lineas.length - 1 ? "[&>td]:shadow-[inset_0_-2px_0_#0ea5e9]" : ""}`}
+                  onDragOver={(e) => {
+                    if (!aceptaDrag(e)) return; e.preventDefault(); e.stopPropagation();
+                    const r = e.currentTarget.getBoundingClientRect();
+                    setSobre(e.clientY < r.top + r.height / 2 ? i : i + 1);
+                  }}>
+                  {editor && (
+                    <td className="cursor-grab select-none pt-2 text-center text-slate-300 hover:text-slate-600 active:cursor-grabbing" title="Arrastra para mover (también a otro bloque)"
+                      draggable onDragStart={(e) => {
+                        e.dataTransfer.setData(tipoDrag, l.id); e.dataTransfer.effectAllowed = "move";
+                        const fila = e.currentTarget.closest("tr"); if (fila) e.dataTransfer.setDragImage(fila, 10, 10);
+                      }} onDragEnd={() => setSobre(null)}>⠿</td>
+                  )}
                   {esWarmUp && (
                     <td>
                       <select className="celda" disabled={!editor} value={filtro[l.id] ?? estructuraDeLinea(l)}
