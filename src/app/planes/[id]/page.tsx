@@ -408,10 +408,12 @@ function CeldaPlan({ celda, patrones, ejercicios, editor, reglas, onPatron, onTe
           {ejercicios.filter((e) => e.patron_id === celda.patron_id).map((e) => <option key={e.id} value={e.nombre} />)}
         </datalist>
       )}
-      <input className="campo font-medium" placeholder="ejercicio" list={listaId} disabled={!editor}
-        value={ej} onChange={(e) => setEj(e.target.value)} onBlur={() => ej !== nombreEj && onEjercicio(ej)} />
+      {celda?.patron_id || celda?.ejercicio_id ? (
+        <input className="campo font-medium" placeholder="ejercicio" list={listaId} disabled={!editor}
+          value={ej} onChange={(e) => setEj(e.target.value)} onBlur={() => ej !== nombreEj && onEjercicio(ej)} />
+      ) : editor && <p className="px-1 text-[10px] text-slate-400">Elige el patrón para poner el ejercicio.</p>}
       {editor && sinGuardar.trim() && (
-        <button className="px-1 text-left text-[10px] text-sky-700 hover:underline" onClick={onBiblioteca}>+ guardar en biblioteca</button>
+        <button className="px-1 text-left text-[11px] text-sky-700 hover:underline" onClick={onBiblioteca}>+ guardar «{sinGuardar.trim()}» en la biblioteca</button>
       )}
       <div className="flex flex-wrap gap-0.5 px-1">
         {reglas.map((r) => {
