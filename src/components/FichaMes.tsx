@@ -1,5 +1,5 @@
 "use client";
-import { useLayoutEffect, useRef } from "react";
+import { Fragment, useLayoutEffect, useRef } from "react";
 import PlanoSala, { COLORES_BLOQUE, type Elemento } from "@/components/PlanoSala";
 import { calcularHorarios } from "@/lib/fichas";
 import { nombreLinea } from "@/lib/useMes";
@@ -22,6 +22,8 @@ export type DatosFicha = {
   centro: string; mes: string; estructura: string | null; tematica: string | null;
   sesiones: SesionFicha[]; lineas: Linea[]; ejercicios: Ejercicio[];
   sala: { ancho: number; largo: number } | null;
+  /** Patrón «Tuning» de la biblioteca, para separar el tuning del conditioning en el bloque de Acondicionament. */
+  patronTuning?: string | null;
 };
 
 const esWarm = (b: Bloque) => b.nombre.toLowerCase().startsWith("warm");
@@ -132,7 +134,9 @@ export function FichaMes({ datos, modo, letra, onNoCabe }: {
 function BloqueFicha({ b, horario, datos, titulo }: { b: Bloque; horario: string | null; datos: DatosFicha; titulo: string }) {
   const lineas = datos.lineas.filter((l) => l.bloque_id === b.id).sort((a, x) => a.orden - x.orden)
     .filter((l) => nombreLinea(l, datos.ejercicios));
-  const warm = esWarm(b);
+  const warm = esWarm(b) || b.nombre.toLowerCase().startsWith("acond");
+  const esTuning = (l: Linea) => !!datos.patronTuning && datos.ejercicios.find((e) => e.id === l.ejercicio_id)?.patron_id === datos.patronTuning;
+  const primerTuning = lineas.find(esTuning)?.id;
   const sem = warm ? [] : Array.from({ length: b.num_semanas || 0 }, (_, i) => i);
   const texto = b.texto_libre?.trim();
 
@@ -157,8 +161,11 @@ function BloqueFicha({ b, horario, datos, titulo }: { b: Bloque; horario: string
             </thead>
           )}
           <tbody>
-            {lineas.map((l) => (
-              <tr key={l.id} className="border-b border-zinc-200 align-top">
+            {lineas.map((l) => (<Fragment key={l.id}>
+              {l.id === primerTuning && lineas[0].id !== l.id && (
+                <tr><td colSpan={2} className="px-[1.2mm] pt-[0.8mm] text-[0.8em] font-semibold uppercase tracking-wide text-zinc-500">Tuning</td></tr>
+              )}
+              <tr className="border-b border-zinc-200 align-top">
                 <td className="px-[1.2mm] py-[0.5mm]">
                   <div className="font-semibold" style={{ color: NEGRO }}>{nombreLinea(l, datos.ejercicios)}</div>
                   {!warm && l.prog_reg && <div className="text-[0.88em] text-zinc-500">{l.prog_reg}</div>}
@@ -168,7 +175,7 @@ function BloqueFicha({ b, horario, datos, titulo }: { b: Bloque; horario: string
                   <td key={s} className="whitespace-nowrap border-l border-zinc-200 px-[0.4mm] py-[0.5mm] text-center text-[0.92em] tabular-nums">{l.semanas?.[s]}</td>
                 ))}
               </tr>
-            ))}
+            </Fragment>))}
           </tbody>
         </table>
       )}

@@ -1,5 +1,6 @@
 import { supabase } from "./supabase";
-import type { Bloque, Celda, Hueco, Linea } from "./tipos";
+import type { Bloque, Celda, Ejercicio, Hueco, Linea } from "./tipos";
+import { leerAcond } from "./acond";
 
 /** "3-3-3" → [3,3,3] series; "2-3-14'" → potencia 2, bloque 1 3, bloque 2 AMGRAP 14' con el resto. */
 export function leerEstructura(estructura: string | null | undefined, total: number) {
@@ -50,7 +51,7 @@ async function ins<T>(tabla: string, filas: object[]): Promise<T[]> {
 
 /** Crea la ficha de un modelo para un mes a partir del plan. */
 export async function generarFicha(modeloId: string, mes: number, huecos: Hueco[], celdas: Celda[],
-  estructura: string | null, conditioning: string | null, tuning: string | null) {
+  estructura: string | null, conditioning: string | null, tuning: string | null, ejercicios: Ejercicio[]) {
   const orden = [...huecos].sort((a, b) => a.orden - b.orden);
   const partes = leerEstructura(estructura, orden.length);
   // Foam roller, calentamiento en dos bloques (estático y dinámico), Potència / Bloc 1 / Bloc 2 y el acondicionamiento.
@@ -60,7 +61,7 @@ export async function generarFicha(modeloId: string, mes: number, huecos: Hueco[
     { modelo_id: modeloId, mes, nombre: "Warm Up dinàmic", orden: 2, formato: "5'", timing: null, texto_libre: null },
     ...partes.map((p, i) => ({ modelo_id: modeloId, mes, nombre: p.nombre, orden: i + 3, formato: p.formato, timing: null, texto_libre: null })),
     { modelo_id: modeloId, mes, nombre: "Acondicionament + Extra", orden: partes.length + 3, formato: "8'", timing: null,
-      texto_libre: [conditioning, tuning ? `Tuning\n${tuning}` : null].filter(Boolean).join("\n\n") },
+      texto_libre: null },
   ]);
   bloques.sort((a, b) => a.orden - b.orden);
   let k = 0;
@@ -74,6 +75,7 @@ export async function generarFicha(modeloId: string, mes: number, huecos: Hueco[
     }
   });
   // Todas las filas con las mismas columnas: si falta una, la base de datos la recibe como null.
+  lineas.push(...lineasAcond(bloques[bloques.length - 1].id, conditioning, tuning, ejercicios));
   for (const w of [bloques[1], bloques[2]]) {
     lineas.push(...Array.from({ length: 3 }, (_, j) => ({ bloque_id: w.id, hueco_id: null, orden: j, ejercicio_id: null,
       texto: "", semanas: [], marcas: [] })));
@@ -97,4 +99,14 @@ export async function sincronizarConPlan(lineas: Linea[], celdas: Celda[], mes: 
   await Promise.all(cambios.map(({ l, ej, marcas }) => supabase.from("lineas")
     .update({ ejercicio_id: ej ?? l.ejercicio_id, marcas: [...new Set([...(l.marcas ?? []), ...marcas])] }).eq("id", l.id)));
   return cambios.length;
+}
+
+/** Líneas del bloque Acondicionament a partir del Conditioning y Tuning del plan (primero conditioning, luego tuning). */
+export function lineasAcond(bloqueId: string, conditioning: string | null, tuning: string | null, ejercicios: Ejercicio[]) {
+  const items = [...leerAcond(conditioning), ...leerAcond(tuning)];
+  return items.map((it, j) => {
+    const ej = ejercicios.find((e) => e.nombre.toLowerCase() === it.nombre.toLowerCase());
+    return { bloque_id: bloqueId, hueco_id: null, orden: j, ejercicio_id: ej?.id ?? null, texto: ej ? null : it.nombre,
+      prog_reg: it.dosis, semanas: [] as string[], marcas: [] as string[] };
+  });
 }

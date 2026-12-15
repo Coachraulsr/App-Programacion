@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { cargarPlantillaEnPlan } from "@/lib/planes";
+import { escribirAcond, GRUPO_ACOND, leerAcond, type ItemAcond, type TipoAcond } from "@/lib/acond";
 import { useParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Shell from "@/components/Shell";
@@ -167,6 +168,21 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
     return { nombre: d.ejercicios.find((e) => e.id === c?.ejercicio_id)?.nombre ?? c?.texto ?? "", marcas: c?.marcas ?? [] };
   });
   const infoMes = (m: number) => d.meses.find((x) => x.mes === m);
+  const patronAcond = (tipo: TipoAcond) => d.patrones.find((p) => p.grupo === GRUPO_ACOND && p.nombre.toLowerCase() === tipo.toLowerCase());
+  // Guarda en la biblioteca un ejercicio de Conditioning o Tuning (crea el tipo si aún no existe).
+  async function acondABiblioteca(tipo: TipoAcond, nombre: string) {
+    let patron = patronAcond(tipo);
+    let patrones = d!.patrones;
+    if (!patron) {
+      const { data, error } = await supabase.from("patrones").insert({ centro_id: centro.id, nombre: tipo, grupo: GRUPO_ACOND, orden: 900 }).select().single();
+      if (error || !data) return alert(error?.message ?? "No se ha podido crear el tipo");
+      patron = data as Patron; patrones = [...patrones, patron];
+    }
+    const { data, error } = await supabase.from("ejercicios").insert({ centro_id: centro.id, nombre: nombre.trim(), patron_id: patron.id })
+      .select("id, nombre, patron_id, lateralidad").single();
+    if (error || !data) return alert(error?.message ?? "No se ha podido guardar");
+    setD({ ...d!, patrones, ejercicios: [...d!.ejercicios, data].sort((a, b) => a.nombre.localeCompare(b.nombre)) });
+  }
 
   return (
     <div className="space-y-6">
@@ -313,10 +329,11 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
               <tr key={campo} className="border-t border-slate-100 align-top">
                 <th className="w-44 px-2 py-1 text-left text-xs font-medium text-slate-500">{campo === "conditioning" ? "Conditioning" : "Tuning"}</th>
                 {meses.map((m) => (
-                  <td key={m} className="px-1 py-1">
-                    <textarea className="campo min-h-24 resize-y" disabled={!editor} value={infoMes(m)?.[campo] ?? ""}
-                      onChange={(e) => set({ meses: upsertMes(d.meses, planId, m, campo, e.target.value) })}
-                      onBlur={(e) => guardarMes(m, campo, e.target.value)} />
+                  <td key={m} className="px-1 py-1 align-top">
+                    <AcondPlan texto={infoMes(m)?.[campo] ?? ""} tipo={campo === "conditioning" ? "Conditioning" : "Tuning"}
+                      ejercicios={d.ejercicios} patron={patronAcond(campo === "conditioning" ? "Conditioning" : "Tuning")} editor={editor}
+                      onGuardar={(t) => { set({ meses: upsertMes(d.meses, planId, m, campo, t ?? "") }); guardarMes(m, campo, t ?? ""); }}
+                      onBiblioteca={(n) => acondABiblioteca(campo === "conditioning" ? "Conditioning" : "Tuning", n)} />
                   </td>
                 ))}
               </tr>
@@ -485,5 +502,44 @@ function CargarPlantilla({ centroId, planId, hayContenido, recargar }: { centroI
         </>
       )}
     </span>
+  );
+}
+
+/** Conditioning o Tuning de un mes: ejercicios de la biblioteca con su dosis (una línea por ejercicio). */
+function AcondPlan({ texto, tipo, ejercicios, patron, editor, onGuardar, onBiblioteca }: {
+  texto: string; tipo: TipoAcond; ejercicios: Ejercicio[]; patron?: Patron; editor: boolean;
+  onGuardar: (t: string | null) => void; onBiblioteca: (nombre: string) => void;
+}) {
+  const [items, setItems] = useState<ItemAcond[]>(() => leerAcond(texto));
+  const [prev, setPrev] = useState(texto);
+  if (prev !== texto) { setPrev(texto); setItems(leerAcond(texto)); }
+  const guardar = (lista: ItemAcond[]) => { const t = escribirAcond(lista); if ((t ?? "") !== (texto ?? "")) onGuardar(t); };
+  const cambiar = (i: number, c: Partial<ItemAcond>) => setItems(items.map((x, k) => (k === i ? { ...x, ...c } : x)));
+  const listaId = `acond-${tipo}`;
+  const deLaBiblioteca = (n: string) => ejercicios.some((e) => e.nombre.toLowerCase() === n.trim().toLowerCase());
+
+  return (
+    <div className="space-y-1">
+      <datalist id={listaId}>
+        {ejercicios.filter((e) => patron && e.patron_id === patron.id).map((e) => <option key={e.id} value={e.nombre} />)}
+      </datalist>
+      {items.map((it, i) => (
+        <div key={i} className="group rounded-md bg-slate-50 p-1">
+          <div className="flex gap-1">
+            <input className="campo font-medium" placeholder="ejercicio" list={listaId} disabled={!editor} value={it.nombre}
+              onChange={(e) => cambiar(i, { nombre: e.target.value })} onBlur={() => guardar(items)} />
+            {editor && <button className="boton-mini opacity-30 group-hover:opacity-100" title="Quitar"
+              onClick={() => { const l = items.filter((_, k) => k !== i); setItems(l); guardar(l); }}>✕</button>}
+          </div>
+          <input className="campo mt-0.5 text-xs text-slate-600" placeholder="dosis (p. ej. 10/20 x8)" disabled={!editor} value={it.dosis}
+            onChange={(e) => cambiar(i, { dosis: e.target.value })} onBlur={() => guardar(items)} />
+          {editor && it.nombre.trim() && !deLaBiblioteca(it.nombre) && (
+            <button className="px-1 text-left text-[11px] text-sky-700 hover:underline" onClick={() => onBiblioteca(it.nombre)}>+ guardar «{it.nombre.trim()}» en la biblioteca</button>
+          )}
+        </div>
+      ))}
+      {editor && <button className="boton-mini" onClick={() => setItems([...items, { nombre: "", dosis: "" }])}>+ {tipo === "Tuning" ? "tuning" : "ejercicio"}</button>}
+      {!editor && !items.length && <span className="text-xs text-slate-400">—</span>}
+    </div>
   );
 }

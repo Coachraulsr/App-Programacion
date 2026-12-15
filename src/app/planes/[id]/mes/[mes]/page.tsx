@@ -6,9 +6,10 @@ import Shell from "@/components/Shell";
 import PlanoSala, { type Elemento, type MaterialPropio } from "@/components/PlanoSala";
 import { useGuardadoDiferido } from "@/lib/useGuardadoDiferido";
 import { supabase } from "@/lib/supabase";
-import { calcularHorarios, generarFicha, minutosDe, sincronizarConPlan } from "@/lib/fichas";
+import { calcularHorarios, generarFicha, lineasAcond, minutosDe, sincronizarConPlan } from "@/lib/fichas";
 import { nombreLinea, useMes, type DatosMes } from "@/lib/useMes";
 import { esEstructura, planoDeSesion } from "@/lib/sala";
+import { esBloqueAcond, textoAcondAntiguo } from "@/lib/acond";
 import { estructuraDePatron, faseDeBloque, faseDePatron } from "@/lib/calentamiento";
 import type { Bloque, Centro, Linea, Modelo } from "@/lib/tipos";
 
@@ -42,7 +43,11 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
     // Bloques sin minutos en el formato: se les ponen los habituales para poder calcular el horario.
     const MINUTOS: Record<string, number> = { "potència": 5, "bloc 1": 12, "bloc 2": 14, "acondicionament + extra": 8 };
     const sinMinutos = d.bloques.filter((b) => MINUTOS[b.nombre.toLowerCase()] && minutosDe(b.formato) === null);
-    if (!faltan.length && !unicos.length && !sinFoam.length && !sinMinutos.length) return;
+    // Acondicionament antiguo en texto libre (vacío o tal cual salía del plan): pasa a líneas de ejercicios de la biblioteca.
+    const antiguo = textoAcondAntiguo(d.info?.conditioning, d.info?.tuning).trim();
+    const acondTexto = d.bloques.filter((b) => esBloqueAcond(b.nombre) && b.texto_libre !== null && !d.lineas.some((l) => l.bloque_id === b.id)
+      && (!b.texto_libre.trim() || b.texto_libre.trim() === antiguo) && !faltan.some((m) => m.id === b.modelo_id));
+    if (!faltan.length && !unicos.length && !sinFoam.length && !sinMinutos.length && !acondTexto.length) return;
     (async () => {
       try {
         for (const b of sinMinutos) {
@@ -62,11 +67,16 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
           if (nuevo) await supabase.from("lineas").insert([0, 1, 2].map((j) => ({ bloque_id: nuevo.id, hueco_id: null, orden: j, ejercicio_id: null,
             texto: "", semanas: [], marcas: [] })));
         }
+        for (const b of acondTexto) {
+          await supabase.from("bloques").update({ texto_libre: null }).eq("id", b.id);
+          const nuevas = lineasAcond(b.id, d.info?.conditioning ?? null, d.info?.tuning ?? null, d.ejercicios);
+          if (nuevas.length) await supabase.from("lineas").insert(nuevas);
+        }
         for (const m of faltan) {
           const viejos = bloquesDe(m.id).map((b) => b.id);
           if (viejos.length) await supabase.from("bloques").delete().in("id", viejos);
           await generarFicha(m.id, mes, d.huecos.filter((h) => h.modelo_id === m.id), d.celdas,
-            d.info?.estructura ?? null, d.info?.conditioning ?? null, d.info?.tuning ?? null);
+            d.info?.estructura ?? null, d.info?.conditioning ?? null, d.info?.tuning ?? null, d.ejercicios);
         }
       } catch (e) { setAviso((e as Error).message); }
       cargar();
@@ -80,7 +90,7 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
     setAviso("Generando ficha…");
     try {
       await generarFicha(m.id, mes, d!.huecos.filter((h) => h.modelo_id === m.id), d!.celdas,
-        d!.info?.estructura ?? null, d!.info?.conditioning ?? null, d!.info?.tuning ?? null);
+        d!.info?.estructura ?? null, d!.info?.conditioning ?? null, d!.info?.tuning ?? null, d!.ejercicios);
       setAviso(null); cargar();
     } catch (e) { setAviso((e as Error).message); }
   }
@@ -180,7 +190,11 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
   horario?: { texto: string; auto: boolean };
 }) {
   const lineas = d.lineas.filter((l) => l.bloque_id === b.id).sort((a, x) => a.orden - x.orden);
-  const esWarmUp = b.nombre.toLowerCase().startsWith("warm");
+  // Calentamiento y Acondicionament funcionan igual: ejercicio + dosis, con filtro por estructura o tipo.
+  const esCalent = b.nombre.toLowerCase().startsWith("warm");
+  const esAcond = esBloqueAcond(b.nombre);
+  const esWarmUp = esCalent || esAcond;
+  const tipoBloque = (x: Bloque) => (x.nombre.toLowerCase().startsWith("warm") ? "warm" : esBloqueAcond(x.nombre) ? "acond" : "entreno");
   const esLibre = b.texto_libre !== null && !lineas.length;
   const [filtro, setFiltro] = useState<Record<string, string>>({});
   const semanas = Array.from({ length: b.num_semanas }, (_, i) => i);
@@ -220,7 +234,7 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
     await supabase.from("bloques").delete().eq("id", b.id); recargar();
   }
   // ── Arrastrar ejercicios (dentro del bloque o a otro bloque del mismo tipo) ──
-  const tipoDrag = esWarmUp ? "application/x-linea-warm" : "application/x-linea-entreno";
+  const tipoDrag = `application/x-linea-${tipoBloque(b)}`;
   const [sobre, setSobre] = useState<number | null>(null);
   const aceptaDrag = (e: React.DragEvent) => editor && e.dataTransfer.types.includes(tipoDrag);
   async function soltar(id: string, indice: number) {
@@ -244,7 +258,7 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
     if (j < 0 || j >= lineas.length) {
       // Primera o última línea: pasa al bloque de arriba o de abajo (del mismo tipo: calentamiento o entreno).
       const hermanos = d.bloques.filter((x) => x.modelo_id === b.modelo_id && x.mes === b.mes && x.texto_libre === null
-        && x.nombre.toLowerCase().startsWith("warm") === esWarmUp).sort((a, x) => a.orden - x.orden);
+        && tipoBloque(x) === tipoBloque(b)).sort((a, x) => a.orden - x.orden);
       const destino = hermanos[hermanos.findIndex((x) => x.id === b.id) + dir];
       if (!destino) return;
       const suyas = d.lineas.filter((x) => x.bloque_id === destino.id && x.id !== l.id).sort((a, x) => a.orden - x.orden);
@@ -260,15 +274,15 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
     recargar();
   }
 
-  const fase = esWarmUp ? faseDeBloque(b.nombre) : null;
+  const fase = esCalent ? faseDeBloque(b.nombre) : null;
   const ayudaWarm = fase === "estatico" ? "Guía: movilidad / respiración 4' · control motor 2'."
     : fase === "dinamico" ? "Guía: dinámico 4' (plyo extensiva, coordinación, juegos)."
     : "Guía: movilidad / respiración 4' · control motor 2' · dinámico 4' (plyo extensiva, coordinación).";
   // Patrones de calentamiento de esta fase, agrupados por estructura (Cadera, Hombro, Tobillo…).
-  const patronesFase = d.patronesCalentamiento.filter((p) => !fase || faseDePatron(p.nombre) === fase);
+  const patronesFase = esAcond ? d.patronesAcond : d.patronesCalentamiento.filter((p) => !fase || faseDePatron(p.nombre) === fase);
   const estructuras = [...new Set(patronesFase.map((p) => estructuraDePatron(p.nombre)))];
   const estructuraDeLinea = (l: Linea) => {
-    const p = d.patronesCalentamiento.find((x) => x.id === d.ejercicios.find((e) => e.id === l.ejercicio_id)?.patron_id);
+    const p = [...d.patronesCalentamiento, ...d.patronesAcond].find((x) => x.id === d.ejercicios.find((e) => e.id === l.ejercicio_id)?.patron_id);
     return p ? estructuraDePatron(p.nombre) : "";
   };
   const ejerciciosCal = (estructura: string) => {
@@ -305,7 +319,9 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
         )}
         {editor && <button className={`boton-mini ${esWarmUp || esLibre ? "ml-auto" : ""}`} title="Borrar bloque" onClick={borrarBloque}>Borrar bloque</button>}
       </div>
-      {esWarmUp && editor && <p className="px-3 pt-2 text-xs text-slate-500">{ayudaWarm} Elige la estructura y al escribir te salen sus ejercicios.</p>}
+      {esCalent && editor && <p className="px-3 pt-2 text-xs text-slate-500">{ayudaWarm} Elige la estructura y al escribir te salen sus ejercicios.</p>}
+      {esAcond && editor && <p className="px-3 pt-2 text-xs text-slate-500">Elige Conditioning o Tuning y al escribir te salen sus ejercicios de la biblioteca.
+        {!d.patronesAcond.length && " (Falta crear los tipos Conditioning y Tuning en la biblioteca: ejecuta el SQL que te pasé.)"}</p>}
       {esLibre ? (
         <div className="p-3">
           <textarea className="celda min-h-32 resize-y leading-relaxed" disabled={!editor} value={b.texto_libre ?? ""}
@@ -320,7 +336,7 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
           <table className="w-full border-separate border-spacing-x-1 border-spacing-y-1.5 text-sm">
             <thead><tr className="text-left text-xs text-slate-500">
               {editor && <th className="w-4" />}
-              {esWarmUp && <th className="w-36 px-1 font-medium">{fase === "dinamico" ? "Tipo" : "Estructura"}</th>}
+              {esWarmUp && <th className="w-36 px-1 font-medium">{fase === "dinamico" || esAcond ? "Tipo" : "Estructura"}</th>}
               <th className="px-1 font-medium">Ejercicio</th>
               {esWarmUp ? <th className="w-56 font-medium">Dosis (reps, tiempo…)</th> : (
                 <>
@@ -359,11 +375,11 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
                   )}
                   <td className="min-w-56">
                     <input key={nombreLinea(l, d.ejercicios)} className="celda font-medium" list={esWarmUp ? `cal-${l.id}` : "lista-ejercicios"} disabled={!editor}
-                      placeholder={esWarmUp ? "Ejercicio de calentamiento" : "Ejercicio"}
+                      placeholder={esCalent ? "Ejercicio de calentamiento" : "Ejercicio"}
                       defaultValue={nombreLinea(l, d.ejercicios)} onBlur={(e) => elegir(l, e.target.value)} />
                     {editor && !l.ejercicio_id && !!l.texto?.trim() && (
                       esWarmUp && !patronPara(l)
-                        ? <p className="mt-0.5 px-1 text-[11px] text-slate-400">No está en la biblioteca. Elige estructura para poder guardarlo.</p>
+                        ? <p className="mt-0.5 px-1 text-[11px] text-slate-400">No está en la biblioteca. Elige {esAcond ? "el tipo" : "estructura"} para poder guardarlo.</p>
                         : <button className="mt-0.5 px-1 text-[11px] text-sky-700 hover:underline" onClick={() => aBiblioteca(l)}>+ guardar «{l.texto.trim()}» en la biblioteca</button>
                     )}
                     {!esWarmUp && (
