@@ -19,23 +19,20 @@ export async function crearPlanVacio(centroId: string, nombre: string, meses = 4
   return plan.id;
 }
 
-/** Copia un plan entero (estructura, patrones, ejercicios, marcas, meses y checklist). Sirve también para guardar o usar plantillas. */
-export async function duplicarPlan(planId: string, nuevoNombre: string, esPlantilla?: boolean) {
-  const g = async <T,>(q: PromiseLike<{ data: unknown; error: { message: string } | null }>) => {
-    const { data, error } = await q; if (error) throw new Error(error.message); return data as T;
-  };
-  const plan = await g<Record<string, unknown>>(supabase.from("planes").select("*").eq("id", planId).single());
-  const resto = { ...plan };
-  delete resto.id; delete resto.creado_en;
-  if (esPlantilla !== undefined) { resto.es_plantilla = esPlantilla; if (esPlantilla) resto.fecha_inicio = null; }
-  const [nuevo] = await ins<{ id: string }>("planes", [{ ...resto, nombre: nuevoNombre }]);
-  const meses = await g<Record<string, unknown>[]>(supabase.from("plan_meses").select("*").eq("plan_id", planId));
-  await ins("plan_meses", meses.map((m) => ({ ...m, plan_id: nuevo.id })));
-  const reglas = await g<Record<string, unknown>[]>(supabase.from("checklist_reglas").select("marca, minimo, ambito, orden").eq("plan_id", planId));
-  await ins("checklist_reglas", reglas.map((r) => ({ ...r, plan_id: nuevo.id })));
-  const modelos = await g<{ id: string; nombre: string; dias: string | null; orden: number }[]>(supabase.from("modelos").select("*").eq("plan_id", planId));
+type Resultado = PromiseLike<{ data: unknown; error: { message: string } | null }>;
+const g = async <T,>(q: Resultado) => {
+  const { data, error } = await q; if (error) throw new Error(error.message); return data as T;
+};
+
+/** Copia meses, checklist, modelos, huecos y celdas (patrón, ejercicio, marcas) de un plan a otro. */
+async function copiarContenido(origenId: string, destinoId: string) {
+  const meses = await g<Record<string, unknown>[]>(supabase.from("plan_meses").select("*").eq("plan_id", origenId));
+  await ins("plan_meses", meses.map((m) => ({ ...m, plan_id: destinoId })));
+  const reglas = await g<Record<string, unknown>[]>(supabase.from("checklist_reglas").select("marca, minimo, ambito, orden").eq("plan_id", origenId));
+  await ins("checklist_reglas", reglas.map((r) => ({ ...r, plan_id: destinoId })));
+  const modelos = await g<{ id: string; nombre: string; dias: string | null; orden: number }[]>(supabase.from("modelos").select("*").eq("plan_id", origenId));
   for (const m of modelos) {
-    const [nm] = await ins<{ id: string }>("modelos", [{ plan_id: nuevo.id, nombre: m.nombre, dias: m.dias, orden: m.orden }]);
+    const [nm] = await ins<{ id: string }>("modelos", [{ plan_id: destinoId, nombre: m.nombre, dias: m.dias, orden: m.orden }]);
     const huecos = await g<{ id: string; orden: number; etiqueta: string | null }[]>(supabase.from("huecos").select("*").eq("modelo_id", m.id));
     for (const h of huecos) {
       const [nh] = await ins<{ id: string }>("huecos", [{ modelo_id: nm.id, orden: h.orden, etiqueta: h.etiqueta }]);
@@ -43,5 +40,26 @@ export async function duplicarPlan(planId: string, nuevoNombre: string, esPlanti
       await ins("plan_celdas", celdas.map((c) => ({ ...c, hueco_id: nh.id })));
     }
   }
+}
+
+/** Copia un plan entero (estructura, patrones, ejercicios, marcas, meses y checklist). Sirve también para guardar o usar plantillas. */
+export async function duplicarPlan(planId: string, nuevoNombre: string, esPlantilla?: boolean) {
+  const plan = await g<Record<string, unknown>>(supabase.from("planes").select("*").eq("id", planId).single());
+  const resto = { ...plan };
+  delete resto.id; delete resto.creado_en;
+  if (esPlantilla !== undefined) { resto.es_plantilla = esPlantilla; if (esPlantilla) resto.fecha_inicio = null; }
+  const [nuevo] = await ins<{ id: string }>("planes", [{ ...resto, nombre: nuevoNombre }]);
+  await copiarContenido(planId, nuevo.id);
   return nuevo.id;
+}
+
+/**
+ * Sustituye el contenido de un plan por el de una plantilla (o de otro plan).
+ * Mantiene el nombre y la fecha del plan; borra sus meses, modelos, huecos y las sesiones ya generadas.
+ */
+export async function cargarPlantillaEnPlan(planId: string, plantillaId: string) {
+  const plantilla = await g<{ num_meses: number; tipo: string }>(supabase.from("planes").select("num_meses, tipo").eq("id", plantillaId).single());
+  for (const t of ["modelos", "plan_meses", "checklist_reglas"]) await g(supabase.from(t).delete().eq("plan_id", planId));
+  await g(supabase.from("planes").update({ num_meses: plantilla.num_meses, tipo: plantilla.tipo }).eq("id", planId));
+  await copiarContenido(plantillaId, planId);
 }

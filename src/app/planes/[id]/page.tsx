@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { cargarPlantillaEnPlan } from "@/lib/planes";
 import { useParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Shell from "@/components/Shell";
@@ -170,6 +171,7 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
           onChange={(e) => set({ plan: { ...d.plan, nombre: e.target.value } })}
           onBlur={(e) => guardarPlan("nombre", e.target.value)} />
         {d.plan.es_plantilla && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">Plantilla</span>}
+        {editor && <CargarPlantilla centroId={centro.id} planId={planId} hayContenido={d.celdas.some((c) => c.patron_id || c.ejercicio_id || c.texto)} recargar={cargar} />}
         {editor && (
           <span className="flex items-center gap-1 text-sm text-slate-600">
             Meses:
@@ -434,4 +436,36 @@ function Checklist({ reglas, items }: { reglas: Regla[]; items: { nombre: string
 function cumpleNombre(marca: string, nombre: string) {
   const m = marca.toLowerCase(), t = nombre.toLowerCase();
   return !!t && (t.includes(m) || (m === "heel off" && /\bho\b/.test(t)));
+}
+
+/** Vuelca una plantilla dentro de este plan (sustituye su contenido). */
+function CargarPlantilla({ centroId, planId, hayContenido, recargar }: { centroId: string; planId: string; hayContenido: boolean; recargar: () => void }) {
+  const [plantillas, setPlantillas] = useState<{ id: string; nombre: string }[] | null>(null);
+  const [estado, setEstado] = useState<string | null>(null);
+  async function abrir() {
+    const { data } = await supabase.from("planes").select("id, nombre, es_plantilla").eq("centro_id", centroId).eq("es_plantilla", true).order("nombre");
+    setPlantillas((data ?? []).filter((p) => p.id !== planId));
+  }
+  async function cargarla(id: string, nombre: string) {
+    const aviso = hayContenido
+      ? `Se sustituirá todo el contenido de este plan (meses, modelos, huecos, ejercicios, checklist y las sesiones ya hechas) por la plantilla "${nombre}". ¿Seguir?`
+      : `¿Cargar la plantilla "${nombre}" en este plan?`;
+    if (!confirm(aviso)) return;
+    setEstado("Cargando plantilla…");
+    try { await cargarPlantillaEnPlan(planId, id); setPlantillas(null); setEstado(null); recargar(); }
+    catch (e) { setEstado((e as Error).message); }
+  }
+  if (plantillas === null) return <button className="boton-sec ml-auto" onClick={abrir}>Cargar plantilla</button>;
+  return (
+    <span className="ml-auto flex flex-wrap items-center gap-2 text-sm">
+      {estado ? <span className="text-slate-600">{estado}</span> : (
+        <>
+          {plantillas.length ? plantillas.map((p) => (
+            <button key={p.id} className="boton-sec" onClick={() => cargarla(p.id, p.nombre)}>{p.nombre}</button>
+          )) : <span className="text-slate-500">No hay plantillas. Créalas desde Planes.</span>}
+          <button className="boton-mini" onClick={() => setPlantillas(null)}>Cancelar</button>
+        </>
+      )}
+    </span>
+  );
 }
