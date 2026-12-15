@@ -154,7 +154,11 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
               <line x1={e.x} y1={e.y} x2={e.x} y2={e.y + e.h} stroke={MURO} strokeWidth={0.03} />
               <line x1={e.x + e.w} y1={e.y} x2={e.x + e.w} y2={e.y + e.h} stroke={MURO} strokeWidth={0.03} />
             </g>;
-          } else if (!texto) {
+          } else if (texto) {
+            // Caja invisible para poder pinchar y arrastrar el texto (no solo las letras); en edición se ve un contorno suave.
+            cuerpo = <rect x={e.x} y={e.y} width={e.w} height={e.h} transform={giro} fill="transparent"
+              stroke={editable ? "#d4d4d8" : "none"} strokeWidth={0.02} strokeDasharray="0.1 0.08" />;
+          } else {
             cuerpo = <rect x={e.x} y={e.y} width={e.w} height={e.h} rx={0.06} transform={giro}
               fill={cb ? cb : fijo ? TINTA : "#ffffff"} fillOpacity={cb ? 0.14 : 1}
               stroke={cb ?? TINTA} strokeWidth={cb ? 0.045 : 0.025} />;
@@ -188,9 +192,8 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
             <g key={e.id} style={{ cursor: editable ? "move" : "default" }}
               onPointerDown={(ev) => { if (!editable) return; ev.stopPropagation(); setSel(e.id); const p = punto(ev); setArrastre({ id: e.id, dx: p.x - e.x, dy: p.y - e.y }); }}>
               {cuerpo}
-              {texto && marcado && <rect x={e.x} y={e.y} width={e.w} height={e.h} fill="none" stroke="#f59e0b" strokeWidth={0.03} />}
               {rotulo}
-              {marcado && !texto && <rect x={e.x - 0.06} y={e.y - 0.06} width={e.w + 0.12} height={e.h + 0.12} rx={0.1} transform={giro}
+              {marcado && <rect x={e.x - 0.06} y={e.y - 0.06} width={e.w + 0.12} height={e.h + 0.12} rx={0.1} transform={giro}
                 fill="none" stroke="#f59e0b" strokeWidth={0.05} pointerEvents="none" />}
             </g>
           );
@@ -224,7 +227,9 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
       </svg>
       {editable && elegido && (
         <div className="flex flex-wrap items-center gap-2 rounded-md bg-slate-50 p-2 text-xs">
-          <input className="campo w-36 bg-white" value={elegido.etiqueta} placeholder="Etiqueta" onChange={(ev) => cambiar(elegido.id, { etiqueta: ev.target.value })} />
+          <input className="campo w-36 bg-white" value={elegido.etiqueta} placeholder="Etiqueta" onChange={(ev) => cambiar(elegido.id, elegido.tipo === "Texto"
+            ? { etiqueta: ev.target.value, w: Math.max(0.8, Math.round(ev.target.value.length * 0.19 * 10) / 10 + 0.3) }
+            : { etiqueta: ev.target.value })} />
           <label>An <input type="number" step={0.1} min={0.1} className="campo w-14 bg-white" value={elegido.w} onChange={(ev) => cambiar(elegido.id, { w: Number(ev.target.value) })} /></label>
           <label>Lar <input type="number" step={0.1} min={0.1} className="campo w-14 bg-white" value={elegido.h} onChange={(ev) => cambiar(elegido.id, { h: Number(ev.target.value) })} /></label>
           <button className="boton-sec !px-2 !py-0.5" onClick={() => cambiar(elegido.id, { rot: (elegido.rot + 90) % 360 })}>Girar 90º</button>
