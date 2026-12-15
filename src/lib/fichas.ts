@@ -10,10 +10,35 @@ export function leerEstructura(estructura: string | null | undefined, total: num
   const ultimo = partes[2] ?? "";
   const amgrap = ultimo.includes("'") ? ultimo : null;
   return [
-    { nombre: "Potència", cuantos: pot, formato: "3 series", timing: "15-30-45-00" },
-    { nombre: "Bloc 1", cuantos: b1, formato: "3 series", timing: "20-35-50-05" },
-    { nombre: "Bloc 2", cuantos: total - pot - b1, formato: amgrap ? `AMGRAP ${amgrap}` : "3 series", timing: "32-47-02-17" },
+    { nombre: "Potència", cuantos: pot, formato: "3 series · 5'", timing: null },
+    { nombre: "Bloc 1", cuantos: b1, formato: "3 series · 12'", timing: null },
+    { nombre: "Bloc 2", cuantos: total - pot - b1, formato: amgrap ? `AMGRAP ${amgrap}` : "3 series · 14'", timing: null },
   ];
+}
+
+/** Minutos de un bloque, leídos del formato: "5'", "AMGRAP 14'", "3 series · 12'", "8 min". null si no pone minutos. */
+export function minutosDe(formato: string | null | undefined): number | null {
+  const m = (formato ?? "").match(/(\d+(?:[.,]\d+)?)\s*(?:'|’|´|min)/i);
+  return m ? Number(m[1].replace(",", ".")) : null;
+}
+
+/** Las clases empiezan a en punto, y cuarto, y media y menos cuarto. */
+const INICIOS = [0, 15, 30, 45];
+
+/**
+ * Horario de cada bloque según los minutos de los anteriores: "05-20-35-50" = a qué minuto empieza
+ * en una clase de :00, :15, :30 y :45. Si un bloque anterior no tiene minutos, se usa lo escrito a mano.
+ */
+export function calcularHorarios(bloques: Bloque[]): Map<string, { texto: string; auto: boolean }> {
+  const res = new Map<string, { texto: string; auto: boolean }>();
+  let t: number | null = 0;
+  for (const b of [...bloques].sort((a, x) => a.orden - x.orden)) {
+    if (t === null) res.set(b.id, { texto: b.timing ?? "", auto: false });
+    else res.set(b.id, { texto: INICIOS.map((i) => String(Math.round(i + t!) % 60).padStart(2, "0")).join("-"), auto: true });
+    const dur = minutosDe(b.formato);
+    t = t === null || dur === null ? null : t + dur;
+  }
+  return res;
 }
 
 async function ins<T>(tabla: string, filas: object[]): Promise<T[]> {
@@ -28,12 +53,13 @@ export async function generarFicha(modeloId: string, mes: number, huecos: Hueco[
   estructura: string | null, conditioning: string | null, tuning: string | null) {
   const orden = [...huecos].sort((a, b) => a.orden - b.orden);
   const partes = leerEstructura(estructura, orden.length);
-  // Calentamiento en dos bloques (estático y dinámico), luego Potència / Bloc 1 / Bloc 2 y el acondicionamiento.
+  // Foam roller, calentamiento en dos bloques (estático y dinámico), Potència / Bloc 1 / Bloc 2 y el acondicionamiento.
   const bloques = await ins<Bloque>("bloques", [
-    { modelo_id: modeloId, mes, nombre: "Warm Up estàtic", orden: 0, formato: "5'", timing: "05-20-35-50", texto_libre: null },
-    { modelo_id: modeloId, mes, nombre: "Warm Up dinàmic", orden: 1, formato: "5'", timing: null, texto_libre: null },
-    ...partes.map((p, i) => ({ modelo_id: modeloId, mes, nombre: p.nombre, orden: i + 2, formato: p.formato, timing: p.timing, texto_libre: null })),
-    { modelo_id: modeloId, mes, nombre: "Acondicionament + Extra", orden: partes.length + 2, formato: "8'", timing: "46-01-16-31",
+    { modelo_id: modeloId, mes, nombre: "Foam roller", orden: 0, formato: "5'", timing: null, texto_libre: "" },
+    { modelo_id: modeloId, mes, nombre: "Warm Up estàtic", orden: 1, formato: "5'", timing: null, texto_libre: null },
+    { modelo_id: modeloId, mes, nombre: "Warm Up dinàmic", orden: 2, formato: "5'", timing: null, texto_libre: null },
+    ...partes.map((p, i) => ({ modelo_id: modeloId, mes, nombre: p.nombre, orden: i + 3, formato: p.formato, timing: null, texto_libre: null })),
+    { modelo_id: modeloId, mes, nombre: "Acondicionament + Extra", orden: partes.length + 3, formato: "8'", timing: null,
       texto_libre: [conditioning, tuning ? `Tuning\n${tuning}` : null].filter(Boolean).join("\n\n") },
   ]);
   bloques.sort((a, b) => a.orden - b.orden);
@@ -43,12 +69,12 @@ export async function generarFicha(modeloId: string, mes: number, huecos: Hueco[
     for (let j = 0; j < p.cuantos; j++, k++) {
       const h = orden[k];
       const c = celdas.find((x) => x.hueco_id === h.id && x.mes === mes);
-      lineas.push({ bloque_id: bloques[i + 2].id, hueco_id: h.id, orden: j, ejercicio_id: c?.ejercicio_id ?? null,
+      lineas.push({ bloque_id: bloques[i + 3].id, hueco_id: h.id, orden: j, ejercicio_id: c?.ejercicio_id ?? null,
         texto: c?.ejercicio_id ? null : c?.texto ?? null, semanas: ["", "", "", ""], marcas: c?.marcas ?? [] });
     }
   });
   // Todas las filas con las mismas columnas: si falta una, la base de datos la recibe como null.
-  for (const w of [bloques[0], bloques[1]]) {
+  for (const w of [bloques[1], bloques[2]]) {
     lineas.push(...Array.from({ length: 3 }, (_, j) => ({ bloque_id: w.id, hueco_id: null, orden: j, ejercicio_id: null,
       texto: "", semanas: [], marcas: [] })));
   }

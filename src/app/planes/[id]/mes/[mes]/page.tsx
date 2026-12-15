@@ -6,7 +6,7 @@ import Shell from "@/components/Shell";
 import PlanoSala, { type Elemento, type MaterialPropio } from "@/components/PlanoSala";
 import { useGuardadoDiferido } from "@/lib/useGuardadoDiferido";
 import { supabase } from "@/lib/supabase";
-import { generarFicha, sincronizarConPlan } from "@/lib/fichas";
+import { calcularHorarios, generarFicha, minutosDe, sincronizarConPlan } from "@/lib/fichas";
 import { nombreLinea, useMes, type DatosMes } from "@/lib/useMes";
 import { estructuraDePatron, faseDeBloque, faseDePatron } from "@/lib/calentamiento";
 import type { Bloque, Centro, Linea, Modelo } from "@/lib/tipos";
@@ -36,9 +36,22 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
     const faltan = d.modelos.filter((m) => !bloquesDe(m.id).some((b) => d.lineas.some((l) => l.bloque_id === b.id)));
     // Sesiones antiguas con un solo «Warm Up»: se divide en estático (lo que ya había) + dinámico (vacío).
     const unicos = d.bloques.filter((b) => b.nombre.toLowerCase().startsWith("warm") && !faseDeBloque(b.nombre));
-    if (!faltan.length && !unicos.length) return;
+    // Sesiones sin bloque de Foam roller (anteriores a él): se añade al principio.
+    const sinFoam = d.modelos.filter((m) => bloquesDe(m.id).length && !bloquesDe(m.id).some((b) => b.nombre.toLowerCase().startsWith("foam")));
+    // Bloques sin minutos en el formato: se les ponen los habituales para poder calcular el horario.
+    const MINUTOS: Record<string, number> = { "potència": 5, "bloc 1": 12, "bloc 2": 14, "acondicionament + extra": 8 };
+    const sinMinutos = d.bloques.filter((b) => MINUTOS[b.nombre.toLowerCase()] && minutosDe(b.formato) === null);
+    if (!faltan.length && !unicos.length && !sinFoam.length && !sinMinutos.length) return;
     (async () => {
       try {
+        for (const b of sinMinutos) {
+          const min = MINUTOS[b.nombre.toLowerCase()];
+          await supabase.from("bloques").update({ formato: b.formato ? `${b.formato} · ${min}'` : `${min}'` }).eq("id", b.id);
+        }
+        for (const m of sinFoam) {
+          const primero = Math.min(...bloquesDe(m.id).map((b) => b.orden));
+          await supabase.from("bloques").insert({ modelo_id: m.id, mes, nombre: "Foam roller", orden: primero - 1, formato: "5'", timing: null, texto_libre: "" });
+        }
         for (const w of unicos) {
           const siguientes = d.bloques.filter((b) => b.modelo_id === w.modelo_id && b.orden > w.orden);
           await Promise.all(siguientes.map((b) => supabase.from("bloques").update({ orden: b.orden + 1 }).eq("id", b.id)));
@@ -127,7 +140,10 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
                 : <p className="text-sm text-slate-500">Aún sin ficha.</p>
             ) : (
               <>
-                {bloques.map((b) => <EditorBloque key={b.id} d={d} setD={setD} b={b} editor={editor} centroId={centro.id} recargar={cargar} />)}
+                {(() => {
+                  const horarios = calcularHorarios(bloques);
+                  return bloques.map((b) => <EditorBloque key={b.id} d={d} setD={setD} b={b} editor={editor} centroId={centro.id} recargar={cargar} horario={horarios.get(b.id)} />);
+                })()}
                 {editor && <NuevoBloque modelo={modelo} mes={mes} orden={bloques.length} recargar={cargar} />}
               </>
             )}
@@ -158,8 +174,9 @@ function NuevoBloque({ modelo, mes, orden, recargar }: { modelo: Modelo; mes: nu
   return <button className="boton-mini" onClick={crear}>+ añadir bloque</button>;
 }
 
-function EditorBloque({ d, setD, b, editor, centroId, recargar }: {
+function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
   d: DatosMes; setD: (d: DatosMes) => void; b: Bloque; editor: boolean; centroId: string; recargar: () => void;
+  horario?: { texto: string; auto: boolean };
 }) {
   const lineas = d.lineas.filter((l) => l.bloque_id === b.id).sort((a, x) => a.orden - x.orden);
   const esWarmUp = b.nombre.toLowerCase().startsWith("warm");
@@ -231,12 +248,18 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar }: {
         <input className="campo !text-base font-semibold" style={{ width: `${Math.max(8, b.nombre.length + 2)}ch` }} disabled={!editor} value={b.nombre} title="Nombre del bloque"
           onChange={(e) => setBloque({ nombre: e.target.value })} onBlur={(e) => guardarBloque({ nombre: e.target.value })} />
         <label className="flex items-center gap-1 text-xs text-slate-500">Formato
-          <input className="celda !w-32" placeholder="p. ej. AMGRAP" disabled={!editor} value={b.formato ?? ""}
+          <input className="celda !w-40" placeholder="p. ej. 3 series · 12'" title="Pon los minutos con ' (p. ej. 12') y el horario se calcula solo." disabled={!editor} value={b.formato ?? ""}
             onChange={(e) => setBloque({ formato: e.target.value })} onBlur={(e) => guardarBloque({ formato: e.target.value })} />
         </label>
         <label className="flex items-center gap-1 text-xs text-slate-500">Horario
-          <input className="celda !w-36" placeholder="05-20-35-50" disabled={!editor} value={b.timing ?? ""}
-            onChange={(e) => setBloque({ timing: e.target.value })} onBlur={(e) => guardarBloque({ timing: e.target.value })} />
+          {horario?.auto ? (
+            <span className="rounded-md bg-white px-2 py-1.5 text-sm tabular-nums text-slate-700" title="Minuto de inicio en las clases de :00, :15, :30 y :45. Se calcula con los minutos de los bloques anteriores.">
+              {horario.texto}
+            </span>
+          ) : (
+            <input className="celda !w-36" placeholder="05-20-35-50" title="Pon minutos en el Formato de los bloques anteriores (p. ej. 12') y se calcula solo." disabled={!editor} value={b.timing ?? ""}
+              onChange={(e) => setBloque({ timing: e.target.value })} onBlur={(e) => guardarBloque({ timing: e.target.value })} />
+          )}
         </label>
         {editor && !esWarmUp && !esLibre && (
           <span className="ml-auto flex items-center gap-1 text-xs text-slate-500">
@@ -252,7 +275,7 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar }: {
       {esLibre ? (
         <div className="p-3">
           <textarea className="celda min-h-32 resize-y leading-relaxed" disabled={!editor} value={b.texto_libre ?? ""}
-            placeholder="Escribe el bloque tal como lo verá el equipo"
+            placeholder={b.nombre.toLowerCase().startsWith("foam") ? "Qué hacemos en el foam (zonas, tiempo por zona…)" : "Escribe el bloque tal como lo verá el equipo"}
             onChange={(e) => setBloque({ texto_libre: e.target.value })} onBlur={(e) => guardarBloque({ texto_libre: e.target.value })} />
         </div>
       ) : (

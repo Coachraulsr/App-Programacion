@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import Shell from "@/components/Shell";
 import PlanoSala from "@/components/PlanoSala";
 import { nombreLinea, useMes } from "@/lib/useMes";
+import { calcularHorarios } from "@/lib/fichas";
 import type { Centro } from "@/lib/tipos";
 
 export default function PaginaFicha() {
@@ -35,6 +36,7 @@ function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: n
       <div className="grid gap-3 md:grid-cols-3 print:grid-cols-3">
         {d.modelos.map((m) => {
           const bloques = d.bloques.filter((b) => b.modelo_id === m.id).sort((a, b) => a.orden - b.orden);
+          const horarios = calcularHorarios(bloques);
           return (
             <section key={m.id} className="break-inside-avoid space-y-1.5 rounded-lg bg-white p-2 text-[11px] leading-tight shadow-sm print:shadow-none">
               <h2 className="text-center text-xs font-bold uppercase">{m.dias || m.nombre}</h2>
@@ -48,7 +50,7 @@ function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: n
                   <div key={b.id} className="border border-slate-300">
                     <div className="flex gap-1 bg-slate-800 px-1.5 py-0.5 font-semibold text-white print:bg-slate-800 print:[print-color-adjust:exact]">
                       <span>{b.nombre}</span><span className="font-normal">{b.formato}</span>
-                      {b.timing && <span className="ml-auto font-normal">({b.timing})</span>}
+                      {horarios.get(b.id)?.texto && <span className="ml-auto font-normal">({horarios.get(b.id)!.texto})</span>}
                     </div>
                     {b.texto_libre !== null && !lineas.length ? (
                       <p className="whitespace-pre-line px-1.5 py-1">{b.texto_libre}</p>
