@@ -165,7 +165,17 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar }: {
     const limpio = nombre.trim();
     if (limpio === nombreLinea(l, d.ejercicios)) return;
     const ej = d.ejercicios.find((e) => e.nombre.toLowerCase() === limpio.toLowerCase());
-    if (ej || esWarmUp || !limpio) return guardarLinea(l, { ejercicio_id: ej?.id ?? null, texto: ej ? null : limpio });
+    if (ej || !limpio) return guardarLinea(l, { ejercicio_id: ej?.id ?? null, texto: ej ? null : limpio });
+    if (esWarmUp) {
+      // Calentamiento: se guarda en la biblioteca con la estructura/tipo elegido (si es «Todas», queda solo como texto).
+      const elegida = filtro[l.id] ?? estructuraDeLinea(l);
+      const patronCal = elegida ? patronesFase.find((p) => estructuraDePatron(p.nombre) === elegida)?.id ?? null : null;
+      if (!patronCal) return guardarLinea(l, { ejercicio_id: null, texto: limpio });
+      const { data, error } = await supabase.from("ejercicios").insert({ centro_id: centroId, nombre: limpio, patron_id: patronCal })
+        .select("id, nombre, patron_id, lateralidad").single();
+      if (error || !data) return guardarLinea(l, { ejercicio_id: null, texto: limpio });
+      await supabase.from("lineas").update({ ejercicio_id: data.id, texto: null }).eq("id", l.id); return recargar();
+    }
     // Ejercicio nuevo: se guarda solo en la biblioteca, con el patrón que tiene ese hueco en el plan.
     const patron = d.celdas.find((c) => c.hueco_id === l.hueco_id && c.mes === b.mes)?.patron_id ?? null;
     const { data, error } = await supabase.from("ejercicios").insert({ centro_id: centroId, nombre: limpio, patron_id: patron })
