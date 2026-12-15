@@ -41,7 +41,7 @@ export default function Shell({ children }: { children: (centro: Centro) => Reac
           Salir
         </button>
       </header>
-      <main className="flex-1 p-6">{children(centro)}</main>
+      <main className="flex-1 p-6 print:p-0">{children(centro)}</main>
     </div>
   );
 }

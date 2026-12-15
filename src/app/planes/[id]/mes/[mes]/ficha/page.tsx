@@ -1,11 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useCallback, useState } from "react";
 import Shell from "@/components/Shell";
-import PlanoSala from "@/components/PlanoSala";
-import { nombreLinea, useMes } from "@/lib/useMes";
-import { calcularHorarios } from "@/lib/fichas";
+import { ESTILOS_HOJA, FichaSesion, type Letra } from "@/components/FichaSesion";
+import { useMes } from "@/lib/useMes";
 import type { Centro } from "@/lib/tipos";
 
 export default function PaginaFicha() {
@@ -19,74 +18,61 @@ function ConParams() {
 
 function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: number }) {
   const { d, error } = useMes(centro.id, planId, mes);
+  const [modelo, setModelo] = useState<string>("todos");
+  const [modo, setModo] = useState<"1" | "2">("1");
+  const [letra, setLetra] = useState<Letra>("m");
+  const [noCaben, setNoCaben] = useState<Record<string, boolean>>({});
+  const avisar = useCallback((id: string, v: boolean) =>
+    setNoCaben((p) => (p[id] === v ? p : { ...p, [id]: v })), []);
+
   if (error) return <p className="text-sm text-red-600">{error}</p>;
   if (!d) return <p className="text-sm text-slate-500">Cargando…</p>;
 
+  const modelos = d.modelos.filter((m) => modelo === "todos" || m.id === modelo);
+  const problemas = modelos.filter((m) => noCaben[m.id]).map((m) => m.nombre);
+  const opcion = (activo: boolean) => `rounded-md px-3 py-1 text-sm ${activo ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"}`;
+
   return (
-    <div className="mx-auto max-w-[1400px] space-y-3 print:max-w-none">
-      <style>{`@media print { @page { size: A4 landscape; margin: 8mm; } body { background: white; } }`}</style>
-      <div className="flex items-baseline gap-3 print:hidden">
+    <div className="space-y-4">
+      <style>{ESTILOS_HOJA}</style>
+      <div className="mx-auto flex max-w-[297mm] flex-wrap items-center gap-x-5 gap-y-2 print:hidden">
         <Link href={`/planes/${planId}/mes/${mes}`} className="text-sm text-slate-500 hover:underline">← Editar mes</Link>
+        <div className="flex gap-1 rounded-lg border border-slate-200 bg-white p-0.5">
+          {d.modelos.map((m) => <button key={m.id} className={opcion(modelo === m.id)} onClick={() => setModelo(m.id)}>{m.nombre}</button>)}
+          <button className={opcion(modelo === "todos")} onClick={() => setModelo("todos")}>Todos</button>
+        </div>
+        <div className="flex gap-1 rounded-lg border border-slate-200 bg-white p-0.5" title="Cómo repartir cada sesión en el papel">
+          <button className={opcion(modo === "1")} onClick={() => setModo("1")}>1 hoja (entreno + plano)</button>
+          <button className={opcion(modo === "2")} onClick={() => setModo("2")}>2 caras (plano detrás)</button>
+        </div>
+        <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-0.5 text-sm">
+          <span className="px-2 text-slate-500">Letra</span>
+          {(["s", "m", "l"] as Letra[]).map((l) => (
+            <button key={l} className={opcion(letra === l)} onClick={() => setLetra(l)}>{{ s: "Pequeña", m: "Normal", l: "Grande" }[l]}</button>
+          ))}
+        </div>
         <button className="boton ml-auto" onClick={() => window.print()}>Imprimir / PDF</button>
+        {problemas.length > 0 && (
+          <p className="w-full rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
+            {modo === "1"
+              ? <>No cabe bien en una hoja ({problemas.join(", ")}). <button className="font-semibold underline" onClick={() => setModo("2")}>Pasar a 2 caras</button>{letra !== "s" && <> o <button className="font-semibold underline" onClick={() => setLetra(letra === "l" ? "m" : "s")}>bajar la letra</button></>}.</>
+              : <>El entreno no cabe en una cara ({problemas.join(", ")}). {letra !== "s" ? <button className="font-semibold underline" onClick={() => setLetra(letra === "l" ? "m" : "s")}>Bajar la letra</button> : "Recorta texto en la sesión"}.</>}
+          </p>
+        )}
+        {modo === "2" && <p className="w-full text-xs text-slate-500">Al imprimir, elige «A doble cara» (girar por el lado corto) para que el plano quede detrás del entreno.</p>}
       </div>
-      <header className="flex items-baseline gap-3 border-b-2 border-slate-900 pb-1">
-        <h1 className="text-lg font-bold uppercase">{centro.nombre} · {d.info?.nombre || `Mes ${mes}`}</h1>
-        <span className="text-sm text-slate-600">{[d.info?.estructura, d.info?.tematica].filter(Boolean).join(" · ")}</span>
-      </header>
-      <div className="grid gap-3 md:grid-cols-3 print:grid-cols-3">
-        {d.modelos.map((m) => {
-          const bloques = d.bloques.filter((b) => b.modelo_id === m.id).sort((a, b) => a.orden - b.orden);
-          const horarios = calcularHorarios(bloques);
+      <div className="overflow-x-auto print:overflow-visible">
+        {modelos.map((m) => {
+          const col = d.colocaciones.find((c) => c.modelo_id === m.id);
           return (
-            <section key={m.id} className="break-inside-avoid space-y-1.5 rounded-lg bg-white p-2 text-[11px] leading-tight shadow-sm print:shadow-none">
-              <h2 className="text-center text-xs font-bold uppercase">{m.dias || m.nombre}</h2>
-              {!bloques.length && <p className="text-slate-400">Sin ficha todavía.</p>}
-              {bloques.map((b) => {
-                const lineas = d.lineas.filter((l) => l.bloque_id === b.id).sort((a, x) => a.orden - x.orden)
-                  .filter((l) => nombreLinea(l, d.ejercicios));
-                const warm = b.nombre.toLowerCase().startsWith("warm");
-                const sem = Array.from({ length: b.num_semanas }, (_, i) => i);
-                return (
-                  <div key={b.id} className="border border-slate-300">
-                    <div className="flex gap-1 bg-slate-800 px-1.5 py-0.5 font-semibold text-white print:bg-slate-800 print:[print-color-adjust:exact]">
-                      <span>{b.nombre}</span><span className="font-normal">{b.formato}</span>
-                      {horarios.get(b.id)?.texto && <span className="ml-auto font-normal">({horarios.get(b.id)!.texto})</span>}
-                    </div>
-                    {b.texto_libre !== null && !lineas.length ? (
-                      <p className="whitespace-pre-line px-1.5 py-1">{b.texto_libre}</p>
-                    ) : (
-                      <table className="w-full">
-                        {!warm && <thead><tr className="text-left text-slate-500">
-                          <th className="px-1 font-medium" /><th className="font-medium">Prog-reg</th>
-                          {sem.map((s) => <th key={s} className="w-8 font-medium">S{s + 1}</th>)}
-                        </tr></thead>}
-                        <tbody>
-                          {lineas.map((l) => (
-                            <tr key={l.id} className="border-t border-slate-200">
-                              <td className="px-1 py-0.5 font-medium">{nombreLinea(l, d.ejercicios)}</td>
-                              {warm && <td className="text-slate-600">{l.prog_reg}</td>}
-                              {!warm && <><td className="text-slate-600">{l.prog_reg}</td>
-                                {sem.map((s) => <td key={s}>{l.semanas?.[s]}</td>)}</>}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    )}
-                  </div>
-                );
-              })}
-              {d.sala && (() => {
-                const col = d.colocaciones.find((c) => c.modelo_id === m.id);
-                const elementos = col?.elementos ?? d.sala.base;
-                return elementos.length ? (
-                  <div className="break-inside-avoid">
-                    <div className="font-semibold">Plano de sala</div>
-                    <PlanoSala ancho={d.sala.ancho_m} largo={d.sala.largo_m} elementos={elementos} editable={false} alto={260}
-                      bloques={bloques.filter((b) => !b.nombre.toLowerCase().startsWith("warm")).map((b) => b.nombre)} />
-                  </div>
-                ) : null;
-              })()}
-            </section>
+            <FichaSesion key={m.id} modo={modo} letra={letra} onNoCabe={(v) => avisar(m.id, v)}
+              datos={{
+                centro: centro.nombre, mes: d.info?.nombre || `Mes ${mes}`,
+                estructura: d.info?.estructura ?? null, tematica: d.info?.tematica ?? null,
+                modelo: m, bloques: d.bloques.filter((b) => b.modelo_id === m.id),
+                lineas: d.lineas, ejercicios: d.ejercicios,
+                sala: d.sala ? { ancho: d.sala.ancho_m, largo: d.sala.largo_m, elementos: col?.elementos ?? d.sala.base } : null,
+              }} />
           );
         })}
       </div>
