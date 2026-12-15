@@ -409,6 +409,9 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
   );
 }
 
+// En el plano de una sesión no se mueve la estructura del centro (suelos, paredes, puertas, lo fijo): eso se cambia en Sala.
+const ESTRUCTURA_SALA = ["Zona", "No usable", "Escaleras", "Puerta", "Ventana", "Rack", "Polea"];
+
 function PlanoModelo({ d, setD, modelo, mes, bloques, editor }: {
   d: DatosMes; setD: (d: DatosMes) => void; modelo: Modelo; mes: number; bloques: Bloque[]; editor: boolean;
 }) {
@@ -433,9 +436,11 @@ function PlanoModelo({ d, setD, modelo, mes, bloques, editor }: {
   return (
     <div className="space-y-2">
       {!col && <p className="text-xs text-slate-500">Ahora mismo es igual que el plano base. En cuanto muevas algo, quedará guardado solo para esta sesión.</p>}
+      {editor && <p className="text-xs text-slate-500">Suelos, paredes, puertas, racks y poleas están bloqueados aquí; si cambian de verdad, se cambian en <Link href="/sala" className="underline">Sala</Link>.</p>}
       <PlanoSala ancho={d.sala.ancho_m} largo={d.sala.largo_m} elementos={elementos} editable={editor} alto={560}
         propios={d.sala.catalogo ?? []} onPropios={guardarCatalogo}
         bloques={bloques.filter((b) => !b.nombre.toLowerCase().startsWith("warm")).map((b) => b.nombre)} onChange={cambiar}
+        bloqueados={d.sala.base.filter((e) => ESTRUCTURA_SALA.includes(e.tipo)).map((e) => e.id)}
         ejercicios={[...bloques].sort((a, b) => a.orden - b.orden).filter((b) => !b.nombre.toLowerCase().startsWith("warm"))
           .flatMap((b) => d.lineas.filter((l) => l.bloque_id === b.id).sort((a, x) => a.orden - x.orden)
             .map((l) => ({ nombre: nombreLinea(l, d.ejercicios).trim(), bloque: b.nombre })).filter((x) => x.nombre))} />

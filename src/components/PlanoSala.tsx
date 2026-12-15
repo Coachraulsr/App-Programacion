@@ -77,11 +77,13 @@ function tamañoTexto(e: Elemento) {
 const esFijo = (t: string) => !!CATALOGO.find((c) => c.tipo === t)?.fijo;
 const esMuro = (t: string) => t === "Puerta" || t === "Ventana";
 
-export default function PlanoSala({ ancho, largo, elementos, onChange, bloques = [], editable = true, alto = 420, propios = [], onPropios, leyenda = true, ejercicios = [] }: {
+export default function PlanoSala({ ancho, largo, elementos, onChange, bloques = [], editable = true, alto = 420, propios = [], onPropios, leyenda = true, ejercicios = [], bloqueados = [] }: {
   ancho: number; largo: number; elementos: Elemento[]; onChange?: (els: Elemento[]) => void;
   bloques?: string[]; editable?: boolean; alto?: number; leyenda?: boolean;
   /** Ejercicios de la sesión, para colocarlos en el plano como texto (con el color de su bloque). */
   ejercicios?: { nombre: string; bloque: string }[];
+  /** Ids que no se pueden mover ni seleccionar (la estructura de la sala en el plano de una sesión). */
+  bloqueados?: string[];
   propios?: MaterialPropio[]; onPropios?: (lista: MaterialPropio[]) => void;
 }) {
   const svg = useRef<SVGSVGElement>(null);
@@ -302,8 +304,8 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
           }
 
           return (
-            <g key={e.id} style={{ cursor: editable ? "move" : "default" }}
-              onPointerDown={(ev) => { if (!editable) return; ev.stopPropagation(); setSel(e.id); const p = punto(ev); setArrastre({ id: e.id, dx: p.x - e.x, dy: p.y - e.y }); }}>
+            <g key={e.id} style={{ cursor: editable && !bloqueados.includes(e.id) ? "move" : "default" }}
+              onPointerDown={(ev) => { if (!editable) return; if (bloqueados.includes(e.id)) { setSel(null); return; } ev.stopPropagation(); setSel(e.id); const p = punto(ev); setArrastre({ id: e.id, dx: p.x - e.x, dy: p.y - e.y }); }}>
               {cuerpo}
               {rotulo}
               {marcado && <rect x={e.x - 0.06} y={e.y - 0.06} width={e.w + 0.12} height={e.h + 0.12} rx={0.1} transform={giro}
