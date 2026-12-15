@@ -440,7 +440,7 @@ function PlanoModelo({ d, setD, modelo, mes, bloques, editor }: {
       <PlanoSala ancho={d.sala.ancho_m} largo={d.sala.largo_m} elementos={elementos} editable={editor} alto={560}
         propios={d.sala.catalogo ?? []} onPropios={guardarCatalogo}
         bloques={bloques.filter((b) => !b.nombre.toLowerCase().startsWith("warm")).map((b) => b.nombre)} onChange={cambiar}
-        bloqueados={d.sala.base.filter((e) => ESTRUCTURA_SALA.includes(e.tipo)).map((e) => e.id)}
+        bloqueados={elementos.filter((e) => ESTRUCTURA_SALA.includes(e.tipo)).map((e) => e.id)}
         ejercicios={[...bloques].sort((a, b) => a.orden - b.orden).filter((b) => !b.nombre.toLowerCase().startsWith("warm"))
           .flatMap((b) => d.lineas.filter((l) => l.bloque_id === b.id).sort((a, x) => a.orden - x.orden)
             .map((l) => ({ nombre: nombreLinea(l, d.ejercicios).trim(), bloque: b.nombre })).filter((x) => x.nombre))} />
