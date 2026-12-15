@@ -10,6 +10,8 @@ body {
   color: #1c1f24;
 }
 
+/* En la capa de componentes, para que las clases de ancho (w-12, w-32…) puedan ajustarlos. */
+@layer components {
 .campo {
   @apply w-full rounded border border-transparent bg-transparent px-1.5 py-1 text-sm hover:border-slate-300 focus:border-slate-500 focus:bg-white focus:outline-none;
 }
@@ -24,4 +26,5 @@ body {
 }
 .celda {
   @apply w-full rounded-md border border-slate-200 bg-white px-2 py-1.5 text-sm placeholder:text-slate-400 focus:border-slate-500 focus:outline-none disabled:border-transparent disabled:bg-transparent;
+}
 }
