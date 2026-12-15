@@ -228,7 +228,7 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
       {editable && elegido && (
         <div className="flex flex-wrap items-center gap-2 rounded-md bg-slate-50 p-2 text-xs">
           <input className="campo w-36 bg-white" value={elegido.etiqueta} placeholder="Etiqueta" onChange={(ev) => cambiar(elegido.id, elegido.tipo === "Texto"
-            ? { etiqueta: ev.target.value, w: Math.max(0.8, Math.round(ev.target.value.length * 0.19 * 10) / 10 + 0.3) }
+            ? { etiqueta: ev.target.value, w: Math.max(0.8, Math.round((ev.target.value.length * 0.19 + 0.3) * 10) / 10) }
             : { etiqueta: ev.target.value })} />
           <label>An <input type="number" step={0.1} min={0.1} className="campo w-14 bg-white" value={elegido.w} onChange={(ev) => cambiar(elegido.id, { w: Number(ev.target.value) })} /></label>
           <label>Lar <input type="number" step={0.1} min={0.1} className="campo w-14 bg-white" value={elegido.h} onChange={(ev) => cambiar(elegido.id, { h: Number(ev.target.value) })} /></label>
