@@ -5,6 +5,10 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* La app es siempre clara: así los desplegables nativos (sugerencias de ejercicios, selects)
+   no salen en modo oscuro con el texto blanco sobre fondo blanco cuando el Mac está en modo oscuro. */
+:root { color-scheme: light; }
+
 body {
   background: #f6f7f9;
   color: #1c1f24;
