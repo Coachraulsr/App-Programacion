@@ -4,9 +4,9 @@
  "largo_m": 12.7,
  "base": [
   {
-   "id": "964b3935-b6b4-406d-8416-930fb079c038",
+   "id": "ea6af662-498b-4ddb-a00c-23dc383728d9",
    "tipo": "Zona",
-   "x": 0.0,
+   "x": 0,
    "y": 0,
    "w": 24.0,
    "h": 4.2,
@@ -15,9 +15,9 @@
    "color": "#e4ece1"
   },
   {
-   "id": "f460c27c-91e6-47d4-9837-283abf22a227",
+   "id": "2f12faa9-d7cd-4bd9-8ec0-fc0cb5c47c16",
    "tipo": "Zona",
-   "x": 0.0,
+   "x": 0,
    "y": 4.2,
    "w": 24.0,
    "h": 1.8,
@@ -26,70 +26,60 @@
    "color": "#f4e1de"
   },
   {
-   "id": "0eb4047a-75e8-49d2-a614-52b324a9fc40",
+   "id": "cea67128-3bd0-486e-b2d9-3e159cb3e0f3",
    "tipo": "Zona",
-   "x": 0.0,
+   "x": 0,
    "y": 6.0,
-   "w": 5.7,
+   "w": 5.6,
    "h": 6.7,
    "rot": 0,
    "etiqueta": "Turf",
    "color": "#e4ece1"
   },
   {
-   "id": "4643be66-a4ed-49ae-978e-1a7d99e30794",
+   "id": "b0885885-c699-462e-8966-987090a0c797",
    "tipo": "Zona",
-   "x": 5.7,
+   "x": 5.6,
    "y": 6.0,
-   "w": 18.3,
+   "w": 18.4,
    "h": 6.7,
    "rot": 0,
    "etiqueta": "Suelo técnico",
    "color": "#e9e9ec"
   },
   {
-   "id": "00034160-31be-4cb2-a1e6-1b495d24acaa",
+   "id": "64755555-e4cc-40de-856d-d4dbf77bfa34",
    "tipo": "Zona",
-   "x": 17.8,
+   "x": 20.3,
    "y": 0,
-   "w": 6.2,
+   "w": 3.7,
    "h": 12.7,
    "rot": 0,
    "etiqueta": "Altell",
    "color": "none"
   },
   {
-   "id": "3de3d10e-0b1b-4c37-8e16-53ff9a55855d",
+   "id": "fdb2d708-0262-45ed-8db9-4809be266f7d",
    "tipo": "No usable",
-   "x": 20.4,
-   "y": 9.3,
-   "w": 3.6,
+   "x": 20.3,
+   "y": 0,
+   "w": 3.7,
    "h": 3.4,
    "rot": 0,
    "etiqueta": "Oficina"
   },
   {
-   "id": "b557fc0d-695a-4c6d-b8de-23eba229f1b5",
-   "tipo": "Escaleras",
-   "x": 8.4,
-   "y": 0,
-   "w": 2.1,
-   "h": 1.9,
+   "id": "96c80d40-209c-471f-a609-18c72a19381b",
+   "tipo": "No usable",
+   "x": 8.6,
+   "y": 0.09,
+   "w": 2.9,
+   "h": 1.21,
    "rot": 0,
-   "etiqueta": "Escales emergència"
+   "etiqueta": "Sortida"
   },
   {
-   "id": "c595ec07-d4b2-4681-82b1-07a05f8a10f7",
-   "tipo": "Puerta",
-   "x": -0.08,
-   "y": 6.6,
-   "w": 0.16,
-   "h": 1.6,
-   "rot": 0,
-   "etiqueta": "Entrada"
-  },
-  {
-   "id": "51a5ca36-6020-43fc-b68c-63cb0beefcc5",
+   "id": "446704e1-032d-4227-a88e-2cad2fa5fb10",
    "tipo": "Puerta",
    "x": 8.6,
    "y": -0.08,
@@ -99,17 +89,27 @@
    "etiqueta": "Emergència"
   },
   {
-   "id": "51d52a4f-754a-4306-a064-070f0f2aef17",
-   "tipo": "Ventana",
+   "id": "843a6520-284a-47c2-86ba-0eca0cc3b862",
+   "tipo": "Puerta",
    "x": -0.08,
-   "y": 0.5,
+   "y": 6.6,
    "w": 0.16,
-   "h": 1.8,
+   "h": 2.0,
+   "rot": 0,
+   "etiqueta": "Entrada"
+  },
+  {
+   "id": "fe8d1241-7c95-4415-aa54-73ff80bd9f41",
+   "tipo": "Ventana",
+   "x": 2.2,
+   "y": -0.08,
+   "w": 1.5,
+   "h": 0.16,
    "rot": 0,
    "etiqueta": ""
   },
   {
-   "id": "e19327e2-ebcd-4c75-a0ad-004b84da6ebe",
+   "id": "0a3b595c-813c-4dbf-9eea-22027696240a",
    "tipo": "Ventana",
    "x": 12.7,
    "y": -0.08,
@@ -119,7 +119,17 @@
    "etiqueta": ""
   },
   {
-   "id": "528061d4-b182-40eb-8f0f-6e7039cdc5c8",
+   "id": "0c66a082-43be-4038-b203-9e936e2efd74",
+   "tipo": "Ventana",
+   "x": -0.08,
+   "y": 0.5,
+   "w": 0.16,
+   "h": 1.8,
+   "rot": 0,
+   "etiqueta": ""
+  },
+  {
+   "id": "b1119401-a609-4cb6-bc79-abc8a112340d",
    "tipo": "Rack",
    "x": 16.0,
    "y": 11.3,
@@ -129,7 +139,7 @@
    "etiqueta": "Rack 1"
   },
   {
-   "id": "dea11725-2f98-4ac5-92ad-e3f6432ce154",
+   "id": "ad48e9ac-2df9-4d3f-be16-e75604ac303f",
    "tipo": "Banco",
    "x": 16.1,
    "y": 10.3,
@@ -139,7 +149,7 @@
    "etiqueta": "Banc"
   },
   {
-   "id": "4a75ed3e-8f99-4753-9a19-a734be4c3523",
+   "id": "edde8bfc-2b51-40d7-a119-a338b7b10abc",
    "tipo": "Rack",
    "x": 13.2,
    "y": 11.3,
@@ -149,7 +159,7 @@
    "etiqueta": "Rack 2"
   },
   {
-   "id": "5bd98006-b375-4ebc-96b7-2ca771e1231e",
+   "id": "7d2ba192-2a9a-4bac-81ee-ac674b670586",
    "tipo": "Banco",
    "x": 13.3,
    "y": 10.3,
@@ -159,7 +169,7 @@
    "etiqueta": "Banc"
   },
   {
-   "id": "b7d9133e-9e11-47d3-8ecf-fa3a57e4977a",
+   "id": "45497aed-f457-4b03-9db7-39e7375a78c0",
    "tipo": "Rack",
    "x": 10.4,
    "y": 11.3,
@@ -169,7 +179,7 @@
    "etiqueta": "Rack 3"
   },
   {
-   "id": "ab17238d-9179-4aea-a442-ee609e17e6d7",
+   "id": "0280e0d5-4746-4767-bb5c-86918b5d2a9e",
    "tipo": "Banco",
    "x": 10.5,
    "y": 10.3,
@@ -179,7 +189,7 @@
    "etiqueta": "Banc"
   },
   {
-   "id": "3efdfc6d-350b-4373-ac14-47d151975826",
+   "id": "586e6260-1eb5-4673-9c77-b1256361f7e5",
    "tipo": "Rack",
    "x": 7.6,
    "y": 11.3,
@@ -189,7 +199,7 @@
    "etiqueta": "Rack 4"
   },
   {
-   "id": "a8ef6b98-3798-4812-a346-6dd07d50c0b6",
+   "id": "b05c17ca-ef64-4b8b-a97e-d292a5615d50",
    "tipo": "Banco",
    "x": 7.7,
    "y": 10.3,
@@ -199,119 +209,69 @@
    "etiqueta": "Banc"
   },
   {
-   "id": "3710483b-4387-4175-9399-771c99bd4c0b",
+   "id": "a52392b1-7569-4f35-ba4e-97f1c2af7c91",
    "tipo": "Polea",
-   "x": 19.7,
-   "y": 12.15,
+   "x": 23.0,
+   "y": 12.1,
    "w": 0.55,
    "h": 0.55,
    "rot": 0,
    "etiqueta": "P1"
   },
   {
-   "id": "a6b05ac2-51c4-4b16-b70a-0a3d10dcb439",
+   "id": "b99fcd84-572c-4594-acd7-a8fdf7af74d7",
    "tipo": "Polea",
-   "x": 19.1,
-   "y": 12.15,
+   "x": 21.5,
+   "y": 12.1,
    "w": 0.55,
    "h": 0.55,
    "rot": 0,
    "etiqueta": "P2"
   },
   {
-   "id": "f0ad9f46-b74a-4dbf-a79f-76ee2125a319",
+   "id": "8e06aae7-e863-4d74-b93e-264d2024825b",
    "tipo": "Polea",
-   "x": 18.5,
-   "y": 12.15,
+   "x": 20.1,
+   "y": 12.1,
    "w": 0.55,
    "h": 0.55,
    "rot": 0,
    "etiqueta": "P3"
   },
   {
-   "id": "b72ca54b-98c5-449b-b082-86e683279c84",
+   "id": "465527f3-76b7-4852-b743-a885b98f1061",
    "tipo": "Polea",
-   "x": 17.9,
-   "y": 12.15,
+   "x": 18.5,
+   "y": 12.1,
    "w": 0.55,
    "h": 0.55,
    "rot": 0,
    "etiqueta": "P4"
   },
   {
-   "id": "e0b8e7a6-dc23-4665-ae8a-e8486a861c66",
-   "tipo": "Estantería",
-   "x": 6.0,
-   "y": 12.2,
-   "w": 1.2,
-   "h": 0.5,
-   "rot": 0,
-   "etiqueta": "Barres"
-  },
-  {
-   "id": "09d8bf84-a0e0-41a1-807e-a63d2776b917",
-   "tipo": "Kettlebells",
-   "x": 15.0,
-   "y": 6.05,
-   "w": 1.9,
-   "h": 0.5,
-   "rot": 0,
-   "etiqueta": "KB"
-  },
-  {
-   "id": "c92095c1-2939-41df-9751-901a2460356c",
-   "tipo": "Cajón",
-   "x": 14.1,
-   "y": 6.05,
-   "w": 0.8,
-   "h": 0.5,
-   "rot": 0,
-   "etiqueta": "Coixins"
-  },
-  {
-   "id": "9e4c6d1b-9706-43e9-a0b6-a076886a55da",
-   "tipo": "Mancuernas",
-   "x": 11.0,
-   "y": 6.05,
-   "w": 3.0,
-   "h": 0.5,
-   "rot": 0,
-   "etiqueta": "Manuelles"
-  },
-  {
-   "id": "ea3e8944-a947-437b-8aea-039f61e4d6d2",
-   "tipo": "Cajón",
-   "x": 9.3,
-   "y": 6.05,
+   "id": "7a70ea34-3850-463d-8a05-ff4a07e5d469",
+   "tipo": "Medball",
+   "x": 0.1,
+   "y": 0.06,
    "w": 1.6,
-   "h": 0.5,
+   "h": 0.49,
    "rot": 0,
-   "etiqueta": "Calaixos metall"
+   "etiqueta": "Medballs"
   },
   {
-   "id": "53eccf69-dee9-456c-8178-ad4baa9d5f9c",
+   "id": "80398703-5618-4dca-9c5b-3af3ae4ba051",
    "tipo": "Cajón",
-   "x": 12.6,
-   "y": 0.05,
+   "x": 18.5,
+   "y": 0.1,
    "w": 1.8,
    "h": 0.8,
    "rot": 0,
    "etiqueta": "Calaixos espuma"
   },
   {
-   "id": "e7f7c324-3465-4248-a744-ecfc76fe20b6",
-   "tipo": "Medball",
-   "x": 0.05,
-   "y": 0.6,
-   "w": 0.5,
-   "h": 1.6,
-   "rot": 0,
-   "etiqueta": "Medballs"
-  },
-  {
-   "id": "b43d2047-4071-4a19-8be3-246b45d9a3c7",
+   "id": "1cc03440-880c-4c77-8444-37d331602abf",
    "tipo": "Trineo",
-   "x": 1.7,
+   "x": 0.22,
    "y": 4.4,
    "w": 1.2,
    "h": 1.4,
@@ -319,80 +279,120 @@
    "etiqueta": "Trineus"
   },
   {
-   "id": "6d720f92-3dbc-43e3-95ef-6c75763b38e1",
+   "id": "f7895c51-ac95-4c5d-bf27-c3591aed22e8",
+   "tipo": "Cajón",
+   "x": 10.1,
+   "y": 6.1,
+   "w": 0.8,
+   "h": 0.5,
+   "rot": 0,
+   "etiqueta": "Coixins"
+  },
+  {
+   "id": "2ee87a31-a3de-4526-a70a-cbb2a104e8b4",
+   "tipo": "Mancuernas",
+   "x": 11.0,
+   "y": 6.1,
+   "w": 3.0,
+   "h": 0.5,
+   "rot": 0,
+   "etiqueta": "Manuelles"
+  },
+  {
+   "id": "c8c29b47-620b-4741-955f-2c21e792e971",
+   "tipo": "Kettlebells",
+   "x": 14.1,
+   "y": 6.1,
+   "w": 1.9,
+   "h": 0.5,
+   "rot": 0,
+   "etiqueta": "KB"
+  },
+  {
+   "id": "92d76b03-3030-4d34-9411-8bc246afc8fb",
+   "tipo": "Cajón",
+   "x": 16.1,
+   "y": 6.1,
+   "w": 1.6,
+   "h": 0.5,
+   "rot": 0,
+   "etiqueta": "Calaixos metall"
+  },
+  {
+   "id": "2168832a-2939-441e-bc46-56aa75817f00",
    "tipo": "Estantería",
-   "x": 0.05,
-   "y": 8.6,
+   "x": 0.15,
+   "y": 9.4,
    "w": 0.5,
    "h": 1.8,
    "rot": 0,
    "etiqueta": "Foam rollers"
   },
   {
-   "id": "9bac3e46-46ae-4660-969f-b5970a465927",
+   "id": "f343ae04-2548-4712-9f8b-a6a1eebc0b04",
    "tipo": "Estantería",
-   "x": 23.45,
-   "y": 0.05,
-   "w": 0.5,
-   "h": 1.1,
+   "x": 0.17,
+   "y": 11.35,
+   "w": 0.51,
+   "h": 1.2,
    "rot": 0,
-   "etiqueta": "Medballs"
+   "etiqueta": "Màrfegues"
   },
   {
-   "id": "43a7233c-c01e-45dd-a482-60ec0dddf1a1",
+   "id": "041e521c-71cf-43ba-a478-1b1b8a51e818",
+   "tipo": "Estantería",
+   "x": 6.0,
+   "y": 12.2,
+   "w": 1.2,
+   "h": 0.45,
+   "rot": 0,
+   "etiqueta": "Barres"
+  },
+  {
+   "id": "796b1fb3-854e-4d91-8af6-4c392863173a",
    "tipo": "Trineo",
    "x": 23.1,
-   "y": 7.4,
+   "y": 9.1,
    "w": 0.8,
    "h": 1.6,
    "rot": 0,
    "etiqueta": "Trap bars"
   },
   {
-   "id": "9d1f16bd-085d-4317-be27-e0769c4925db",
+   "id": "72de7bd5-de48-42fb-ac09-e7da7d3f18dd",
    "tipo": "Airbike",
-   "x": 21.95,
-   "y": 0.9,
+   "x": 20.2,
+   "y": 4.6,
    "w": 1.3,
    "h": 0.6,
    "rot": 0,
    "etiqueta": "AB"
   },
   {
-   "id": "489f2a71-495d-4a3c-adca-2b09cccc9e88",
-   "tipo": "Airbike",
-   "x": 21.95,
-   "y": 1.7,
-   "w": 1.3,
-   "h": 0.6,
-   "rot": 0,
-   "etiqueta": "AB"
-  },
-  {
-   "id": "1beb9172-bb5b-4b15-948c-179c1c2cf0ae",
-   "tipo": "Airbike",
-   "x": 21.95,
-   "y": 2.5,
-   "w": 1.3,
-   "h": 0.6,
-   "rot": 0,
-   "etiqueta": "AB"
-  },
-  {
-   "id": "6ad9855b-78e3-4e71-b29f-b30a5d65c62c",
-   "tipo": "Airbike",
-   "x": 21.95,
-   "y": 3.3,
-   "w": 1.3,
-   "h": 0.6,
-   "rot": 0,
-   "etiqueta": "AB"
-  },
-  {
-   "id": "91bf447a-dc43-4266-925b-da19502193b5",
+   "id": "bb24970d-5b3a-4e8d-a0ac-f6b21b233b71",
    "tipo": "Airbike",
    "x": 21.95,
    "y": 4.6,
+   "w": 1.3,
+   "h": 0.6,
+   "rot": 0,
+   "etiqueta": "AB"
+  },
+  {
+   "id": "dedfc8e2-6060-4c63-b6ff-7e72e25f7db2",
+   "tipo": "Airbike",
+   "x": 20.3,
+   "y": 5.45,
+   "w": 1.3,
+   "h": 0.6,
+   "rot": 0,
+   "etiqueta": "AB"
+  },
+  {
+   "id": "04c2dbb5-a43f-4551-805d-6ca1cdbb61c4",
+   "tipo": "Airbike",
+   "x": 22.0,
+   "y": 5.4,
    "w": 1.3,
    "h": 0.6,
    "rot": 0,
