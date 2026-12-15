@@ -103,10 +103,13 @@ export async function sincronizarConPlan(lineas: Linea[], celdas: Celda[], mes: 
 
 /** Líneas del bloque Acondicionament a partir del Conditioning y Tuning del plan (primero conditioning, luego tuning). */
 export function lineasAcond(bloqueId: string, conditioning: string | null, tuning: string | null, ejercicios: Ejercicio[]) {
-  const items = [...leerAcond(conditioning), ...leerAcond(tuning)];
-  return items.map((it, j) => {
+  const items = [
+    ...leerAcond(conditioning, "Conditioning").map((it) => ({ it, semanas: it.campos.slice(0, 3), prog: null as string | null })),
+    ...leerAcond(tuning, "Tuning").map((it) => ({ it, semanas: [it.campos[0] ?? ""], prog: it.campos[1] ?? "" })),
+  ];
+  return items.map(({ it, semanas, prog }, j) => {
     const ej = ejercicios.find((e) => e.nombre.toLowerCase() === it.nombre.toLowerCase());
     return { bloque_id: bloqueId, hueco_id: null, orden: j, ejercicio_id: ej?.id ?? null, texto: ej ? null : it.nombre,
-      prog_reg: it.dosis, semanas: [] as string[], marcas: [] as string[] };
+      prog_reg: prog, semanas, marcas: [] as string[] };
   });
 }

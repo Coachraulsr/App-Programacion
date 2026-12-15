@@ -1,19 +1,26 @@
 {
-  "ejercicios": {
-    "Conditioning": ["Airbike", "Run", "Run líneas", "Trineu empènyer", "Trineu empènyer-tirar", "Trineu lateral",
-      "Metcon Swing altern + Step up jump + Pull through KB plank", "Metcon Inchworm + KB swing + Thruster"],
-    "Tuning": ["Bíceps paret", "Tríceps terra", "Tríceps de peu", "Bíceps", "Tríceps"]
+  "patrones": {
+    "Conditioning": {
+      "Airbike": ["Airbike"],
+      "Run": ["Run", "Run línies"],
+      "Trineu": ["Trineu empènyer", "Trineu empènyer-tirar", "Trineu lateral"],
+      "Metcon": ["Metcon Swing altern + Step up jump + Pull through KB plank", "Metcon Inchworm + KB swing + Thruster"]
+    },
+    "Tuning": {
+      "Bíceps": ["Bíceps paret", "Bíceps de peu"],
+      "Tríceps": ["Tríceps terra", "Tríceps de peu"]
+    }
   },
   "conditioning": [
-    "Airbike | 10/20 x8\nRun | 6x20m x8\nTrineu empènyer | 4x20m 20\"",
-    "Airbike | 20/10 x8\nRun | 8x20m x6\nTrineu empènyer-tirar | 4x20m 20\"\nMetcon Swing altern + Step up jump + Pull through KB plank | 10-8-6-4, 20\" de descans",
-    "Airbike | 90-60-45-30-15\" amb 30\" de descans\nAirbike | 10-15 cal x4 amb 30\" de descans\nRun | 90-60-45-30-15\" amb 30\" de descans\nTrineu empènyer | 3-2-2-1, 20\" de descans",
-    "Airbike | 30/30 x6\nAirbike | 15/15 x8\nAirbike | Calories 15-10-10-5\nRun líneas | x8, 20\" de descans\nTrineu lateral | 4x20m 20\"\nMetcon Inchworm + KB swing + Thruster | 10-20-10 (-2 reps fins 4-8-4), 20\" de descans"
+    "Airbike | Airbike | 10\" | 20\" | x8\nRun | Run | 6x20m |  | x8\nTrineu | Trineu empènyer | 20m | 20\" | x4",
+    "Airbike | Airbike | 20\" | 10\" | x8\nRun | Run | 8x20m |  | x6\nTrineu | Trineu empènyer-tirar | 20m | 20\" | x4\nMetcon | Metcon Swing altern + Step up jump + Pull through KB plank | 10-8-6-4 reps | 20\" | ",
+    "Airbike | Airbike | 90-60-45-30-15\" | 30\" | \nAirbike | Airbike | 10-15 cal | 30\" | x4\nRun | Run | 90-60-45-30-15\" | 30\" | \nTrineu | Trineu empènyer | 3-2-2-1 | 20\" | ",
+    "Airbike | Airbike | 30\" | 30\" | x6\nAirbike | Airbike | 15\" | 15\" | x8\nAirbike | Airbike | 15-10-10-5 cal |  | \nRun | Run línies |  | 20\" | x8\nTrineu | Trineu lateral | 20m | 20\" | x4\nMetcon | Metcon Inchworm + KB swing + Thruster | 10-20-10 (-2 reps fins 4-8-4) | 20\" | "
   ],
   "tuning": [
-    "Bíceps paret | x10\nTríceps terra | x10",
-    "Bíceps paret | 5-5-5 parcials\nTríceps terra | 5-5-5 parcials",
-    "Bíceps paret | 15\" iso 90º + 10 reps\nTríceps de peu | 15\" iso 90º + 10 reps",
-    "Bíceps | Drop set 10 reps x3\nTríceps | Drop set 10 reps x3"
+    "Bíceps | Bíceps paret | x10 | \nTríceps | Tríceps terra | x10 | ",
+    "Bíceps | Bíceps paret | 5-5-5 | Parcials\nTríceps | Tríceps terra | 5-5-5 | Parcials",
+    "Bíceps | Bíceps paret | 10 reps | Iso 15\" a 90º + reps\nTríceps | Tríceps de peu | 10 reps | Iso 15\" a 90º + reps",
+    "Bíceps | Bíceps de peu | 10 reps x3 | Drop set\nTríceps | Tríceps de peu | 10 reps x3 | Drop set"
   ]
 }

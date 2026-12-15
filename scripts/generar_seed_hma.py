@@ -202,10 +202,11 @@ for mod in plantilla["modelos"]:
             c["ejercicio"] = None
 seed["plantilla"] = plantilla
 
-# Acondicionament: tipos Conditioning y Tuning con sus ejercicios (la dosis va aparte, en el plan).
-for tipo, nombres in COND["ejercicios"].items():
-    seed["patrones"].append({"nombre": tipo, "grupo": "Acondicionament"})
-    for n in nombres:
-        seed["ejercicios"].append({"nombre": n, "patron": tipo, "lateralidad": None})
+# Acondicionament: patrones de Conditioning (Airbike, Run…) y Tuning (Bíceps, Tríceps…) con sus ejercicios.
+for grupo, pats in COND["patrones"].items():
+    for pat, nombres in pats.items():
+        seed["patrones"].append({"nombre": pat, "grupo": grupo})
+        for n in nombres:
+            seed["ejercicios"].append({"nombre": n, "patron": pat, "lateralidad": None})
 
 out.write_text(json.dumps(seed, ensure_ascii=False, indent=1))

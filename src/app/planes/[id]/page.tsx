@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { cargarPlantillaEnPlan } from "@/lib/planes";
-import { escribirAcond, GRUPO_ACOND, leerAcond, type ItemAcond, type TipoAcond } from "@/lib/acond";
+import { CAMPOS, EJEMPLOS, escribirAcond, leerAcond, type ItemAcond, type TipoAcond } from "@/lib/acond";
 import { useParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Shell from "@/components/Shell";
@@ -168,17 +168,10 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
     return { nombre: d.ejercicios.find((e) => e.id === c?.ejercicio_id)?.nombre ?? c?.texto ?? "", marcas: c?.marcas ?? [] };
   });
   const infoMes = (m: number) => d.meses.find((x) => x.mes === m);
-  const patronAcond = (tipo: TipoAcond) => d.patrones.find((p) => p.grupo === GRUPO_ACOND && p.nombre.toLowerCase() === tipo.toLowerCase());
-  // Guarda en la biblioteca un ejercicio de Conditioning o Tuning (crea el tipo si aún no existe).
-  async function acondABiblioteca(tipo: TipoAcond, nombre: string) {
-    let patron = patronAcond(tipo);
-    let patrones = d!.patrones;
-    if (!patron) {
-      const { data, error } = await supabase.from("patrones").insert({ centro_id: centro.id, nombre: tipo, grupo: GRUPO_ACOND, orden: 900 }).select().single();
-      if (error || !data) return alert(error?.message ?? "No se ha podido crear el tipo");
-      patron = data as Patron; patrones = [...patrones, patron];
-    }
-    const { data, error } = await supabase.from("ejercicios").insert({ centro_id: centro.id, nombre: nombre.trim(), patron_id: patron.id })
+  // Guarda en la biblioteca un ejercicio de Conditioning o Tuning dentro de su patrón (Airbike, Bíceps…).
+  async function acondABiblioteca(patronId: string, nombre: string) {
+    const patrones = d!.patrones;
+    const { data, error } = await supabase.from("ejercicios").insert({ centro_id: centro.id, nombre: nombre.trim(), patron_id: patronId })
       .select("id, nombre, patron_id, lateralidad").single();
     if (error || !data) return alert(error?.message ?? "No se ha podido guardar");
     setD({ ...d!, patrones, ejercicios: [...d!.ejercicios, data].sort((a, b) => a.nombre.localeCompare(b.nombre)) });
@@ -331,9 +324,9 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
                 {meses.map((m) => (
                   <td key={m} className="px-1 py-1 align-top">
                     <AcondPlan texto={infoMes(m)?.[campo] ?? ""} tipo={campo === "conditioning" ? "Conditioning" : "Tuning"}
-                      ejercicios={d.ejercicios} patron={patronAcond(campo === "conditioning" ? "Conditioning" : "Tuning")} editor={editor}
+                      ejercicios={d.ejercicios} patrones={d.patrones.filter((p) => p.grupo === (campo === "conditioning" ? "Conditioning" : "Tuning"))} editor={editor}
                       onGuardar={(t) => { set({ meses: upsertMes(d.meses, planId, m, campo, t ?? "") }); guardarMes(m, campo, t ?? ""); }}
-                      onBiblioteca={(n) => acondABiblioteca(campo === "conditioning" ? "Conditioning" : "Tuning", n)} />
+                      onBiblioteca={acondABiblioteca} />
                   </td>
                 ))}
               </tr>
@@ -505,40 +498,55 @@ function CargarPlantilla({ centroId, planId, hayContenido, recargar }: { centroI
   );
 }
 
-/** Conditioning o Tuning de un mes: ejercicios de la biblioteca con su dosis (una línea por ejercicio). */
-function AcondPlan({ texto, tipo, ejercicios, patron, editor, onGuardar, onBiblioteca }: {
-  texto: string; tipo: TipoAcond; ejercicios: Ejercicio[]; patron?: Patron; editor: boolean;
-  onGuardar: (t: string | null) => void; onBiblioteca: (nombre: string) => void;
+/** Conditioning o Tuning de un mes: patrón → ejercicio de la biblioteca → sus campos (treball/descans/sèries o dosi/modalitat). */
+function AcondPlan({ texto, tipo, ejercicios, patrones, editor, onGuardar, onBiblioteca }: {
+  texto: string; tipo: TipoAcond; ejercicios: Ejercicio[]; patrones: Patron[]; editor: boolean;
+  onGuardar: (t: string | null) => void; onBiblioteca: (patronId: string, nombre: string) => void;
 }) {
-  const [items, setItems] = useState<ItemAcond[]>(() => leerAcond(texto));
+  const [items, setItems] = useState<ItemAcond[]>(() => leerAcond(texto, tipo));
   const [prev, setPrev] = useState(texto);
-  if (prev !== texto) { setPrev(texto); setItems(leerAcond(texto)); }
+  if (prev !== texto) { setPrev(texto); setItems(leerAcond(texto, tipo)); }
   const guardar = (lista: ItemAcond[]) => { const t = escribirAcond(lista); if ((t ?? "") !== (texto ?? "")) onGuardar(t); };
   const cambiar = (i: number, c: Partial<ItemAcond>) => setItems(items.map((x, k) => (k === i ? { ...x, ...c } : x)));
-  const listaId = `acond-${tipo}`;
+  const patronDe = (it: ItemAcond) => patrones.find((p) => p.nombre.toLowerCase() === it.patron.toLowerCase())
+    ?? patrones.find((p) => p.id === ejercicios.find((e) => e.nombre.toLowerCase() === it.nombre.trim().toLowerCase())?.patron_id);
   const deLaBiblioteca = (n: string) => ejercicios.some((e) => e.nombre.toLowerCase() === n.trim().toLowerCase());
+  const etiquetas = CAMPOS[tipo], ejemplos = EJEMPLOS[tipo];
 
   return (
     <div className="space-y-1">
-      <datalist id={listaId}>
-        {ejercicios.filter((e) => patron && e.patron_id === patron.id).map((e) => <option key={e.id} value={e.nombre} />)}
-      </datalist>
-      {items.map((it, i) => (
-        <div key={i} className="group rounded-md bg-slate-50 p-1">
-          <div className="flex gap-1">
-            <input className="campo font-medium" placeholder="ejercicio" list={listaId} disabled={!editor} value={it.nombre}
+      {items.map((it, i) => {
+        const pat = patronDe(it);
+        const lista = `acond-${tipo}-${pat?.id ?? "todos"}`;
+        return (
+          <div key={i} className="group space-y-0.5 rounded-md bg-slate-50 p-1">
+            <datalist id={lista}>
+              {ejercicios.filter((e) => (pat ? e.patron_id === pat.id : patrones.some((p) => p.id === e.patron_id))).map((e) => <option key={e.id} value={e.nombre} />)}
+            </datalist>
+            <div className="flex gap-1">
+              <select className="campo text-xs text-slate-600" disabled={!editor} value={pat?.nombre ?? ""}
+                onChange={(e) => { const l = items.map((x, k) => (k === i ? { ...x, patron: e.target.value } : x)); setItems(l); guardar(l); }}>
+                <option value="">— patrón —</option>
+                {patrones.map((p) => <option key={p.id}>{p.nombre}</option>)}
+              </select>
+              {editor && <button className="boton-mini opacity-30 group-hover:opacity-100" title="Quitar"
+                onClick={() => { const l = items.filter((_, k) => k !== i); setItems(l); guardar(l); }}>✕</button>}
+            </div>
+            <input className="campo font-medium" placeholder="ejercicio" list={lista} disabled={!editor} value={it.nombre}
               onChange={(e) => cambiar(i, { nombre: e.target.value })} onBlur={() => guardar(items)} />
-            {editor && <button className="boton-mini opacity-30 group-hover:opacity-100" title="Quitar"
-              onClick={() => { const l = items.filter((_, k) => k !== i); setItems(l); guardar(l); }}>✕</button>}
+            <div className="flex gap-1">
+              {etiquetas.map((et, c) => (
+                <input key={et} className="campo min-w-0 text-xs text-slate-600" title={et} placeholder={`${et.toLowerCase()} (${ejemplos[c]})`} disabled={!editor}
+                  value={it.campos[c] ?? ""} onChange={(e) => { const v = [...it.campos]; v[c] = e.target.value; cambiar(i, { campos: v }); }} onBlur={() => guardar(items)} />
+              ))}
+            </div>
+            {editor && it.nombre.trim() && !deLaBiblioteca(it.nombre) && (pat
+              ? <button className="px-1 text-left text-[11px] text-sky-700 hover:underline" onClick={() => onBiblioteca(pat.id, it.nombre)}>+ guardar «{it.nombre.trim()}» en la biblioteca</button>
+              : <p className="px-1 text-[11px] text-slate-400">No está en la biblioteca. Elige el patrón para poder guardarlo.</p>)}
           </div>
-          <input className="campo mt-0.5 text-xs text-slate-600" placeholder="dosis (p. ej. 10/20 x8)" disabled={!editor} value={it.dosis}
-            onChange={(e) => cambiar(i, { dosis: e.target.value })} onBlur={() => guardar(items)} />
-          {editor && it.nombre.trim() && !deLaBiblioteca(it.nombre) && (
-            <button className="px-1 text-left text-[11px] text-sky-700 hover:underline" onClick={() => onBiblioteca(it.nombre)}>+ guardar «{it.nombre.trim()}» en la biblioteca</button>
-          )}
-        </div>
-      ))}
-      {editor && <button className="boton-mini" onClick={() => setItems([...items, { nombre: "", dosis: "" }])}>+ {tipo === "Tuning" ? "tuning" : "ejercicio"}</button>}
+        );
+      })}
+      {editor && <button className="boton-mini" onClick={() => setItems([...items, { patron: "", nombre: "", campos: etiquetas.map(() => "") }])}>+ {tipo === "Tuning" ? "tuning" : "conditioning"}</button>}
       {!editor && !items.length && <span className="text-xs text-slate-400">—</span>}
     </div>
   );

@@ -9,7 +9,7 @@ import { supabase } from "@/lib/supabase";
 import { calcularHorarios, generarFicha, lineasAcond, minutosDe, sincronizarConPlan } from "@/lib/fichas";
 import { nombreLinea, useMes, type DatosMes } from "@/lib/useMes";
 import { esEstructura, planoDeSesion } from "@/lib/sala";
-import { esBloqueAcond, textoAcondAntiguo } from "@/lib/acond";
+import { CAMPOS, EJEMPLOS, esBloqueAcond, textoAcondAntiguo, tipoDeLinea } from "@/lib/acond";
 import { estructuraDePatron, faseDeBloque, faseDePatron } from "@/lib/calentamiento";
 import type { Bloque, Centro, Linea, Modelo } from "@/lib/tipos";
 
@@ -225,7 +225,7 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
     await supabase.from("lineas").update({ ejercicio_id: data.id, texto: null }).eq("id", l.id); recargar();
   }
   async function nuevaLinea() {
-    await supabase.from("lineas").insert({ bloque_id: b.id, orden: lineas.length, semanas: esWarmUp ? [] : Array(b.num_semanas).fill("") });
+    await supabase.from("lineas").insert({ bloque_id: b.id, orden: lineas.length, semanas: esAcond ? ["", "", ""] : esWarmUp ? [] : Array(b.num_semanas).fill("") });
     recargar();
   }
   async function borrarLinea(l: Linea) { await supabase.from("lineas").delete().eq("id", l.id); recargar(); }
@@ -320,8 +320,8 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
         {editor && <button className={`boton-mini ${esWarmUp || esLibre ? "ml-auto" : ""}`} title="Borrar bloque" onClick={borrarBloque}>Borrar bloque</button>}
       </div>
       {esCalent && editor && <p className="px-3 pt-2 text-xs text-slate-500">{ayudaWarm} Elige la estructura y al escribir te salen sus ejercicios.</p>}
-      {esAcond && editor && <p className="px-3 pt-2 text-xs text-slate-500">Elige Conditioning o Tuning y al escribir te salen sus ejercicios de la biblioteca.
-        {!d.patronesAcond.length && " (Falta crear los tipos Conditioning y Tuning en la biblioteca: ejecuta el SQL que te pasé.)"}</p>}
+      {esAcond && editor && <p className="px-3 pt-2 text-xs text-slate-500">Elige el patrón (Airbike, Trineu, Bíceps…) y al escribir te salen sus ejercicios. Conditioning: treball, descans y sèries. Tuning: dosi y modalitat (drop set, parcials…).
+        {!d.patronesAcond.length && " (Faltan los patrones de Conditioning y Tuning en la biblioteca: ejecuta el SQL que te pasé.)"}</p>}
       {esLibre ? (
         <div className="p-3">
           <textarea className="celda min-h-32 resize-y leading-relaxed" disabled={!editor} value={b.texto_libre ?? ""}
@@ -336,9 +336,9 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
           <table className="w-full border-separate border-spacing-x-1 border-spacing-y-1.5 text-sm">
             <thead><tr className="text-left text-xs text-slate-500">
               {editor && <th className="w-4" />}
-              {esWarmUp && <th className="w-36 px-1 font-medium">{fase === "dinamico" || esAcond ? "Tipo" : "Estructura"}</th>}
+              {esWarmUp && <th className="w-36 px-1 font-medium">{esAcond ? "Patrón" : fase === "dinamico" ? "Tipo" : "Estructura"}</th>}
               <th className="px-1 font-medium">Ejercicio</th>
-              {esWarmUp ? <th className="w-56 font-medium">Dosis (reps, tiempo…)</th> : (
+              {esAcond ? <th className="w-96 font-medium">Treball · Descans · Sèries / Dosi · Modalitat</th> : esWarmUp ? <th className="w-56 font-medium">Dosis (reps, tiempo…)</th> : (
                 <>
                   <th className="w-40 font-medium">Prog-reg</th>
                   {semanas.map((s) => <th key={s} className="w-20 font-medium">S{s + 1}</th>)}
@@ -364,7 +364,15 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
                   {esWarmUp && (
                     <td>
                       <select className="celda" disabled={!editor} value={filtro[l.id] ?? estructuraDeLinea(l)}
-                        onChange={(e) => setFiltro({ ...filtro, [l.id]: e.target.value })}>
+                        onChange={(e) => {
+                          setFiltro({ ...filtro, [l.id]: e.target.value });
+                          // En Acondicionament, pasar de un patrón de Conditioning a uno de Tuning (o al revés) cambia los campos de la línea.
+                          const g = d.patronesAcond.find((p) => p.nombre === e.target.value)?.grupo;
+                          if (esAcond && g && g !== tipoDeLinea(l.semanas)) {
+                            const v = g === "Conditioning" ? [l.semanas?.[0] ?? "", "", ""] : [l.semanas?.[0] ?? ""];
+                            guardarLinea(l, { semanas: v });
+                          }
+                        }}>
                         <option value="">Todas</option>
                         {estructuras.map((x) => <option key={x}>{x}</option>)}
                       </select>
@@ -397,10 +405,26 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
                       </div>
                     )}
                   </td>
+                  {esAcond ? (() => {
+                    const tipo = tipoDeLinea(l.semanas);
+                    const n = CAMPOS[tipo].length;
+                    return (
+                      <td><div className="flex gap-1">
+                        {CAMPOS[tipo].map((et, c) => {
+                          // Tuning: la dosi va en semanas[0] y la modalitat en prog_reg.
+                          const esProg = tipo === "Tuning" && c === n - 1;
+                          const valor = esProg ? l.prog_reg ?? "" : l.semanas?.[c] ?? "";
+                          return <input key={et} className="celda min-w-0" disabled={!editor} title={et} value={valor} placeholder={`${et.toLowerCase()} (${EJEMPLOS[tipo][c]})`}
+                            onChange={(e) => { if (esProg) setLinea(l, { prog_reg: e.target.value }); else { const v = [...(l.semanas ?? [])]; v[c] = e.target.value; setLinea(l, { semanas: v }); } }}
+                            onBlur={(e) => (esProg ? guardarLinea(l, { prog_reg: e.target.value }) : guardarLinea(l, { semanas: l.semanas }))} />;
+                        })}
+                      </div></td>
+                    );
+                  })() : (
                   <td>
                     <input className="celda" disabled={!editor} value={l.prog_reg ?? ""} placeholder={esWarmUp ? "2 x 8, 30\"…" : "+ / −"}
                       onChange={(e) => setLinea(l, { prog_reg: e.target.value })} onBlur={(e) => guardarLinea(l, { prog_reg: e.target.value })} />
-                  </td>
+                  </td>)}
                   {!esWarmUp && semanas.map((s) => (
                     <td key={s}><input className="celda text-center" disabled={!editor} value={l.semanas?.[s] ?? ""} placeholder="–"
                       onChange={(e) => { const v = [...(l.semanas ?? [])]; v[s] = e.target.value; setLinea(l, { semanas: v }); }}

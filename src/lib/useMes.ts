@@ -1,15 +1,14 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "./supabase";
-import { GRUPO_ACOND } from "./acond";
 import type { Bloque, Celda, Colocacion, Ejercicio, Hueco, Linea, Modelo, Plan, PlanMes, Regla, Sala } from "./tipos";
 
 export type DatosMes = {
   plan: Plan; info: PlanMes | null; modelos: Modelo[]; huecos: Hueco[]; celdas: Celda[];
   bloques: Bloque[]; lineas: Linea[]; reglas: Regla[]; ejercicios: Ejercicio[];
   sala: Sala | null; colocaciones: Colocacion[]; idsCalentamiento: string[]; patronesCalentamiento: { id: string; nombre: string }[];
-  /** Patrones del grupo Acondicionament (Conditioning, Tuning). */
-  patronesAcond: { id: string; nombre: string }[];
+  /** Patrones de Conditioning (Airbike, Run…) y Tuning (Bíceps, Tríceps…), con su grupo. */
+  patronesAcond: { id: string; nombre: string; grupo: string }[];
 };
 
 export function useMes(centroId: string, planId: string, mes: number) {
@@ -24,7 +23,7 @@ export function useMes(centroId: string, planId: string, mes: number) {
       supabase.from("checklist_reglas").select("*").eq("plan_id", planId).order("orden"),
       supabase.from("ejercicios").select("id, nombre, patron_id, lateralidad").eq("centro_id", centroId).order("nombre"),
       supabase.from("salas").select("*").eq("centro_id", centroId).order("nombre").limit(1).maybeSingle(),
-      supabase.from("patrones").select("id, nombre, grupo").eq("centro_id", centroId).in("grupo", ["Calentamiento", GRUPO_ACOND]).order("orden"),
+      supabase.from("patrones").select("id, nombre, grupo").eq("centro_id", centroId).in("grupo", ["Calentamiento", "Conditioning", "Tuning"]).order("orden"),
     ]);
     if (plan.error) { setError(plan.error.message); return; }
     const idsM = (modelos.data ?? []).map((m) => m.id);
@@ -40,7 +39,8 @@ export function useMes(centroId: string, planId: string, mes: number) {
       sala.data && idsM.length ? supabase.from("colocaciones").select("*").eq("sala_id", sala.data.id).eq("mes", mes).in("modelo_id", idsM) : Promise.resolve({ data: [] }),
     ]);
     const sinGrupo = (g: string) => (patCal.data ?? []).filter((p) => p.grupo === g).map(({ id, nombre }) => ({ id, nombre }));
-    const cal = sinGrupo("Calentamiento"), acond = sinGrupo(GRUPO_ACOND);
+    const cal = sinGrupo("Calentamiento");
+    const acond = (patCal.data ?? []).filter((p) => p.grupo === "Conditioning" || p.grupo === "Tuning") as { id: string; nombre: string; grupo: string }[];
     setD({ plan: plan.data, info: info.data, modelos: modelos.data ?? [], huecos: huecos.data ?? [],
       celdas: celdas.data ?? [], bloques: bloques.data ?? [], lineas: lineas.data ?? [],
       reglas: reglas.data ?? [], ejercicios: ejercicios.data ?? [],

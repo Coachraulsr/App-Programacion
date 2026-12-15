@@ -33,7 +33,6 @@ function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: n
     centro: centro.nombre, mes: d.info?.nombre || `Mes ${mes}`,
     estructura: d.info?.estructura ?? null, tematica: d.info?.tematica ?? null,
     lineas: d.lineas, ejercicios: d.ejercicios,
-    patronTuning: d.patronesAcond.find((p) => p.nombre.toLowerCase() === "tuning")?.id ?? null,
     sala: d.sala ? { ancho: d.sala.ancho_m, largo: d.sala.largo_m } : null,
     sesiones: d.modelos.map((m) => ({
       modelo: m, bloques: d.bloques.filter((b) => b.modelo_id === m.id),

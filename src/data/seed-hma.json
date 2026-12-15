@@ -129,12 +129,28 @@
    "grupo": "Correctivo"
   },
   {
-   "nombre": "Conditioning",
-   "grupo": "Acondicionament"
+   "nombre": "Airbike",
+   "grupo": "Conditioning"
   },
   {
-   "nombre": "Tuning",
-   "grupo": "Acondicionament"
+   "nombre": "Run",
+   "grupo": "Conditioning"
+  },
+  {
+   "nombre": "Trineu",
+   "grupo": "Conditioning"
+  },
+  {
+   "nombre": "Metcon",
+   "grupo": "Conditioning"
+  },
+  {
+   "nombre": "Bíceps",
+   "grupo": "Tuning"
+  },
+  {
+   "nombre": "Tríceps",
+   "grupo": "Tuning"
   }
  ],
  "ejercicios": [
@@ -1465,67 +1481,62 @@
   },
   {
    "nombre": "Airbike",
-   "patron": "Conditioning",
+   "patron": "Airbike",
    "lateralidad": null
   },
   {
    "nombre": "Run",
-   "patron": "Conditioning",
+   "patron": "Run",
    "lateralidad": null
   },
   {
-   "nombre": "Run líneas",
-   "patron": "Conditioning",
+   "nombre": "Run línies",
+   "patron": "Run",
    "lateralidad": null
   },
   {
    "nombre": "Trineu empènyer",
-   "patron": "Conditioning",
+   "patron": "Trineu",
    "lateralidad": null
   },
   {
    "nombre": "Trineu empènyer-tirar",
-   "patron": "Conditioning",
+   "patron": "Trineu",
    "lateralidad": null
   },
   {
    "nombre": "Trineu lateral",
-   "patron": "Conditioning",
+   "patron": "Trineu",
    "lateralidad": null
   },
   {
    "nombre": "Metcon Swing altern + Step up jump + Pull through KB plank",
-   "patron": "Conditioning",
+   "patron": "Metcon",
    "lateralidad": null
   },
   {
    "nombre": "Metcon Inchworm + KB swing + Thruster",
-   "patron": "Conditioning",
+   "patron": "Metcon",
    "lateralidad": null
   },
   {
    "nombre": "Bíceps paret",
-   "patron": "Tuning",
+   "patron": "Bíceps",
+   "lateralidad": null
+  },
+  {
+   "nombre": "Bíceps de peu",
+   "patron": "Bíceps",
    "lateralidad": null
   },
   {
    "nombre": "Tríceps terra",
-   "patron": "Tuning",
+   "patron": "Tríceps",
    "lateralidad": null
   },
   {
    "nombre": "Tríceps de peu",
-   "patron": "Tuning",
-   "lateralidad": null
-  },
-  {
-   "nombre": "Bíceps",
-   "patron": "Tuning",
-   "lateralidad": null
-  },
-  {
-   "nombre": "Tríceps",
-   "patron": "Tuning",
+   "patron": "Tríceps",
    "lateralidad": null
   }
  ],
@@ -2720,32 +2731,32 @@
     "nombre": "Mes 1",
     "estructura": "3-3-3",
     "tematica": "Isos",
-    "conditioning": "Airbike | 10/20 x8\nRun | 6x20m x8\nTrineu empènyer | 4x20m 20\"",
-    "tuning": "Bíceps paret | x10\nTríceps terra | x10"
+    "conditioning": "Airbike | Airbike | 10\" | 20\" | x8\nRun | Run | 6x20m |  | x8\nTrineu | Trineu empènyer | 20m | 20\" | x4",
+    "tuning": "Bíceps | Bíceps paret | x10 | \nTríceps | Tríceps terra | x10 | "
    },
    {
     "mes": 2,
     "nombre": "Mes 2",
     "estructura": "3-3-12'",
     "tematica": "Exc",
-    "conditioning": "Airbike | 20/10 x8\nRun | 8x20m x6\nTrineu empènyer-tirar | 4x20m 20\"\nMetcon Swing altern + Step up jump + Pull through KB plank | 10-8-6-4, 20\" de descans",
-    "tuning": "Bíceps paret | 5-5-5 parcials\nTríceps terra | 5-5-5 parcials"
+    "conditioning": "Airbike | Airbike | 20\" | 10\" | x8\nRun | Run | 8x20m |  | x6\nTrineu | Trineu empènyer-tirar | 20m | 20\" | x4\nMetcon | Metcon Swing altern + Step up jump + Pull through KB plank | 10-8-6-4 reps | 20\" | ",
+    "tuning": "Bíceps | Bíceps paret | 5-5-5 | Parcials\nTríceps | Tríceps terra | 5-5-5 | Parcials"
    },
    {
     "mes": 3,
     "nombre": "Mes 3",
     "estructura": "3-3-3",
     "tematica": "Pausas",
-    "conditioning": "Airbike | 90-60-45-30-15\" amb 30\" de descans\nAirbike | 10-15 cal x4 amb 30\" de descans\nRun | 90-60-45-30-15\" amb 30\" de descans\nTrineu empènyer | 3-2-2-1, 20\" de descans",
-    "tuning": "Bíceps paret | 15\" iso 90º + 10 reps\nTríceps de peu | 15\" iso 90º + 10 reps"
+    "conditioning": "Airbike | Airbike | 90-60-45-30-15\" | 30\" | \nAirbike | Airbike | 10-15 cal | 30\" | x4\nRun | Run | 90-60-45-30-15\" | 30\" | \nTrineu | Trineu empènyer | 3-2-2-1 | 20\" | ",
+    "tuning": "Bíceps | Bíceps paret | 10 reps | Iso 15\" a 90º + reps\nTríceps | Tríceps de peu | 10 reps | Iso 15\" a 90º + reps"
    },
    {
     "mes": 4,
     "nombre": "Mes 4",
     "estructura": "2-3-14'",
     "tematica": "Cadenes - metabòlic",
-    "conditioning": "Airbike | 30/30 x6\nAirbike | 15/15 x8\nAirbike | Calories 15-10-10-5\nRun líneas | x8, 20\" de descans\nTrineu lateral | 4x20m 20\"\nMetcon Inchworm + KB swing + Thruster | 10-20-10 (-2 reps fins 4-8-4), 20\" de descans",
-    "tuning": "Bíceps | Drop set 10 reps x3\nTríceps | Drop set 10 reps x3"
+    "conditioning": "Airbike | Airbike | 30\" | 30\" | x6\nAirbike | Airbike | 15\" | 15\" | x8\nAirbike | Airbike | 15-10-10-5 cal |  | \nRun | Run línies |  | 20\" | x8\nTrineu | Trineu lateral | 20m | 20\" | x4\nMetcon | Metcon Inchworm + KB swing + Thruster | 10-20-10 (-2 reps fins 4-8-4) | 20\" | ",
+    "tuning": "Bíceps | Bíceps de peu | 10 reps x3 | Drop set\nTríceps | Tríceps de peu | 10 reps x3 | Drop set"
    }
   ],
   "checklist": [
