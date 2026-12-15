@@ -155,6 +155,20 @@ CAL_COLS = {0: "Mobilitat maluc", 1: "Mobilitat maluc", 2: "Mobilitat maluc", 3:
             11: "Dinàmic", 12: "Dinàmic", 13: "Dinàmic", 14: "Coordinació", 15: "Coordinació",
             16: "Jocs", 17: "Medball (escalfament)", 18: "Wall drill", 19: "Ground up"}
 cal_pat = list(dict.fromkeys(CAL_COLS.values()))
+# Nombres cortos acordados con Raúl (15-12-2026) para el calentamiento dinámico; la dosis (x5c…) va en su columna.
+RENOMBRAR_CAL = {
+    "En parejas, cono y pelota, vamos diciendo premisas (sentadillas, me toco la cabeza, giro 360... y a la señal, coger pelota de tenis o cono)": "Premisses + reacció (parelles)",
+    "Deixe'm caure pilotes i l'han d'agafar": "Atrapar pilota",
+    "Fent Pogos diem numero i han de fer una cosa": "Pogos + número",
+    "Reaccio pilota paret": "Reacció pilota paret",
+    "prono-gateig enrere-squat-up": "Prono · gateig enrere · squat up",
+    "planxa invertida-quad plank-squat-up": "Planxa invertida · quad plank · squat up",
+    "90/90-rotacio-HK-step up medball": "90/90 · rotació · HK · step up",
+    "Stg Hip Hinge x5c": "Stg Hip Hinge",
+    "Squat Press Out x5": "Squat Press Out",
+    "Iso SSQ OH Side to Side x5c": "Iso SSQ OH Side to Side",
+    "Pogos Alterns x10c": "Pogos Alterns"
+}
 cal_ej, cal_vistos = [], set()
 for r, fila in enumerate(escalfament):
     if r == 0: continue
@@ -165,7 +179,7 @@ for r, fila in enumerate(escalfament):
         if r == 2 and c < 7: continue
         k = norm(v)
         if k in cal_vistos or k in vistos: continue
-        cal_vistos.add(k); cal_ej.append({"nombre": v, "patron": CAL_COLS[c], "lateralidad": None})
+        cal_vistos.add(k); cal_ej.append({"nombre": RENOMBRAR_CAL.get(v, v), "patron": CAL_COLS[c], "lateralidad": None})
 seed["calentamiento"] = {"patrones": [{"nombre": p, "grupo": "Calentamiento"} for p in cal_pat], "ejercicios": cal_ej}
 print(len(cal_pat), "patrones de calentamiento,", len(cal_ej), "ejercicios de calentamiento")
 

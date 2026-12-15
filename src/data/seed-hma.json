@@ -2370,12 +2370,12 @@
   ],
   "ejercicios": [
    {
-    "nombre": "En parejas, cono y pelota, vamos diciendo premisas (sentadillas, me toco la cabeza, giro 360... y a la señal, coger pelota de tenis o cono)",
+    "nombre": "Premisses + reacció (parelles)",
     "patron": "Jocs",
     "lateralidad": null
    },
    {
-    "nombre": "Stg Hip Hinge x5c",
+    "nombre": "Stg Hip Hinge",
     "patron": "Medball (escalfament)",
     "lateralidad": null
    },
@@ -2385,7 +2385,7 @@
     "lateralidad": null
    },
    {
-    "nombre": "prono-gateig enrere-squat-up",
+    "nombre": "Prono · gateig enrere · squat up",
     "patron": "Ground up",
     "lateralidad": null
    },
@@ -2420,7 +2420,7 @@
     "lateralidad": null
    },
    {
-    "nombre": "Squat Press Out x5",
+    "nombre": "Squat Press Out",
     "patron": "Medball (escalfament)",
     "lateralidad": null
    },
@@ -2430,7 +2430,7 @@
     "lateralidad": null
    },
    {
-    "nombre": "planxa invertida-quad plank-squat-up",
+    "nombre": "Planxa invertida · quad plank · squat up",
     "patron": "Ground up",
     "lateralidad": null
    },
@@ -2490,7 +2490,7 @@
     "lateralidad": null
    },
    {
-    "nombre": "Iso SSQ OH Side to Side x5c",
+    "nombre": "Iso SSQ OH Side to Side",
     "patron": "Medball (escalfament)",
     "lateralidad": null
    },
@@ -2540,12 +2540,12 @@
     "lateralidad": null
    },
    {
-    "nombre": "Pogos Alterns x10c",
+    "nombre": "Pogos Alterns",
     "patron": "Medball (escalfament)",
     "lateralidad": null
    },
    {
-    "nombre": "90/90-rotacio-HK-step up medball",
+    "nombre": "90/90 · rotació · HK · step up",
     "patron": "Ground up",
     "lateralidad": null
    },
@@ -2575,7 +2575,7 @@
     "lateralidad": null
    },
    {
-    "nombre": "Deixe'm caure pilotes i l'han d'agafar",
+    "nombre": "Atrapar pilota",
     "patron": "Jocs",
     "lateralidad": null
    },
@@ -2595,7 +2595,7 @@
     "lateralidad": null
    },
    {
-    "nombre": "Fent Pogos diem numero i han de fer una cosa",
+    "nombre": "Pogos + número",
     "patron": "Jocs",
     "lateralidad": null
    },
@@ -2615,7 +2615,7 @@
     "lateralidad": null
    },
    {
-    "nombre": "Reaccio pilota paret",
+    "nombre": "Reacció pilota paret",
     "patron": "Jocs",
     "lateralidad": null
    },
