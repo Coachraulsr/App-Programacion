@@ -435,7 +435,10 @@ function PlanoModelo({ d, setD, modelo, mes, bloques, editor }: {
       {!col && <p className="text-xs text-slate-500">Ahora mismo es igual que el plano base. En cuanto muevas algo, quedará guardado solo para esta sesión.</p>}
       <PlanoSala ancho={d.sala.ancho_m} largo={d.sala.largo_m} elementos={elementos} editable={editor} alto={560}
         propios={d.sala.catalogo ?? []} onPropios={guardarCatalogo}
-        bloques={bloques.filter((b) => !b.nombre.toLowerCase().startsWith("warm")).map((b) => b.nombre)} onChange={cambiar} />
+        bloques={bloques.filter((b) => !b.nombre.toLowerCase().startsWith("warm")).map((b) => b.nombre)} onChange={cambiar}
+        ejercicios={[...bloques].sort((a, b) => a.orden - b.orden).filter((b) => !b.nombre.toLowerCase().startsWith("warm"))
+          .flatMap((b) => d.lineas.filter((l) => l.bloque_id === b.id).sort((a, x) => a.orden - x.orden)
+            .map((l) => ({ nombre: nombreLinea(l, d.ejercicios).trim(), bloque: b.nombre })).filter((x) => x.nombre))} />
       {editor && col && (
         <button className="boton-mini" onClick={() => confirm("¿Volver al plano base de la sala? Se pierde lo que hayas movido en esta sesión.") && cambiar(d.sala!.base)}>Volver al plano base</button>
       )}

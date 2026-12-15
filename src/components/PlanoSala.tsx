@@ -77,9 +77,11 @@ function tamañoTexto(e: Elemento) {
 const esFijo = (t: string) => !!CATALOGO.find((c) => c.tipo === t)?.fijo;
 const esMuro = (t: string) => t === "Puerta" || t === "Ventana";
 
-export default function PlanoSala({ ancho, largo, elementos, onChange, bloques = [], editable = true, alto = 420, propios = [], onPropios, leyenda = true }: {
+export default function PlanoSala({ ancho, largo, elementos, onChange, bloques = [], editable = true, alto = 420, propios = [], onPropios, leyenda = true, ejercicios = [] }: {
   ancho: number; largo: number; elementos: Elemento[]; onChange?: (els: Elemento[]) => void;
   bloques?: string[]; editable?: boolean; alto?: number; leyenda?: boolean;
+  /** Ejercicios de la sesión, para colocarlos en el plano como texto (con el color de su bloque). */
+  ejercicios?: { nombre: string; bloque: string }[];
   propios?: MaterialPropio[]; onPropios?: (lista: MaterialPropio[]) => void;
 }) {
   const svg = useRef<SVGSVGElement>(null);
@@ -123,6 +125,12 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
       color: propio?.color ?? (tipo === "Zona" ? SUELOS[0].color : undefined) };
     onChange?.([...els, nuevo]); setSel(nuevo.id);
   };
+  const ponerEjercicio = (ej: { nombre: string; bloque: string }) => {
+    const ya = els.filter((e) => e.tipo === "Texto" && e.bloque).length;
+    const nuevo: Elemento = { id: crypto.randomUUID(), tipo: "Texto", x: r2(ancho / 2 - 1), y: r2(Math.min(largo - 0.5, 0.6 + (ya % 12) * 0.5)),
+      w: 2, h: 0.4, rot: 0, etiqueta: ej.nombre, bloque: ej.bloque };
+    onChange?.([...els, nuevo]); setSel(nuevo.id);
+  };
   const guardarPropio = (e: Elemento) => {
     const nombre = (prompt("Nombre para guardarlo en «Mi material»", e.etiqueta || e.tipo) ?? "").trim();
     if (!nombre) return;
@@ -141,6 +149,22 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
       {editable && (
         <div className="flex flex-wrap gap-1">
           {CATALOGO.map((c) => <button key={c.tipo} className="boton-sec !px-2 !py-0.5 text-xs" onClick={() => añadir(c.tipo)}>+ {c.tipo}</button>)}
+          {ejercicios.length > 0 && (
+            <div className="flex w-full flex-wrap items-center gap-1 pt-1 text-xs">
+              <span className="mr-1 font-medium text-slate-600">Ejercicios de la sesión:</span>
+              {ejercicios.map((ej, i) => {
+                const puesto = els.some((e) => e.tipo === "Texto" && e.etiqueta === ej.nombre);
+                return (
+                  <button key={`${ej.nombre}-${i}`} title={puesto ? "Ya está en el plano (puedes ponerlo otra vez)" : `Poner «${ej.nombre}» en el plano`}
+                    className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 ${puesto ? "border-slate-200 bg-slate-50 text-slate-400" : "border-slate-300 bg-white"}`}
+                    onClick={() => ponerEjercicio(ej)}>
+                    <span className="inline-block h-2 w-2 rounded-sm" style={{ background: colorBloque(ej.bloque) ?? LINEA }} />
+                    {puesto ? "✓" : "+"} {ej.nombre}
+                  </button>
+                );
+              })}
+            </div>
+          )}
           {onPropios && (
             <div className="flex w-full flex-wrap items-center gap-1 pt-1 text-xs">
               <span className="mr-1 font-medium text-slate-600">Mi material:</span>
@@ -259,7 +283,7 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
           } else {
             rotulo = <text x={v.x + v.w / 2} y={v.y + v.h / 2} textAnchor="middle" dominantBaseline="central"
               transform={vertical ? `rotate(-90 ${v.x + v.w / 2} ${v.y + v.h / 2})` : undefined}
-              fontSize={texto ? 0.3 : tamañoTexto(v)} fill={!cb && (e.color ? OSCUROS.includes(e.color) : fijo) ? "#ffffff" : TINTA} fontWeight={texto ? 600 : 500}
+              fontSize={texto ? 0.3 : tamañoTexto(v)} fill={texto && cb ? cb : !cb && (e.color ? OSCUROS.includes(e.color) : fijo) ? "#ffffff" : TINTA} fontWeight={texto ? 600 : 500}
               {...(e.tipo === "Escaleras" ? { stroke: "#fafafa", strokeWidth: 0.08, paintOrder: "stroke" } : {})}>
               {e.etiqueta}
             </text>;
