@@ -46,7 +46,7 @@ export type MaterialPropio = { nombre: string; tipo: string; w: number; h: numbe
 export const COLORES_MATERIAL = ["#ffffff", "#f4f4f5", "#d4d4d8", "#52525b", "#27272a", "#dcfce7", "#dbeafe", "#fee2e2", "#fef3c7", "#ede9fe"];
 const OSCUROS = ["#52525b", "#27272a"];
 
-const COLORES_BLOQUE = ["#2563eb", "#16a34a", "#dc2626", "#9333ea", "#ea580c", "#0891b2"];
+export const COLORES_BLOQUE = ["#2563eb", "#16a34a", "#dc2626", "#9333ea", "#ea580c", "#0891b2"];
 
 const TINTA = "#27272a", LINEA = "#a1a1aa", MURO = "#18181b";
 const FUENTE = "ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif";
@@ -77,9 +77,9 @@ function tamañoTexto(e: Elemento) {
 const esFijo = (t: string) => !!CATALOGO.find((c) => c.tipo === t)?.fijo;
 const esMuro = (t: string) => t === "Puerta" || t === "Ventana";
 
-export default function PlanoSala({ ancho, largo, elementos, onChange, bloques = [], editable = true, alto = 420, propios = [], onPropios }: {
+export default function PlanoSala({ ancho, largo, elementos, onChange, bloques = [], editable = true, alto = 420, propios = [], onPropios, leyenda = true }: {
   ancho: number; largo: number; elementos: Elemento[]; onChange?: (els: Elemento[]) => void;
-  bloques?: string[]; editable?: boolean; alto?: number;
+  bloques?: string[]; editable?: boolean; alto?: number; leyenda?: boolean;
   propios?: MaterialPropio[]; onPropios?: (lista: MaterialPropio[]) => void;
 }) {
   const svg = useRef<SVGSVGElement>(null);
@@ -355,7 +355,7 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
           <button className="boton-sec !px-2 !py-0.5 text-red-700" onClick={() => { onChange?.(els.filter((x) => x.id !== elegido.id)); setSel(null); }}>Quitar</button>
         </div>
       )}
-      {bloques.length > 0 && (
+      {leyenda && bloques.length > 0 && (
         <div className="flex flex-wrap gap-3 text-[10px] text-slate-600">
           {bloques.map((b) => <span key={b} className="flex items-center gap-1"><span className="inline-block h-2 w-2 rounded-sm" style={{ background: colorBloque(b)! }} />{b}</span>)}
         </div>
