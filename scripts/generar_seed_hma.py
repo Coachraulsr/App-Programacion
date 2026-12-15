@@ -190,10 +190,12 @@ print("sin patrón:", sin)
 
 # Plantilla "Model 4 mesos": solo patrones por hueco y mes (sin ejercicios), con la estructura y temática habituales.
 import copy
+COND = json.loads((Path(__file__).resolve().parent / "condicionament_model4.json").read_text(encoding="utf-8"))
 plantilla = copy.deepcopy(seed["plan"])
 plantilla.update({"nombre": "Model 4 mesos (HMA)", "fecha_inicio": None})
 for i, m in enumerate(plantilla["meses"]):
-    m.update({"nombre": f"Mes {i + 1}", "conditioning": None, "tuning": None})
+    # Conditioning y Tuning preestablecidos del «Model 4 mesos» (copiados de la hoja, ver condicionament_model4.json)
+    m.update({"nombre": f"Mes {i + 1}", "conditioning": COND["conditioning"][i], "tuning": COND["tuning"][i]})
 for mod in plantilla["modelos"]:
     for h in mod["huecos"]:
         for c in h["celdas"]:

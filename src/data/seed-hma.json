@@ -2647,32 +2647,32 @@
     "nombre": "Mes 1",
     "estructura": "3-3-3",
     "tematica": "Isos",
-    "conditioning": null,
-    "tuning": null
+    "conditioning": "Airbike 10/20 x8\nRun 6x20m x8\nTrineu Empènyer 4x20m 20\"",
+    "tuning": "Biceps paret x10\nTríceps terra x10"
    },
    {
     "mes": 2,
     "nombre": "Mes 2",
     "estructura": "3-3-12'",
     "tematica": "Exc",
-    "conditioning": null,
-    "tuning": null
+    "conditioning": "Airbike 20/10 x8\nRun 8x20m x6\nTrineu Empènyer-Tirar 4x20m 20\"\nMetcon Swing Altern-Step Up Jump-Pull Through KB Plank (10-8-6-4) 20\" de descans",
+    "tuning": "Bíceps paret 5-5-5 parcials\nTríceps terra 5-5-5 parcials"
    },
    {
     "mes": 3,
     "nombre": "Mes 3",
     "estructura": "3-3-3",
     "tematica": "Pausas",
-    "conditioning": null,
-    "tuning": null
+    "conditioning": "Airbike 90-60-45-30-15\" amb 30\" de descans\nAirbike 10-15 cal x4 amb 30\" de descans\nCalories\nRun 90-60-45-30-15\" amb 30\" de descans\nTrineu Empènyer 3-2-2-1 20\" de descans",
+    "tuning": "Bíceps paret 15\" iso 90º + 10 reps\nTríceps de peu 15\" iso 90º + 10 reps"
    },
    {
     "mes": 4,
     "nombre": "Mes 4",
     "estructura": "2-3-14'",
     "tematica": "Cadenes - metabòlic",
-    "conditioning": null,
-    "tuning": null
+    "conditioning": "Airbike 30/30 x6\nAirbike 15/15 x8\nCalories 15-10-10-5\nRun Líneas x8 20\" de descans\nTrineu Lateral 4x20m 20\"\nMetcon Inchworm-KB Swing-Thruster (10-20-10 -2 reps fins 4-8-4) 20\" descans",
+    "tuning": "Biceps Drop set 10 reps x3\nTríceps Drop set 10 reps x3"
    }
   ],
   "checklist": [
