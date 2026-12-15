@@ -7,7 +7,8 @@ import PlanoSala, { type Elemento, type MaterialPropio } from "@/components/Plan
 import { useGuardadoDiferido } from "@/lib/useGuardadoDiferido";
 import { supabase } from "@/lib/supabase";
 import { generarFicha, sincronizarConPlan } from "@/lib/fichas";
-import { contarMarca, nombreLinea, useMes, type DatosMes } from "@/lib/useMes";
+import { nombreLinea, useMes, type DatosMes } from "@/lib/useMes";
+import { estructuraDePatron, faseDeBloque, faseDePatron } from "@/lib/calentamiento";
 import type { Bloque, Centro, Linea, Modelo } from "@/lib/tipos";
 
 export default function PaginaMes() {
@@ -115,7 +116,6 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
                 : <p className="text-sm text-slate-500">Aún sin ficha.</p>
             ) : (
               <>
-                <ChecklistSemana d={d} />
                 {bloques.map((b) => <EditorBloque key={b.id} d={d} setD={setD} b={b} editor={editor} centroId={centro.id} recargar={cargar} />)}
                 {editor && <NuevoBloque modelo={modelo} mes={mes} orden={bloques.length} recargar={cargar} />}
               </>
@@ -137,20 +137,6 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
   );
 }
 
-/** El checklist es de la semana: cuenta las marcas de todos los modelos del mes juntos. */
-function ChecklistSemana({ d }: { d: DatosMes }) {
-  const lineas = d.lineas.filter((l) => d.bloques.some((b) => b.id === l.bloque_id));
-  return (
-    <div className="flex flex-wrap items-center gap-1 text-xs">
-      <span className="mr-1 text-slate-500">Checklist de la semana ({d.modelos.map((m) => m.nombre.replace(/^Modelo\s*/i, "")).join(" + ")}):</span>
-      {d.reglas.map((r) => {
-        const n = contarMarca(r.marca, lineas, d.ejercicios);
-        return <span key={r.id} className={`rounded px-1.5 py-0.5 ${n >= r.minimo ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>{r.marca} {n}/{r.minimo}</span>;
-      })}
-    </div>
-  );
-}
-
 function NuevoBloque({ modelo, mes, orden, recargar }: { modelo: Modelo; mes: number; orden: number; recargar: () => void }) {
   async function crear() {
     const nombre = prompt("Nombre del bloque (p. ej. Bloc 3, Core, Finisher)");
@@ -167,6 +153,7 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar }: {
   const lineas = d.lineas.filter((l) => l.bloque_id === b.id).sort((a, x) => a.orden - x.orden);
   const esWarmUp = b.nombre.toLowerCase().startsWith("warm");
   const esLibre = b.texto_libre !== null && !lineas.length;
+  const [filtro, setFiltro] = useState<Record<string, string>>({});
   const semanas = Array.from({ length: b.num_semanas }, (_, i) => i);
 
   const setBloque = (c: Partial<Bloque>) => setD({ ...d, bloques: d.bloques.map((x) => (x.id === b.id ? { ...x, ...c } : x)) });
@@ -203,7 +190,21 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar }: {
     recargar();
   }
 
-  const ayudaWarm = "Guía: movilidad / respiración 4' · control motor 2' · dinámico 4' (plyo extensiva, coordinación).";
+  const fase = esWarmUp ? faseDeBloque(b.nombre) : null;
+  const ayudaWarm = fase === "estatico" ? "Guía: movilidad / respiración 4' · control motor 2'."
+    : fase === "dinamico" ? "Guía: dinámico 4' (plyo extensiva, coordinación, juegos)."
+    : "Guía: movilidad / respiración 4' · control motor 2' · dinámico 4' (plyo extensiva, coordinación).";
+  // Patrones de calentamiento de esta fase, agrupados por estructura (Cadera, Hombro, Tobillo…).
+  const patronesFase = d.patronesCalentamiento.filter((p) => !fase || faseDePatron(p.nombre) === fase);
+  const estructuras = [...new Set(patronesFase.map((p) => estructuraDePatron(p.nombre)))];
+  const estructuraDeLinea = (l: Linea) => {
+    const p = d.patronesCalentamiento.find((x) => x.id === d.ejercicios.find((e) => e.id === l.ejercicio_id)?.patron_id);
+    return p ? estructuraDePatron(p.nombre) : "";
+  };
+  const ejerciciosCal = (estructura: string) => {
+    const ids = patronesFase.filter((p) => !estructura || estructuraDePatron(p.nombre) === estructura).map((p) => p.id);
+    return d.ejercicios.filter((e) => e.patron_id && ids.includes(e.patron_id));
+  };
 
   return (
     <div className="overflow-hidden rounded-lg border border-slate-200">
@@ -228,7 +229,7 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar }: {
         )}
         {editor && <button className={`boton-mini ${esWarmUp || esLibre ? "ml-auto" : ""}`} title="Borrar bloque" onClick={borrarBloque}>Borrar bloque</button>}
       </div>
-      {esWarmUp && editor && <p className="px-3 pt-2 text-xs text-slate-500">{ayudaWarm} Al escribir te sugiere los ejercicios de calentamiento de la biblioteca.</p>}
+      {esWarmUp && editor && <p className="px-3 pt-2 text-xs text-slate-500">{ayudaWarm} Elige la estructura y al escribir te salen sus ejercicios.</p>}
       {esLibre ? (
         <div className="p-3">
           <textarea className="celda min-h-32 resize-y leading-relaxed" disabled={!editor} value={b.texto_libre ?? ""}
@@ -239,6 +240,7 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar }: {
         <div className="overflow-x-auto p-2">
           <table className="w-full border-separate border-spacing-x-1 border-spacing-y-1.5 text-sm">
             <thead><tr className="text-left text-xs text-slate-500">
+              {esWarmUp && <th className="w-36 px-1 font-medium">{fase === "dinamico" ? "Tipo" : "Estructura"}</th>}
               <th className="px-1 font-medium">Ejercicio</th>
               {esWarmUp ? <th className="w-56 font-medium">Dosis (reps, tiempo…)</th> : (
                 <>
@@ -251,8 +253,20 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar }: {
             <tbody>
               {lineas.map((l) => (
                 <tr key={l.id} className="group align-top">
+                  {esWarmUp && (
+                    <td>
+                      <select className="celda" disabled={!editor} value={filtro[l.id] ?? estructuraDeLinea(l)}
+                        onChange={(e) => setFiltro({ ...filtro, [l.id]: e.target.value })}>
+                        <option value="">Todas</option>
+                        {estructuras.map((x) => <option key={x}>{x}</option>)}
+                      </select>
+                      <datalist id={`cal-${l.id}`}>
+                        {ejerciciosCal(filtro[l.id] ?? estructuraDeLinea(l)).map((e) => <option key={e.id} value={e.nombre} />)}
+                      </datalist>
+                    </td>
+                  )}
                   <td className="min-w-56">
-                    <input key={nombreLinea(l, d.ejercicios)} className="celda font-medium" list={esWarmUp ? "lista-calentamiento" : "lista-ejercicios"} disabled={!editor}
+                    <input key={nombreLinea(l, d.ejercicios)} className="celda font-medium" list={esWarmUp ? `cal-${l.id}` : "lista-ejercicios"} disabled={!editor}
                       placeholder={esWarmUp ? "Ejercicio de calentamiento" : "Ejercicio"}
                       defaultValue={nombreLinea(l, d.ejercicios)} onBlur={(e) => elegir(l, e.target.value)} />
                     {!esWarmUp && (

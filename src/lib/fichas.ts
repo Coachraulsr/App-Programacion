@@ -28,10 +28,12 @@ export async function generarFicha(modeloId: string, mes: number, huecos: Hueco[
   estructura: string | null, conditioning: string | null, tuning: string | null) {
   const orden = [...huecos].sort((a, b) => a.orden - b.orden);
   const partes = leerEstructura(estructura, orden.length);
+  // Calentamiento en dos bloques (estático y dinámico), luego Potència / Bloc 1 / Bloc 2 y el acondicionamiento.
   const bloques = await ins<Bloque>("bloques", [
-    { modelo_id: modeloId, mes, nombre: "Warm Up", orden: 0, formato: "10'", timing: "05-20-35-50" },
-    ...partes.map((p, i) => ({ modelo_id: modeloId, mes, nombre: p.nombre, orden: i + 1, formato: p.formato, timing: p.timing })),
-    { modelo_id: modeloId, mes, nombre: "Acondicionament + Extra", orden: 4, formato: "8'", timing: "46-01-16-31",
+    { modelo_id: modeloId, mes, nombre: "Warm Up estàtic", orden: 0, formato: "5'", timing: "05-20-35-50", texto_libre: null },
+    { modelo_id: modeloId, mes, nombre: "Warm Up dinàmic", orden: 1, formato: "5'", timing: null, texto_libre: null },
+    ...partes.map((p, i) => ({ modelo_id: modeloId, mes, nombre: p.nombre, orden: i + 2, formato: p.formato, timing: p.timing, texto_libre: null })),
+    { modelo_id: modeloId, mes, nombre: "Acondicionament + Extra", orden: partes.length + 2, formato: "8'", timing: "46-01-16-31",
       texto_libre: [conditioning, tuning ? `Tuning\n${tuning}` : null].filter(Boolean).join("\n\n") },
   ]);
   bloques.sort((a, b) => a.orden - b.orden);
@@ -41,13 +43,15 @@ export async function generarFicha(modeloId: string, mes: number, huecos: Hueco[
     for (let j = 0; j < p.cuantos; j++, k++) {
       const h = orden[k];
       const c = celdas.find((x) => x.hueco_id === h.id && x.mes === mes);
-      lineas.push({ bloque_id: bloques[i + 1].id, hueco_id: h.id, orden: j, ejercicio_id: c?.ejercicio_id ?? null,
+      lineas.push({ bloque_id: bloques[i + 2].id, hueco_id: h.id, orden: j, ejercicio_id: c?.ejercicio_id ?? null,
         texto: c?.ejercicio_id ? null : c?.texto ?? null, semanas: ["", "", "", ""], marcas: c?.marcas ?? [] });
     }
   });
   // Todas las filas con las mismas columnas: si falta una, la base de datos la recibe como null.
-  lineas.push(...Array.from({ length: 5 }, (_, j) => ({ bloque_id: bloques[0].id, hueco_id: null, orden: j, ejercicio_id: null,
-    texto: "", semanas: [], marcas: [] })));
+  for (const w of [bloques[0], bloques[1]]) {
+    lineas.push(...Array.from({ length: 3 }, (_, j) => ({ bloque_id: w.id, hueco_id: null, orden: j, ejercicio_id: null,
+      texto: "", semanas: [], marcas: [] })));
+  }
   try {
     await ins<Linea>("lineas", lineas);
   } catch (e) {
