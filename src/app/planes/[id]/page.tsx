@@ -30,6 +30,8 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
   const [d, setD] = useState<Datos | null>(null);
   const [error, setError] = useState<string | null>(null);
   const editor = centro.rol !== "entrenador";
+  // Arrastrar: filas (huecos) para reordenarlas y casillas para intercambiarlas dentro del mismo mes.
+  const [sobre, setSobre] = useState<string | null>(null);
 
   const cargar = useCallback(async () => {
     const [plan, meses, modelos, reglas, patrones, ejercicios] = await Promise.all([
@@ -114,6 +116,26 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
     [lista[i], lista[j]] = [lista[j], lista[i]];
     await Promise.all(lista.map((x, k) => supabase.from("huecos").update({ orden: k }).eq("id", x.id)));
     cargar();
+  }
+  async function soltarHueco(id: string, destino: Hueco) {
+    setSobre(null);
+    const lista = d!.huecos.filter((x) => x.modelo_id === destino.modelo_id).sort((a, b) => a.orden - b.orden);
+    const mov = lista.find((x) => x.id === id); if (!mov || mov.id === destino.id) return;
+    const resto = lista.filter((x) => x.id !== id);
+    resto.splice(resto.findIndex((x) => x.id === destino.id) + (mov.orden < destino.orden ? 1 : 0), 0, mov);
+    set({ huecos: d!.huecos.map((x) => { const k = resto.findIndex((r) => r.id === x.id); return k >= 0 ? { ...x, orden: k } : x; }) });
+    await Promise.all(resto.map((x, k) => supabase.from("huecos").update({ orden: k }).eq("id", x.id)));
+    cargar();
+  }
+  async function intercambiarCeldas(origenId: string, destino: Hueco, mes: number) {
+    setSobre(null);
+    if (origenId === destino.id) return;
+    const vacia = (hid: string) => ({ hueco_id: hid, mes, patron_id: null, texto: null, ejercicio_id: null, marcas: [] as string[] });
+    const a = d!.celdas.find((c) => c.hueco_id === origenId && c.mes === mes) ?? vacia(origenId);
+    const b = d!.celdas.find((c) => c.hueco_id === destino.id && c.mes === mes) ?? vacia(destino.id);
+    const nA = { ...b, hueco_id: origenId }, nB = { ...a, hueco_id: destino.id };
+    set({ celdas: [...d!.celdas.filter((c) => !(c.mes === mes && (c.hueco_id === origenId || c.hueco_id === destino.id))), nA, nB] });
+    ok(await supabase.from("plan_celdas").upsert([nA, nB]));
   }
   async function guardarEtiqueta(h: Hueco, etiqueta: string) {
     set({ huecos: d!.huecos.map((x) => (x.id === h.id ? { ...x, etiqueta } : x)) });
@@ -261,10 +283,17 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
                   </thead>
                   <tbody>
                     {huecos.map((h, i) => (
-                      <tr key={h.id} className="group border-t border-slate-100 align-top">
+                      <tr key={h.id} className={`group border-t align-top ${sobre === h.id ? "border-t-2 border-sky-500" : "border-slate-100"}`}
+                        onDragOver={(e) => { if (editor && e.dataTransfer.types.includes(`application/x-hueco-${mod.id}`)) { e.preventDefault(); setSobre(h.id); } }}
+                        onDragLeave={() => setSobre(null)}
+                        onDrop={(e) => { const id = e.dataTransfer.getData(`application/x-hueco-${mod.id}`); if (id) { e.preventDefault(); soltarHueco(id, h); } }}>
                         <td className="px-1 py-1">
                           <div className="flex items-center">
-                            <span className="w-5 text-xs text-slate-400">{i + 1}</span>
+                            <span className={`w-5 text-xs text-slate-400 ${editor ? "cursor-grab select-none hover:text-slate-700" : ""}`} title={editor ? "Arrastra para mover la fila" : undefined}
+                              draggable={editor} onDragStart={(e) => {
+                                e.dataTransfer.setData(`application/x-hueco-${mod.id}`, h.id); e.dataTransfer.effectAllowed = "move";
+                                const fila = e.currentTarget.closest("tr"); if (fila) e.dataTransfer.setDragImage(fila, 10, 10);
+                              }} onDragEnd={() => setSobre(null)}>{editor ? <>⠿{i + 1}</> : i + 1}</span>
                             <input className="campo text-xs font-medium text-slate-600" placeholder="Etiqueta" disabled={!editor} value={h.etiqueta ?? ""}
                               onChange={(e) => set({ huecos: d.huecos.map((x) => (x.id === h.id ? { ...x, etiqueta: e.target.value } : x)) })}
                               onBlur={(e) => guardarEtiqueta(h, e.target.value)} />
@@ -280,7 +309,16 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
                         {meses.map((m) => {
                           const c = d.celdas.find((x) => x.hueco_id === h.id && x.mes === m);
                           return (
-                            <td key={m} className="px-1 py-1">
+                            <td key={m} className={`relative px-1 py-1 ${sobre === `${h.id}-${m}` ? "outline-2 outline-sky-500 -outline-offset-2" : ""}`}
+                              onDragOver={(e) => { if (editor && e.dataTransfer.types.includes(`application/x-celda-${mod.id}-${m}`)) { e.preventDefault(); e.stopPropagation(); setSobre(`${h.id}-${m}`); } }}
+                              onDrop={(e) => { const id = e.dataTransfer.getData(`application/x-celda-${mod.id}-${m}`); if (id) { e.preventDefault(); e.stopPropagation(); intercambiarCeldas(id, h, m); } }}>
+                              {editor && (
+                                <span className="absolute bottom-1.5 right-1.5 z-10 cursor-grab select-none text-xs text-slate-300 opacity-0 hover:text-slate-700 group-hover:opacity-100"
+                                  title="Arrastra a otra fila del mismo mes para intercambiar" draggable
+                                  onDragStart={(e) => { e.stopPropagation(); e.dataTransfer.setData(`application/x-celda-${mod.id}-${m}`, h.id); e.dataTransfer.effectAllowed = "move";
+                                    const celda = e.currentTarget.closest("td"); if (celda) e.dataTransfer.setDragImage(celda, 10, 10); }}
+                                  onDragEnd={() => setSobre(null)}>⠿</span>
+                              )}
                               <CeldaPlan celda={c} patrones={d.patrones} ejercicios={d.ejercicios} editor={editor} reglas={d.reglas}
                                 onMarcas={(mk) => guardarCelda(h, m, { marcas: mk })}
                                 onPatron={(pid) => guardarCelda(h, m, { patron_id: pid })}

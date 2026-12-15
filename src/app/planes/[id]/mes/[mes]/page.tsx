@@ -218,8 +218,8 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
     const elegida = filtro[l.id] ?? estructuraDeLinea(l);
     return elegida ? patronesFase.find((p) => estructuraDePatron(p.nombre) === elegida)?.id ?? null : null;
   }
-  async function aBiblioteca(l: Linea) {
-    const { data, error } = await supabase.from("ejercicios").insert({ centro_id: centroId, nombre: (l.texto ?? "").trim(), patron_id: patronPara(l) })
+  async function aBiblioteca(l: Linea, patronId?: string) {
+    const { data, error } = await supabase.from("ejercicios").insert({ centro_id: centroId, nombre: (l.texto ?? "").trim(), patron_id: patronId ?? patronPara(l) })
       .select("id, nombre, patron_id, lateralidad").single();
     if (error || !data) return alert(error?.message ?? "No se ha podido guardar");
     await supabase.from("lineas").update({ ejercicio_id: data.id, texto: null }).eq("id", l.id); recargar();
@@ -387,7 +387,13 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
                       defaultValue={nombreLinea(l, d.ejercicios)} onBlur={(e) => elegir(l, e.target.value)} />
                     {editor && !l.ejercicio_id && !!l.texto?.trim() && (
                       esWarmUp && !patronPara(l)
-                        ? <p className="mt-0.5 px-1 text-[11px] text-slate-400">No está en la biblioteca. Elige {esAcond ? "el tipo" : "estructura"} para poder guardarlo.</p>
+                        ? <label className="mt-0.5 flex items-center gap-1 px-1 text-[11px] text-sky-700">+ guardar «{l.texto.trim()}» en la biblioteca, en
+                            <select className="rounded border border-slate-200 bg-white px-1 text-[11px] text-slate-700" value=""
+                              onChange={(e) => e.target.value && aBiblioteca(l, e.target.value)}>
+                              <option value="">elige {esAcond ? "patrón" : "estructura"}…</option>
+                              {patronesFase.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
+                            </select>
+                          </label>
                         : <button className="mt-0.5 px-1 text-[11px] text-sky-700 hover:underline" onClick={() => aBiblioteca(l)}>+ guardar «{l.texto.trim()}» en la biblioteca</button>
                     )}
                     {!esWarmUp && (
