@@ -25,6 +25,11 @@ function EditorSala({ centro }: { centro: Centro }) {
   }, [centro.id]);
 
   const cambiar = (c: Partial<Sala>) => { const s = { ...sala!, ...c }; setSala(s); guardar(s); };
+  async function guardarCatalogo(catalogo: NonNullable<Sala["catalogo"]>) {
+    const { error } = await supabase.from("salas").update({ catalogo }).eq("id", sala!.id);
+    if (error) alert(error.message.includes("catalogo") ? "Falta activar «Mi material» en Supabase (SQL 0005_material_propio)." : error.message);
+    else setSala({ ...sala!, catalogo });
+  }
 
   async function crear(hma: boolean) {
     const fila = hma ? { ...salaHma, centro_id: centro.id } : { centro_id: centro.id, nombre: "Sala principal", ancho_m: 12, largo_m: 8 };
@@ -65,6 +70,7 @@ function EditorSala({ centro }: { centro: Centro }) {
       <p className="text-sm text-slate-500">Plano base. Arrastra para mover; haz clic para cambiar tamaño, tipo de suelo, girar o quitar. Cada punto marca 1 m. La zona «No usable» sirve para oficinas, pilares o rincones que no se pueden usar.</p>
       <div className="rounded-xl bg-white p-4 shadow-sm">
         <PlanoSala ancho={sala.ancho_m} largo={sala.largo_m} elementos={sala.base} editable={editor} alto={600}
+          propios={sala.catalogo ?? []} onPropios={guardarCatalogo}
           onChange={(els: Elemento[]) => cambiar({ base: els })} />
       </div>
     </div>

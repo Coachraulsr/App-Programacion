@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import Shell from "@/components/Shell";
-import PlanoSala, { type Elemento } from "@/components/PlanoSala";
+import PlanoSala, { type Elemento, type MaterialPropio } from "@/components/PlanoSala";
 import { useGuardadoDiferido } from "@/lib/useGuardadoDiferido";
 import { supabase } from "@/lib/supabase";
 import { generarFicha, sincronizarConPlan } from "@/lib/fichas";
@@ -306,6 +306,11 @@ function PlanoModelo({ d, setD, modelo, mes, bloques, editor }: {
   if (!d.sala) return <p className="text-xs text-slate-500">Para colocar el material, primero dibuja la sala en <Link href="/sala" className="underline">Sala</Link>.</p>;
   const col = d.colocaciones.find((c) => c.modelo_id === modelo.id);
   const elementos = col?.elementos ?? d.sala.base;
+  async function guardarCatalogo(catalogo: MaterialPropio[]) {
+    const { error } = await supabase.from("salas").update({ catalogo }).eq("id", d.sala!.id);
+    if (error) alert(error.message.includes("catalogo") ? "Falta activar «Mi material» en Supabase (SQL 0005_material_propio)." : error.message);
+    else setD({ ...d, sala: { ...d.sala!, catalogo } });
+  }
   function cambiar(els: Elemento[]) {
     const resto = d.colocaciones.filter((c) => c.modelo_id !== modelo.id);
     setD({ ...d, colocaciones: [...resto, { sala_id: d.sala!.id, modelo_id: modelo.id, mes, elementos: els }] });
@@ -315,6 +320,7 @@ function PlanoModelo({ d, setD, modelo, mes, bloques, editor }: {
     <div className="space-y-2">
       {!col && <p className="text-xs text-slate-500">Ahora mismo es igual que el plano base. En cuanto muevas algo, quedará guardado solo para esta sesión.</p>}
       <PlanoSala ancho={d.sala.ancho_m} largo={d.sala.largo_m} elementos={elementos} editable={editor} alto={560}
+        propios={d.sala.catalogo ?? []} onPropios={guardarCatalogo}
         bloques={bloques.filter((b) => !b.nombre.toLowerCase().startsWith("warm")).map((b) => b.nombre)} onChange={cambiar} />
       {editor && col && (
         <button className="boton-mini" onClick={() => confirm("¿Volver al plano base de la sala? Se pierde lo que hayas movido en esta sesión.") && cambiar(d.sala!.base)}>Volver al plano base</button>

@@ -11,6 +11,7 @@ export type Elemento = {
  * fijo: se dibuja relleno oscuro (racks, poleas…); el resto, en blanco con borde fino.
  */
 export const CATALOGO: { tipo: string; w: number; h: number; fijo?: boolean }[] = [
+  { tipo: "Recuadro", w: 1.2, h: 0.8 },
   { tipo: "Zona", w: 4, h: 3 },
   { tipo: "No usable", w: 3, h: 3 },
   { tipo: "Escaleras", w: 1.2, h: 2 },
@@ -38,6 +39,13 @@ export const SUELOS: { nombre: string; color: string }[] = [
   { nombre: "Goma", color: "#e9e9ec" },
   { nombre: "Contorno", color: "none" },
 ];
+/** Material que guarda cada centro para reutilizarlo (se guarda con la sala). */
+export type MaterialPropio = { nombre: string; tipo: string; w: number; h: number; color?: string };
+
+/** Colores para el material: suaves, salvo el negro y el gris oscuro (texto en blanco). */
+export const COLORES_MATERIAL = ["#ffffff", "#f4f4f5", "#d4d4d8", "#52525b", "#27272a", "#dcfce7", "#dbeafe", "#fee2e2", "#fef3c7", "#ede9fe"];
+const OSCUROS = ["#52525b", "#27272a"];
+
 const COLORES_BLOQUE = ["#2563eb", "#16a34a", "#dc2626", "#9333ea", "#ea580c", "#0891b2"];
 
 const TINTA = "#27272a", LINEA = "#a1a1aa", MURO = "#18181b";
@@ -59,14 +67,16 @@ function tamañoTexto(e: Elemento) {
 const esFijo = (t: string) => !!CATALOGO.find((c) => c.tipo === t)?.fijo;
 const esMuro = (t: string) => t === "Puerta" || t === "Ventana";
 
-export default function PlanoSala({ ancho, largo, elementos, onChange, bloques = [], editable = true, alto = 420 }: {
+export default function PlanoSala({ ancho, largo, elementos, onChange, bloques = [], editable = true, alto = 420, propios = [], onPropios }: {
   ancho: number; largo: number; elementos: Elemento[]; onChange?: (els: Elemento[]) => void;
   bloques?: string[]; editable?: boolean; alto?: number;
+  propios?: MaterialPropio[]; onPropios?: (lista: MaterialPropio[]) => void;
 }) {
   const svg = useRef<SVGSVGElement>(null);
   const rayado = `rayado-${useId().replace(/:/g, "")}`;
   const [sel, setSel] = useState<string | null>(null);
-  const [arrastre, setArrastre] = useState<{ id: string; dx: number; dy: number } | null>(null);
+  // Arrastre: mover el elemento o, desde la esquina, cambiarle el tamaño.
+  const [arrastre, setArrastre] = useState<{ id: string; dx: number; dy: number; modo?: "tamaño" } | null>(null);
   const [local, setLocal] = useState<Elemento[] | null>(null);
   const els = local ?? elementos;
   const elegido = els.find((e) => e.id === sel);
@@ -80,15 +90,20 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
     const nuevos = els.map((e) => (e.id === id ? { ...e, ...c } : e));
     if (guardar) { setLocal(null); onChange?.(nuevos); } else setLocal(nuevos);
   };
-  const añadir = (tipo: string) => {
-    const c = CATALOGO.find((x) => x.tipo === tipo)!;
-    const nuevo: Elemento = { id: crypto.randomUUID(), tipo, x: ancho / 2 - c.w / 2, y: largo / 2 - c.h / 2, w: c.w, h: c.h, rot: 0,
-      etiqueta: tipo === "Zona" ? "Zona" : tipo === "No usable" ? "No usable" : esMuro(tipo) ? "" : tipo,
-      color: tipo === "Zona" ? SUELOS[0].color : undefined };
+  const r2 = (n: number) => Math.round(n * 10) / 10;
+  const añadir = (tipo: string, propio?: MaterialPropio) => {
+    const c = propio ?? CATALOGO.find((x) => x.tipo === tipo)!;
+    const nuevo: Elemento = { id: crypto.randomUUID(), tipo, x: r2(ancho / 2 - c.w / 2), y: r2(largo / 2 - c.h / 2), w: c.w, h: c.h, rot: 0,
+      etiqueta: propio ? propio.nombre : tipo === "Zona" ? "Zona" : tipo === "No usable" ? "No usable" : esMuro(tipo) || tipo === "Recuadro" ? "" : tipo,
+      color: propio?.color ?? (tipo === "Zona" ? SUELOS[0].color : undefined) };
     onChange?.([...els, nuevo]); setSel(nuevo.id);
   };
-  const r2 = (n: number) => Math.round(n * 10) / 10;
-
+  const guardarPropio = (e: Elemento) => {
+    const nombre = (prompt("Nombre para guardarlo en «Mi material»", e.etiqueta || e.tipo) ?? "").trim();
+    if (!nombre) return;
+    const item: MaterialPropio = { nombre, tipo: e.tipo, w: e.w, h: e.h, ...(e.color ? { color: e.color } : {}) };
+    onPropios?.([...propios.filter((p) => p.nombre !== nombre), item]);
+  };
   // Orden de pintado: suelos, zonas no usables, material y, encima de los muros, puertas y ventanas.
   const capa = (t: string) => (t === "Zona" ? 0 : t === "No usable" || t === "Escaleras" ? 1 : esMuro(t) ? 3 : 2);
   const ordenados = [...els].sort((a, b) => capa(a.tipo) - capa(b.tipo));
@@ -100,11 +115,35 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
       {editable && (
         <div className="flex flex-wrap gap-1">
           {CATALOGO.map((c) => <button key={c.tipo} className="boton-sec !px-2 !py-0.5 text-xs" onClick={() => añadir(c.tipo)}>+ {c.tipo}</button>)}
+          {onPropios && (
+            <div className="flex w-full flex-wrap items-center gap-1 pt-1 text-xs">
+              <span className="mr-1 font-medium text-slate-600">Mi material:</span>
+              {propios.map((p) => (
+                <span key={p.nombre} className="inline-flex items-center rounded-md border border-slate-300 bg-white">
+                  <button className="px-2 py-0.5" onClick={() => añadir(p.tipo, p)}>+ {p.nombre}</button>
+                  <button className="px-1 text-slate-400 hover:text-red-600" title="Quitar de mi material"
+                    onClick={() => confirm(`¿Quitar «${p.nombre}» de tu material? Lo que ya esté en el plano no se borra.`) && onPropios(propios.filter((x) => x.nombre !== p.nombre))}>×</button>
+                </span>
+              ))}
+              {!propios.length && <span className="text-slate-400">selecciona un elemento y pulsa «Guardar en mi material» para tenerlo aquí.</span>}
+            </div>
+          )}
         </div>
       )}
       <svg ref={svg} viewBox={`${-margen} ${-margen} ${ancho + margen * 2} ${largo + margen + pie}`} style={{ maxHeight: alto, fontFamily: FUENTE }}
         className="w-full touch-none select-none bg-white"
-        onPointerMove={(ev) => { if (!arrastre) return; const p = punto(ev); cambiar(arrastre.id, { x: r2(p.x - arrastre.dx), y: r2(p.y - arrastre.dy) }, false); }}
+        onPointerMove={(ev) => {
+          if (!arrastre) return;
+          const p = punto(ev);
+          if (arrastre.modo !== "tamaño") return cambiar(arrastre.id, { x: r2(p.x - arrastre.dx), y: r2(p.y - arrastre.dy) }, false);
+          const e = els.find((x) => x.id === arrastre.id); if (!e) return;
+          const v = visible(e);
+          const vw = Math.max(0.2, r2(p.x - v.x)), vh = Math.max(0.1, r2(p.y - v.y));
+          const girado = v !== e;
+          const w = girado ? vh : vw, h = girado ? vw : vh;
+          const cx = v.x + vw / 2, cy = v.y + vh / 2;   // la esquina superior izquierda visible se queda fija
+          cambiar(e.id, { w, h, x: r2(cx - w / 2), y: r2(cy - h / 2) }, false);
+        }}
         onPointerUp={() => { if (arrastre && local) { onChange?.(local); setLocal(null); } setArrastre(null); }}
         onPointerDown={(ev) => { if (ev.target === svg.current || (ev.target as Element).getAttribute?.("data-fondo")) setSel(null); }}>
         <defs>
@@ -160,7 +199,7 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
               stroke={editable ? "#d4d4d8" : "none"} strokeWidth={0.02} strokeDasharray="0.1 0.08" />;
           } else {
             cuerpo = <rect x={e.x} y={e.y} width={e.w} height={e.h} rx={0.06} transform={giro}
-              fill={cb ? cb : fijo ? TINTA : "#ffffff"} fillOpacity={cb ? 0.14 : 1}
+              fill={cb ? cb : e.color ?? (fijo ? TINTA : "#ffffff")} fillOpacity={cb ? 0.14 : 1}
               stroke={cb ?? TINTA} strokeWidth={cb ? 0.045 : 0.025} />;
           }
 
@@ -182,7 +221,7 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
           } else {
             rotulo = <text x={v.x + v.w / 2} y={v.y + v.h / 2} textAnchor="middle" dominantBaseline="central"
               transform={vertical ? `rotate(-90 ${v.x + v.w / 2} ${v.y + v.h / 2})` : undefined}
-              fontSize={texto ? 0.3 : tamañoTexto(v)} fill={fijo && !cb ? "#ffffff" : TINTA} fontWeight={texto ? 600 : 500}
+              fontSize={texto ? 0.3 : tamañoTexto(v)} fill={!cb && (e.color ? OSCUROS.includes(e.color) : fijo) ? "#ffffff" : TINTA} fontWeight={texto ? 600 : 500}
               {...(e.tipo === "Escaleras" ? { stroke: "#fafafa", strokeWidth: 0.08, paintOrder: "stroke" } : {})}>
               {e.etiqueta}
             </text>;
@@ -198,6 +237,13 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
             </g>
           );
         })}
+
+        {editable && elegido && (() => {
+          const v = visible(elegido), t = 0.28;
+          return <rect x={v.x + v.w - t / 2} y={v.y + v.h - t / 2} width={t} height={t} rx={0.04} fill="#ffffff" stroke="#f59e0b" strokeWidth={0.05}
+            style={{ cursor: "nwse-resize" }}
+            onPointerDown={(ev) => { ev.stopPropagation(); setArrastre({ id: elegido.id, dx: 0, dy: 0, modo: "tamaño" }); }} />;
+        })()}
 
         {/* Muros: se pintan después de las zonas para que queden limpios; puertas y ventanas van encima. */}
         <rect x={0} y={0} width={ancho} height={largo} fill="none" stroke={MURO} strokeWidth={0.14} pointerEvents="none" />
@@ -242,6 +288,15 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
               ))}
             </span>
           )}
+          {!["Zona", "No usable", "Texto", "Escaleras"].includes(elegido.tipo) && !esMuro(elegido.tipo) && (
+            <span className="flex items-center gap-1">Color
+              {COLORES_MATERIAL.map((c) => (
+                <button key={c} title={c} onClick={() => cambiar(elegido.id, { color: c })}
+                  className={`h-5 w-5 rounded border ${(elegido.color ?? (esFijo(elegido.tipo) ? "#27272a" : "#ffffff")) === c ? "ring-2 ring-amber-400" : ""} border-slate-300`}
+                  style={{ background: c }} />
+              ))}
+            </span>
+          )}
           {bloques.length > 0 && !esMuro(elegido.tipo) && (
             <select className="campo w-32 bg-white" value={elegido.bloque ?? ""} onChange={(ev) => cambiar(elegido.id, { bloque: ev.target.value || null })}>
               <option value="">Sin bloque</option>
@@ -249,6 +304,7 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
             </select>
           )}
           <button className="boton-sec !px-2 !py-0.5" onClick={() => { const c = { ...elegido, id: crypto.randomUUID(), x: elegido.x + 0.3, y: elegido.y + 0.3 }; onChange?.([...els, c]); setSel(c.id); }}>Duplicar</button>
+          {onPropios && <button className="boton-sec !px-2 !py-0.5" onClick={() => guardarPropio(elegido)}>Guardar en mi material</button>}
           <button className="boton-sec !px-2 !py-0.5 text-red-700" onClick={() => { onChange?.(els.filter((x) => x.id !== elegido.id)); setSel(null); }}>Quitar</button>
         </div>
       )}

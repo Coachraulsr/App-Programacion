@@ -16,5 +16,6 @@ export type Linea = {
   id: string; bloque_id: string; hueco_id: string | null; orden: number; ejercicio_id: string | null;
   texto: string | null; prog_reg: string | null; semanas: string[]; marcas: string[];
 };
-export type Sala = { id: string; centro_id: string; nombre: string; ancho_m: number; largo_m: number; base: import("@/components/PlanoSala").Elemento[] };
+export type Sala = { id: string; centro_id: string; nombre: string; ancho_m: number; largo_m: number; base: import("@/components/PlanoSala").Elemento[];
+  catalogo?: import("@/components/PlanoSala").MaterialPropio[] };
 export type Colocacion = { id?: string; sala_id: string; modelo_id: string; mes: number; elementos: import("@/components/PlanoSala").Elemento[] };
