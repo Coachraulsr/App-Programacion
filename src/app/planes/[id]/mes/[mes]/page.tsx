@@ -220,7 +220,20 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
   }
   async function moverLinea(l: Linea, dir: -1 | 1) {
     const i = lineas.findIndex((x) => x.id === l.id), j = i + dir;
-    if (j < 0 || j >= lineas.length) return;
+    if (j < 0 || j >= lineas.length) {
+      // Primera o última línea: pasa al bloque de arriba o de abajo (del mismo tipo: calentamiento o entreno).
+      const hermanos = d.bloques.filter((x) => x.modelo_id === b.modelo_id && x.mes === b.mes && x.texto_libre === null
+        && x.nombre.toLowerCase().startsWith("warm") === esWarmUp).sort((a, x) => a.orden - x.orden);
+      const destino = hermanos[hermanos.findIndex((x) => x.id === b.id) + dir];
+      if (!destino) return;
+      const suyas = d.lineas.filter((x) => x.bloque_id === destino.id && x.id !== l.id).sort((a, x) => a.orden - x.orden);
+      const nuevas = dir === 1 ? [l, ...suyas] : [...suyas, l];
+      await Promise.all([
+        ...nuevas.map((x, k) => supabase.from("lineas").update(x.id === l.id ? { bloque_id: destino.id, orden: k } : { orden: k }).eq("id", x.id)),
+        ...lineas.filter((x) => x.id !== l.id).map((x, k) => supabase.from("lineas").update({ orden: k }).eq("id", x.id)),
+      ]);
+      return recargar();
+    }
     const lista = [...lineas]; [lista[i], lista[j]] = [lista[j], lista[i]];
     await Promise.all(lista.map((x, k) => supabase.from("lineas").update({ orden: k }).eq("id", x.id)));
     recargar();
@@ -343,8 +356,8 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
                   <td className="whitespace-nowrap pt-1.5 text-right">
                     {editor && (
                       <span className="opacity-30 group-focus-within:opacity-100 group-hover:opacity-100">
-                        <button className="boton-mini" title="Subir" onClick={() => moverLinea(l, -1)}>↑</button>
-                        <button className="boton-mini" title="Bajar" onClick={() => moverLinea(l, 1)}>↓</button>
+                        <button className="boton-mini" title="Subir (si es la primera, pasa al bloque de arriba)" onClick={() => moverLinea(l, -1)}>↑</button>
+                        <button className="boton-mini" title="Bajar (si es la última, pasa al bloque de abajo)" onClick={() => moverLinea(l, 1)}>↓</button>
                         <button className="boton-mini" title="Quitar línea" onClick={() => borrarLinea(l)}>✕</button>
                       </span>
                     )}
