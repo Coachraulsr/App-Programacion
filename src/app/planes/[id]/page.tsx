@@ -169,6 +169,7 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
         <input className="campo max-w-md text-xl font-semibold" value={d.plan.nombre} disabled={!editor}
           onChange={(e) => set({ plan: { ...d.plan, nombre: e.target.value } })}
           onBlur={(e) => guardarPlan("nombre", e.target.value)} />
+        {d.plan.es_plantilla && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">Plantilla</span>}
         {editor && (
           <span className="flex items-center gap-1 text-sm text-slate-600">
             Meses:
@@ -179,6 +180,11 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
         )}
       </div>
 
+      {d.plan.es_plantilla ? (
+        <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          Esto es una plantilla: edítala como quieras, pero no genera sesiones. Para programar con ella, ve a Planes → Plantillas → Usar.
+        </p>
+      ) : (
       <div className="flex flex-wrap items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-white">
         <span className="text-sm font-semibold">Sesiones del mes:</span>
         {meses.map((m) => (
@@ -188,6 +194,7 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
         ))}
         <span className="text-xs text-slate-300">Se generan solas con los ejercicios del plan; ahí pones series, prog-reg, calentamiento y plano.</span>
       </div>
+      )}
 
       <datalist id="lista-ejercicios">{d.ejercicios.map((e) => <option key={e.id} value={e.nombre} />)}</datalist>
 

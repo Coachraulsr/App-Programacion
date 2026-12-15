@@ -170,7 +170,20 @@ seed["calentamiento"] = {"patrones": [{"nombre": p, "grupo": "Calentamiento"} fo
 print(len(cal_pat), "patrones de calentamiento,", len(cal_ej), "ejercicios de calentamiento")
 
 out = Path(__file__).resolve().parent.parent / "src/data/seed-hma.json"
-out.write_text(json.dumps(seed, ensure_ascii=False, indent=1))
 print(len(seed["patrones"]), "patrones,", len(ejercicios), "ejercicios")
 sin = [e["nombre"] for e in ejercicios if not e["patron"]]
 print("sin patrón:", sin)
+
+# Plantilla "Model 4 mesos": solo patrones por hueco y mes (sin ejercicios), con la estructura y temática habituales.
+import copy
+plantilla = copy.deepcopy(seed["plan"])
+plantilla.update({"nombre": "Model 4 mesos (HMA)", "fecha_inicio": None})
+for i, m in enumerate(plantilla["meses"]):
+    m.update({"nombre": f"Mes {i + 1}", "conditioning": None, "tuning": None})
+for mod in plantilla["modelos"]:
+    for h in mod["huecos"]:
+        for c in h["celdas"]:
+            c["ejercicio"] = None
+seed["plantilla"] = plantilla
+
+out.write_text(json.dumps(seed, ensure_ascii=False, indent=1))

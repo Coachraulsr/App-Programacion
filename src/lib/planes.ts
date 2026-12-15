@@ -19,14 +19,15 @@ export async function crearPlanVacio(centroId: string, nombre: string, meses = 4
   return plan.id;
 }
 
-/** Copia un plan entero (estructura, patrones, ejercicios, meses y checklist). */
-export async function duplicarPlan(planId: string, nuevoNombre: string) {
+/** Copia un plan entero (estructura, patrones, ejercicios, marcas, meses y checklist). Sirve también para guardar o usar plantillas. */
+export async function duplicarPlan(planId: string, nuevoNombre: string, esPlantilla?: boolean) {
   const g = async <T,>(q: PromiseLike<{ data: unknown; error: { message: string } | null }>) => {
     const { data, error } = await q; if (error) throw new Error(error.message); return data as T;
   };
   const plan = await g<Record<string, unknown>>(supabase.from("planes").select("*").eq("id", planId).single());
   const resto = { ...plan };
   delete resto.id; delete resto.creado_en;
+  if (esPlantilla !== undefined) { resto.es_plantilla = esPlantilla; if (esPlantilla) resto.fecha_inicio = null; }
   const [nuevo] = await ins<{ id: string }>("planes", [{ ...resto, nombre: nuevoNombre }]);
   const meses = await g<Record<string, unknown>[]>(supabase.from("plan_meses").select("*").eq("plan_id", planId));
   await ins("plan_meses", meses.map((m) => ({ ...m, plan_id: nuevo.id })));
@@ -38,7 +39,7 @@ export async function duplicarPlan(planId: string, nuevoNombre: string) {
     const huecos = await g<{ id: string; orden: number; etiqueta: string | null }[]>(supabase.from("huecos").select("*").eq("modelo_id", m.id));
     for (const h of huecos) {
       const [nh] = await ins<{ id: string }>("huecos", [{ modelo_id: nm.id, orden: h.orden, etiqueta: h.etiqueta }]);
-      const celdas = await g<Record<string, unknown>[]>(supabase.from("plan_celdas").select("mes, patron_id, texto, ejercicio_id").eq("hueco_id", h.id));
+      const celdas = await g<Record<string, unknown>[]>(supabase.from("plan_celdas").select("mes, patron_id, texto, ejercicio_id, marcas").eq("hueco_id", h.id));
       await ins("plan_celdas", celdas.map((c) => ({ ...c, hueco_id: nh.id })));
     }
   }

@@ -2635,5 +2635,866 @@
     "lateralidad": null
    }
   ]
+ },
+ "plantilla": {
+  "nombre": "Model 4 mesos (HMA)",
+  "tipo": "grupo",
+  "fecha_inicio": null,
+  "num_meses": 4,
+  "meses": [
+   {
+    "mes": 1,
+    "nombre": "Mes 1",
+    "estructura": "3-3-3",
+    "tematica": "Isos",
+    "conditioning": null,
+    "tuning": null
+   },
+   {
+    "mes": 2,
+    "nombre": "Mes 2",
+    "estructura": "3-3-12'",
+    "tematica": "Exc",
+    "conditioning": null,
+    "tuning": null
+   },
+   {
+    "mes": 3,
+    "nombre": "Mes 3",
+    "estructura": "3-3-3",
+    "tematica": "Pausas",
+    "conditioning": null,
+    "tuning": null
+   },
+   {
+    "mes": 4,
+    "nombre": "Mes 4",
+    "estructura": "2-3-14'",
+    "tematica": "Cadenes - metabòlic",
+    "conditioning": null,
+    "tuning": null
+   }
+  ],
+  "checklist": [
+   {
+    "marca": "S&G",
+    "minimo": 2
+   },
+   {
+    "marca": "Objectiu del mes",
+    "minimo": 3
+   },
+   {
+    "marca": "Heel Off",
+    "minimo": 2
+   },
+   {
+    "marca": "Osteogènic",
+    "minimo": 2
+   }
+  ],
+  "modelos": [
+   {
+    "nombre": "Modelo A",
+    "dias": "Dilluns-Dimarts",
+    "huecos": [
+     {
+      "etiqueta": "Medball",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Medball lineal",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 2,
+        "patron": "Medball lineal",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 3,
+        "patron": "Medball variant",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 4,
+        "patron": "Medball lateral",
+        "texto": null,
+        "ejercicio": null
+       }
+      ]
+     },
+     {
+      "etiqueta": "Salt",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Salt vertical",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 2,
+        "patron": "Salt vertical",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 3,
+        "patron": "Salt variant",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 4,
+        "patron": "Salt lateral",
+        "texto": null,
+        "ejercicio": null
+       }
+      ]
+     },
+     {
+      "etiqueta": "Core",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Anti extensió bi",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 2,
+        "patron": "Anti extensió bi",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 3,
+        "patron": "Anti extensió uni",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 4,
+        "patron": "Anti extensió uni",
+        "texto": null,
+        "ejercicio": null
+       }
+      ]
+     },
+     {
+      "etiqueta": "Empuje",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Press vertical uni",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 2,
+        "patron": "Press vertical uni",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 3,
+        "patron": "Press horitzontal uni",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 4,
+        "patron": "Press horitzontal uni",
+        "texto": null,
+        "ejercicio": null
+       }
+      ]
+     },
+     {
+      "etiqueta": "Rodilla",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Genoll bi",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 2,
+        "patron": "Genoll bi",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 3,
+        "patron": "Genoll uni",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 4,
+        "patron": "Genoll uni",
+        "texto": null,
+        "ejercicio": null
+       }
+      ]
+     },
+     {
+      "etiqueta": "Core",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Anti flexió lateral",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 2,
+        "patron": "Anti flexió lateral",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 3,
+        "patron": "Anti rotació",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 4,
+        "patron": "Anti rotació",
+        "texto": null,
+        "ejercicio": null
+       }
+      ]
+     },
+     {
+      "etiqueta": "Tracción",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Rem horitzontal bi",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 2,
+        "patron": "Rem horitzontal bi",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 3,
+        "patron": "Rem vertical bi",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 4,
+        "patron": "Rem vertical bi",
+        "texto": null,
+        "ejercicio": null
+       }
+      ]
+     },
+     {
+      "etiqueta": "Cadera",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Bridge uni",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 2,
+        "patron": "Bridge uni",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 3,
+        "patron": "Hinge uni",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 4,
+        "patron": "Hinge uni",
+        "texto": null,
+        "ejercicio": null
+       }
+      ]
+     },
+     {
+      "etiqueta": "Correctivo",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Espatlla",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 2,
+        "patron": "Turmell",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 3,
+        "patron": "Maluc",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 4,
+        "patron": "Espatlla",
+        "texto": null,
+        "ejercicio": null
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nombre": "Modelo B",
+    "dias": "Dimecres-Dijous",
+    "huecos": [
+     {
+      "etiqueta": "Medball",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Medball lateral",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 2,
+        "patron": "Medball lateral",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 3,
+        "patron": "Medball variant",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 4,
+        "patron": "Medball variant",
+        "texto": null,
+        "ejercicio": null
+       }
+      ]
+     },
+     {
+      "etiqueta": "Salt",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Salt lateral",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 2,
+        "patron": "Salt lateral",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 3,
+        "patron": "Salt variant",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 4,
+        "patron": "Salt variant",
+        "texto": null,
+        "ejercicio": null
+       }
+      ]
+     },
+     {
+      "etiqueta": "Core",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Anti extensió uni",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 2,
+        "patron": "Anti extensió uni",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 3,
+        "patron": "Anti extensió bi",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 4,
+        "patron": "Anti extensió bi",
+        "texto": null,
+        "ejercicio": null
+       }
+      ]
+     },
+     {
+      "etiqueta": "Empuje",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Press horitzontal bi",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 2,
+        "patron": "Press horitzontal bi",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 3,
+        "patron": "Press vertical bi",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 4,
+        "patron": "Press vertical bi",
+        "texto": null,
+        "ejercicio": null
+       }
+      ]
+     },
+     {
+      "etiqueta": "Rodilla",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Genoll lateral",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 2,
+        "patron": "Genoll lateral",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 3,
+        "patron": "Genoll uni",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 4,
+        "patron": "Genoll uni",
+        "texto": null,
+        "ejercicio": null
+       }
+      ]
+     },
+     {
+      "etiqueta": "Core",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Anti rotació",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 2,
+        "patron": "Anti rotació",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 3,
+        "patron": "Anti flexió lateral",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 4,
+        "patron": "Anti flexió lateral",
+        "texto": null,
+        "ejercicio": null
+       }
+      ]
+     },
+     {
+      "etiqueta": "Tracción",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Rem vertical uni",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 2,
+        "patron": "Rem vertical uni",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 3,
+        "patron": "Rem horitzontal uni",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 4,
+        "patron": "Rem horitzontal uni",
+        "texto": null,
+        "ejercicio": null
+       }
+      ]
+     },
+     {
+      "etiqueta": "Cadera",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Hinge uni",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 2,
+        "patron": "Hinge bi",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 3,
+        "patron": "Bridge bi",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 4,
+        "patron": "Bridge bi",
+        "texto": null,
+        "ejercicio": null
+       }
+      ]
+     },
+     {
+      "etiqueta": "Correctivo",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Turmell",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 2,
+        "patron": "Maluc",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 3,
+        "patron": "Espatlla",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 4,
+        "patron": "Turmell",
+        "texto": null,
+        "ejercicio": null
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nombre": "Modelo C",
+    "dias": "Divendres-Dissabte",
+    "huecos": [
+     {
+      "etiqueta": "Medball",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Medball variant",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 2,
+        "patron": "Medball variant",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 3,
+        "patron": "Medball variant",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 4,
+        "patron": "Medball variant",
+        "texto": null,
+        "ejercicio": null
+       }
+      ]
+     },
+     {
+      "etiqueta": "Salt",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Salt variant",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 2,
+        "patron": "Salt variant",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 3,
+        "patron": "Salt variant",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 4,
+        "patron": "Salt variant",
+        "texto": null,
+        "ejercicio": null
+       }
+      ]
+     },
+     {
+      "etiqueta": "Core",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Anti flexió lateral",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 2,
+        "patron": "Anti flexió lateral",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 3,
+        "patron": "Anti extensió uni",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 4,
+        "patron": "Anti extensió uni",
+        "texto": null,
+        "ejercicio": null
+       }
+      ]
+     },
+     {
+      "etiqueta": "Empuje",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Press horitzontal bi",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 2,
+        "patron": "Press horitzontal bi",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 3,
+        "patron": "Press horitzontal uni",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 4,
+        "patron": "Press horitzontal uni",
+        "texto": null,
+        "ejercicio": null
+       }
+      ]
+     },
+     {
+      "etiqueta": "Rodilla",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Genoll uni",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 2,
+        "patron": "Genoll uni",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 3,
+        "patron": "Genoll lateral",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 4,
+        "patron": "Genoll lateral",
+        "texto": null,
+        "ejercicio": null
+       }
+      ]
+     },
+     {
+      "etiqueta": "Core",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Anti rotació",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 2,
+        "patron": "Anti rotació",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 3,
+        "patron": "Anti rotació",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 4,
+        "patron": "Anti rotació",
+        "texto": null,
+        "ejercicio": null
+       }
+      ]
+     },
+     {
+      "etiqueta": "Tracción",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Rem horitzontal uni",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 2,
+        "patron": "Rem horitzontal uni",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 3,
+        "patron": "Rem vertical uni",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 4,
+        "patron": "Rem vertical uni",
+        "texto": null,
+        "ejercicio": null
+       }
+      ]
+     },
+     {
+      "etiqueta": "Cadera",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Hinge uni",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 2,
+        "patron": "Hinge uni",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 3,
+        "patron": "Hinge bi",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 4,
+        "patron": "Hinge bi",
+        "texto": null,
+        "ejercicio": null
+       }
+      ]
+     },
+     {
+      "etiqueta": "Correctivo",
+      "celdas": [
+       {
+        "mes": 1,
+        "patron": "Maluc",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 2,
+        "patron": "Espatlla",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 3,
+        "patron": "Turmell",
+        "texto": null,
+        "ejercicio": null
+       },
+       {
+        "mes": 4,
+        "patron": "Maluc",
+        "texto": null,
+        "ejercicio": null
+       }
+      ]
+     }
+    ]
+   }
+  ]
  }
 }

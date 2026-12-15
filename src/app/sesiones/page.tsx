@@ -28,7 +28,7 @@ function Sesiones({ centro }: { centro: Centro }) {
         <h1 className="text-xl font-semibold">Sesiones</h1>
         <p className="text-sm text-slate-500">Elige el mes. Las sesiones (modelos A, B, C…) salen generadas con los ejercicios que planificaste; solo falta poner series, prog-reg, calentamiento y plano.</p>
       </div>
-      {planes.map((p) => (
+      {planes.filter((p) => !p.es_plantilla).map((p) => (
         <section key={p.id} className="space-y-2">
           <h2 className="text-sm font-semibold text-slate-600">{p.nombre}</h2>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

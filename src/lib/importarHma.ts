@@ -24,12 +24,19 @@ export async function importarDatosHma(centroId: string, avisar: (m: string) => 
   await importarCalentamiento(centroId, s);
 
   avisar("Importando el plan SET-DES…");
-  const pl = s.plan;
+  await importarPlan(centroId, s.plan, idPatron, idEj, false);
+  avisar("Importando la plantilla Model 4 mesos…");
+  await importarPlan(centroId, s.plantilla, idPatron, idEj, true);
+  avisar("Listo");
+}
+
+type PlanSeed = Seed["plan"] | Seed["plantilla"];
+
+async function importarPlan(centroId: string, pl: PlanSeed, idPatron: Map<string, string>, idEj: Map<string, string>, esPlantilla: boolean) {
   const [plan] = await insertar<{ id: string }>("planes",
-    [{ centro_id: centroId, nombre: pl.nombre, tipo: pl.tipo, fecha_inicio: pl.fecha_inicio, num_meses: pl.num_meses }]);
+    [{ centro_id: centroId, nombre: pl.nombre, tipo: pl.tipo, fecha_inicio: pl.fecha_inicio, num_meses: pl.num_meses, ...(esPlantilla ? { es_plantilla: true } : {}) }]);
   await insertar("plan_meses", pl.meses.map((m) => ({ plan_id: plan.id, ...m })));
   await insertar("checklist_reglas", pl.checklist.map((r, i) => ({ plan_id: plan.id, marca: r.marca, minimo: r.minimo, orden: i })));
-
   for (const [mi, m] of pl.modelos.entries()) {
     const [modelo] = await insertar<{ id: string }>("modelos", [{ plan_id: plan.id, nombre: m.nombre, dias: m.dias, orden: mi }]);
     const huecos = await insertar<{ id: string; orden: number }>("huecos",
@@ -42,7 +49,15 @@ export async function importarDatosHma(centroId: string, avisar: (m: string) => 
       ejercicio_id: c.ejercicio ? idEj.get(c.ejercicio) ?? null : null,
     }))));
   }
-  avisar("Listo");
+  return plan.id;
+}
+
+/** Añade la plantilla "Model 4 mesos" de HMA a un centro que ya tiene sus patrones. */
+export async function importarPlantillaHma(centroId: string, s: Seed = seed) {
+  const { data: pats, error } = await supabase.from("patrones").select("id, nombre").eq("centro_id", centroId);
+  if (error) throw new Error(error.message);
+  const idPatron = new Map((pats ?? []).map((p) => [p.nombre as string, p.id as string]));
+  return importarPlan(centroId, s.plantilla, idPatron, new Map(), true);
 }
 
 /** Patrones y ejercicios de calentamiento de HMA (pestaña Escalfament). */
