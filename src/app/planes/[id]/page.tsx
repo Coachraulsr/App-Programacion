@@ -162,6 +162,10 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
   }
 
   const meses = Array.from({ length: d.plan.num_meses }, (_, i) => i + 1);
+  const itemsChecklist = (hs: Hueco[], m: number) => hs.map((h) => {
+    const c = d.celdas.find((x) => x.hueco_id === h.id && x.mes === m);
+    return { nombre: d.ejercicios.find((e) => e.id === c?.ejercicio_id)?.nombre ?? "", marcas: c?.marcas ?? [] };
+  });
   const infoMes = (m: number) => d.meses.find((x) => x.mes === m);
 
   return (
@@ -279,13 +283,10 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
                       </tr>
                     ))}
                     <tr className="border-t border-slate-100 bg-slate-50 text-xs">
-                      <td className="px-2 py-1 text-slate-500">Checklist</td>
+                      <td className="px-2 py-1 text-slate-500">Aporta a la semana</td>
                       {meses.map((m) => (
                         <td key={m} className="px-2 py-1">
-                          <Checklist reglas={d.reglas} items={huecos.map((h) => {
-                            const c = d.celdas.find((x) => x.hueco_id === h.id && x.mes === m);
-                            return { nombre: d.ejercicios.find((e) => e.id === c?.ejercicio_id)?.nombre ?? "", marcas: c?.marcas ?? [] };
-                          })} />
+                          <Checklist neutro reglas={d.reglas} items={itemsChecklist(huecos, m)} />
                         </td>
                       ))}
                     </tr>
@@ -296,6 +297,15 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
             );
           })}
           {editor && <button className="boton-sec" onClick={nuevoModelo}>+ Añadir modelo</button>}
+
+          <Tabla meses={meses} titulo={`Checklist de la semana (${d.modelos.map((x) => x.nombre.replace(/^Modelo\s*/i, "")).join(" + ")})`}>
+            <tr className="border-t border-slate-100 text-xs">
+              <th className="w-44 px-2 py-1 text-left font-medium text-slate-500">Total semana</th>
+              {meses.map((m) => (
+                <td key={m} className="px-2 py-1.5"><Checklist reglas={d.reglas} items={itemsChecklist(d.huecos, m)} /></td>
+              ))}
+            </tr>
+          </Tabla>
 
           <Tabla meses={meses} titulo="Conditioning y Tuning">
             {(["conditioning", "tuning"] as const).map((campo) => (
@@ -316,9 +326,9 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
         <aside className="h-fit space-y-3 rounded-xl bg-white p-4 shadow-sm">
           <h2 className="text-sm font-semibold">Checklist del plan</h2>
           <div className="space-y-1 text-xs text-slate-500">
-            <p>Cada regla es una marca y el mínimo de veces que debe aparecer en cada modelo, cada mes.</p>
+            <p>Cada regla es una marca y el mínimo de veces que debe aparecer en la semana (todos los modelos juntos), cada mes.</p>
             <p>Debajo de cada ejercicio del plan salen las marcas: haz clic para marcar las que cumple (p. ej. que un Calf Raise es Osteogènic). Si el nombre ya la incluye (&quot;Goblet Squat S&amp;G&quot;), cuenta sola y sale en gris.</p>
-            <p>La fila <b>Checklist</b> bajo cada modelo se pone en verde cuando se cumple el mínimo. Las marcas pasan a la ficha del mes.</p>
+            <p>Bajo cada modelo ves lo que aporta. El <b>Checklist de la semana</b>, debajo de los modelos, suma todos y se pone en verde cuando se cumple el mínimo. Las marcas pasan a la ficha del mes.</p>
           </div>
           {d.reglas.map((r) => (
             <div key={r.id} className="flex items-center gap-2">
@@ -416,15 +426,15 @@ function CeldaPlan({ celda, patrones, ejercicios, editor, reglas, onPatron, onTe
   );
 }
 
-function Checklist({ reglas, items }: { reglas: Regla[]; items: { nombre: string; marcas: string[] }[] }) {
+function Checklist({ reglas, items, neutro = false }: { reglas: Regla[]; items: { nombre: string; marcas: string[] }[]; neutro?: boolean }) {
   return (
     <div className="flex flex-wrap gap-1">
       {reglas.map((r) => {
         const n = items.filter((it) => it.marcas.includes(r.marca) || cumpleNombre(r.marca, it.nombre)).length;
         const bien = n >= r.minimo;
         return (
-          <span key={r.id} className={`rounded px-1.5 py-0.5 ${bien ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
-            {r.marca} {n}/{r.minimo}
+          <span key={r.id} className={`rounded px-1.5 py-0.5 ${neutro ? "bg-slate-100 text-slate-600" : bien ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
+            {r.marca} {neutro ? n : `${n}/${r.minimo}`}
           </span>
         );
       })}

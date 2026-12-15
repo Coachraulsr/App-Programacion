@@ -115,7 +115,7 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
                 : <p className="text-sm text-slate-500">Aún sin ficha.</p>
             ) : (
               <>
-                <ChecklistModelo d={d} bloques={bloques} />
+                <ChecklistSemana d={d} />
                 {bloques.map((b) => <EditorBloque key={b.id} d={d} setD={setD} b={b} editor={editor} centroId={centro.id} recargar={cargar} />)}
                 {editor && <NuevoBloque modelo={modelo} mes={mes} orden={bloques.length} recargar={cargar} />}
               </>
@@ -137,10 +137,12 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
   );
 }
 
-function ChecklistModelo({ d, bloques }: { d: DatosMes; bloques: Bloque[] }) {
-  const lineas = d.lineas.filter((l) => bloques.some((b) => b.id === l.bloque_id));
+/** El checklist es de la semana: cuenta las marcas de todos los modelos del mes juntos. */
+function ChecklistSemana({ d }: { d: DatosMes }) {
+  const lineas = d.lineas.filter((l) => d.bloques.some((b) => b.id === l.bloque_id));
   return (
-    <div className="flex flex-wrap gap-1 text-xs">
+    <div className="flex flex-wrap items-center gap-1 text-xs">
+      <span className="mr-1 text-slate-500">Checklist de la semana ({d.modelos.map((m) => m.nombre.replace(/^Modelo\s*/i, "")).join(" + ")}):</span>
       {d.reglas.map((r) => {
         const n = contarMarca(r.marca, lineas, d.ejercicios);
         return <span key={r.id} className={`rounded px-1.5 py-0.5 ${n >= r.minimo ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>{r.marca} {n}/{r.minimo}</span>;
