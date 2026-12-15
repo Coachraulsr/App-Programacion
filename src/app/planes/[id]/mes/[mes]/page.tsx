@@ -34,9 +34,20 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
     // Falta la sesión si el modelo no tiene bloques, o si tiene bloques sin ninguna línea (generación a medias).
     const bloquesDe = (id: string) => d.bloques.filter((b) => b.modelo_id === id);
     const faltan = d.modelos.filter((m) => !bloquesDe(m.id).some((b) => d.lineas.some((l) => l.bloque_id === b.id)));
-    if (!faltan.length) return;
+    // Sesiones antiguas con un solo «Warm Up»: se divide en estático (lo que ya había) + dinámico (vacío).
+    const unicos = d.bloques.filter((b) => b.nombre.toLowerCase().startsWith("warm") && !faseDeBloque(b.nombre));
+    if (!faltan.length && !unicos.length) return;
     (async () => {
       try {
+        for (const w of unicos) {
+          const siguientes = d.bloques.filter((b) => b.modelo_id === w.modelo_id && b.orden > w.orden);
+          await Promise.all(siguientes.map((b) => supabase.from("bloques").update({ orden: b.orden + 1 }).eq("id", b.id)));
+          await supabase.from("bloques").update({ nombre: "Warm Up estàtic", formato: "5'" }).eq("id", w.id);
+          const { data: nuevo } = await supabase.from("bloques").insert({ modelo_id: w.modelo_id, mes, nombre: "Warm Up dinàmic", orden: w.orden + 1,
+            formato: "5'", timing: null, texto_libre: null }).select("id").single();
+          if (nuevo) await supabase.from("lineas").insert([0, 1, 2].map((j) => ({ bloque_id: nuevo.id, hueco_id: null, orden: j, ejercicio_id: null,
+            texto: "", semanas: [], marcas: [] })));
+        }
         for (const m of faltan) {
           const viejos = bloquesDe(m.id).map((b) => b.id);
           if (viejos.length) await supabase.from("bloques").delete().in("id", viejos);
@@ -109,7 +120,7 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
             <div className="flex flex-wrap items-baseline gap-3">
               <h2 className="text-lg font-semibold">1. Sesión</h2>
               {editor && <p className="text-sm text-slate-500">Los ejercicios vienen del plan. Rellena el calentamiento, la prog-reg y las series/reps de cada semana. Se guarda solo.</p>}
-              {editor && bloques.length > 0 && <button className="boton-mini ml-auto" onClick={() => rehacer(modelo)}>Rehacer desde el plan</button>}
+              {editor && bloques.length > 0 && <button className="boton-sec ml-auto !py-1 text-xs" onClick={() => rehacer(modelo)}>Rehacer desde el plan</button>}
             </div>
             {!bloques.length ? (
               editor ? <button className="boton-sec" onClick={() => generar(modelo)}>Generando sesión… (si no aparece, pulsa aquí)</button>
@@ -161,26 +172,24 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar }: {
   const setLinea = (l: Linea, c: Partial<Linea>) => setD({ ...d, lineas: d.lineas.map((x) => (x.id === l.id ? { ...x, ...c } : x)) });
   const guardarLinea = async (l: Linea, c: Partial<Linea>) => { setLinea(l, c); await supabase.from("lineas").update(c).eq("id", l.id); };
 
+  // Al salir del campo: si el ejercicio está en la biblioteca se enlaza; si no, se queda como texto en la línea
+  // y aparece «+ guardar en biblioteca» (así una errata no acaba en la biblioteca).
   async function elegir(l: Linea, nombre: string) {
     const limpio = nombre.trim();
     if (limpio === nombreLinea(l, d.ejercicios)) return;
     const ej = d.ejercicios.find((e) => e.nombre.toLowerCase() === limpio.toLowerCase());
-    if (ej || !limpio) return guardarLinea(l, { ejercicio_id: ej?.id ?? null, texto: ej ? null : limpio });
-    if (esWarmUp) {
-      // Calentamiento: se guarda en la biblioteca con la estructura/tipo elegido (si es «Todas», queda solo como texto).
-      const elegida = filtro[l.id] ?? estructuraDeLinea(l);
-      const patronCal = elegida ? patronesFase.find((p) => estructuraDePatron(p.nombre) === elegida)?.id ?? null : null;
-      if (!patronCal) return guardarLinea(l, { ejercicio_id: null, texto: limpio });
-      const { data, error } = await supabase.from("ejercicios").insert({ centro_id: centroId, nombre: limpio, patron_id: patronCal })
-        .select("id, nombre, patron_id, lateralidad").single();
-      if (error || !data) return guardarLinea(l, { ejercicio_id: null, texto: limpio });
-      await supabase.from("lineas").update({ ejercicio_id: data.id, texto: null }).eq("id", l.id); return recargar();
-    }
-    // Ejercicio nuevo: se guarda solo en la biblioteca, con el patrón que tiene ese hueco en el plan.
-    const patron = d.celdas.find((c) => c.hueco_id === l.hueco_id && c.mes === b.mes)?.patron_id ?? null;
-    const { data, error } = await supabase.from("ejercicios").insert({ centro_id: centroId, nombre: limpio, patron_id: patron })
+    return guardarLinea(l, { ejercicio_id: ej?.id ?? null, texto: ej ? null : limpio });
+  }
+  /** Patrón con el que se guardaría en la biblioteca: el de su hueco en el plan o, en el calentamiento, la estructura elegida. */
+  function patronPara(l: Linea): string | null {
+    if (!esWarmUp) return d.celdas.find((c) => c.hueco_id === l.hueco_id && c.mes === b.mes)?.patron_id ?? null;
+    const elegida = filtro[l.id] ?? estructuraDeLinea(l);
+    return elegida ? patronesFase.find((p) => estructuraDePatron(p.nombre) === elegida)?.id ?? null : null;
+  }
+  async function aBiblioteca(l: Linea) {
+    const { data, error } = await supabase.from("ejercicios").insert({ centro_id: centroId, nombre: (l.texto ?? "").trim(), patron_id: patronPara(l) })
       .select("id, nombre, patron_id, lateralidad").single();
-    if (error || !data) return guardarLinea(l, { ejercicio_id: null, texto: limpio });
+    if (error || !data) return alert(error?.message ?? "No se ha podido guardar");
     await supabase.from("lineas").update({ ejercicio_id: data.id, texto: null }).eq("id", l.id); recargar();
   }
   async function nuevaLinea() {
@@ -279,6 +288,11 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar }: {
                     <input key={nombreLinea(l, d.ejercicios)} className="celda font-medium" list={esWarmUp ? `cal-${l.id}` : "lista-ejercicios"} disabled={!editor}
                       placeholder={esWarmUp ? "Ejercicio de calentamiento" : "Ejercicio"}
                       defaultValue={nombreLinea(l, d.ejercicios)} onBlur={(e) => elegir(l, e.target.value)} />
+                    {editor && !l.ejercicio_id && !!l.texto?.trim() && (
+                      esWarmUp && !patronPara(l)
+                        ? <p className="mt-0.5 px-1 text-[11px] text-slate-400">No está en la biblioteca. Elige estructura para poder guardarlo.</p>
+                        : <button className="mt-0.5 px-1 text-[11px] text-sky-700 hover:underline" onClick={() => aBiblioteca(l)}>+ guardar «{l.texto.trim()}» en la biblioteca</button>
+                    )}
                     {!esWarmUp && (
                       <div className="mt-1 flex flex-wrap gap-1">
                         {d.reglas.map((r) => {

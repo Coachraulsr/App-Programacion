@@ -127,24 +127,24 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
     set({ celdas: [...d!.celdas.filter((c) => !(c.hueco_id === h.id && c.mes === mes)), nueva] });
     ok(await supabase.from("plan_celdas").upsert(nueva));
   }
-  async function elegirEjercicio(h: Hueco, mes: number, nombre: string, patronId: string | null) {
+  // Si el ejercicio está en la biblioteca se enlaza; si no, se guarda como texto en la celda y aparece
+  // «+ guardar en biblioteca» (así una errata no acaba en la biblioteca).
+  async function elegirEjercicio(h: Hueco, mes: number, nombre: string) {
     const limpio = nombre.trim();
-    if (!limpio) return guardarCelda(h, mes, { ejercicio_id: null });
-    let ej = d!.ejercicios.find((e) => e.nombre.toLowerCase() === limpio.toLowerCase());
-    if (!ej) {
-      const { data, error } = await supabase.from("ejercicios")
-        .insert({ centro_id: centro.id, nombre: limpio, patron_id: patronId }).select("id, nombre, patron_id, lateralidad").single();
-      if (error) return alert(error.message);
-      ej = data;
-      const lista = [...d!.ejercicios, data].sort((a, b) => a.nombre.localeCompare(b.nombre));
-      const actual = d!.celdas.find((c) => c.hueco_id === h.id && c.mes === mes)
-        ?? { hueco_id: h.id, mes, patron_id: patronId, texto: null, ejercicio_id: null };
-      const nueva = { ...actual, ejercicio_id: data.id };
-      setD({ ...d!, ejercicios: lista, celdas: [...d!.celdas.filter((c) => !(c.hueco_id === h.id && c.mes === mes)), nueva] });
-      ok(await supabase.from("plan_celdas").upsert(nueva));
-      return;
-    }
-    guardarCelda(h, mes, { ejercicio_id: ej.id });
+    if (!limpio) return guardarCelda(h, mes, { ejercicio_id: null, texto: null });
+    const ej = d!.ejercicios.find((e) => e.nombre.toLowerCase() === limpio.toLowerCase());
+    guardarCelda(h, mes, ej ? { ejercicio_id: ej.id, texto: null } : { ejercicio_id: null, texto: limpio });
+  }
+  async function guardarEnBiblioteca(h: Hueco, mes: number) {
+    const c = d!.celdas.find((x) => x.hueco_id === h.id && x.mes === mes);
+    if (!c?.texto?.trim()) return;
+    const { data, error } = await supabase.from("ejercicios")
+      .insert({ centro_id: centro.id, nombre: c.texto.trim(), patron_id: c.patron_id }).select("id, nombre, patron_id, lateralidad").single();
+    if (error) return alert(error.message);
+    const lista = [...d!.ejercicios, data].sort((a, b) => a.nombre.localeCompare(b.nombre));
+    const nueva = { ...c, ejercicio_id: data.id, texto: null };
+    setD({ ...d!, ejercicios: lista, celdas: [...d!.celdas.filter((x) => !(x.hueco_id === h.id && x.mes === mes)), nueva] });
+    ok(await supabase.from("plan_celdas").upsert(nueva));
   }
 
   // ── Checklist ──
@@ -164,7 +164,7 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
   const meses = Array.from({ length: d.plan.num_meses }, (_, i) => i + 1);
   const itemsChecklist = (hs: Hueco[], m: number) => hs.map((h) => {
     const c = d.celdas.find((x) => x.hueco_id === h.id && x.mes === m);
-    return { nombre: d.ejercicios.find((e) => e.id === c?.ejercicio_id)?.nombre ?? "", marcas: c?.marcas ?? [] };
+    return { nombre: d.ejercicios.find((e) => e.id === c?.ejercicio_id)?.nombre ?? c?.texto ?? "", marcas: c?.marcas ?? [] };
   });
   const infoMes = (m: number) => d.meses.find((x) => x.mes === m);
 
@@ -276,7 +276,8 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
                                 onMarcas={(mk) => guardarCelda(h, m, { marcas: mk })}
                                 onPatron={(pid) => guardarCelda(h, m, { patron_id: pid })}
                                 onTexto={(t) => guardarCelda(h, m, { texto: t })}
-                                onEjercicio={(n) => elegirEjercicio(h, m, n, c?.patron_id ?? null)} />
+                                onEjercicio={(n) => elegirEjercicio(h, m, n)}
+                                onBiblioteca={() => guardarEnBiblioteca(h, m)} />
                             </td>
                           );
                         })}
@@ -366,12 +367,14 @@ function Tabla({ meses, titulo, children }: { meses: number[]; titulo: string; c
   );
 }
 
-function CeldaPlan({ celda, patrones, ejercicios, editor, reglas, onPatron, onTexto, onEjercicio, onMarcas }: {
+function CeldaPlan({ celda, patrones, ejercicios, editor, reglas, onPatron, onTexto, onEjercicio, onMarcas, onBiblioteca }: {
   celda?: Celda; patrones: Patron[]; ejercicios: Ejercicio[]; editor: boolean; reglas: Regla[];
   onPatron: (id: string | null) => void; onTexto: (t: string) => void; onEjercicio: (nombre: string) => void;
-  onMarcas: (marcas: string[]) => void;
+  onMarcas: (marcas: string[]) => void; onBiblioteca: () => void;
 }) {
-  const nombreEj = ejercicios.find((e) => e.id === celda?.ejercicio_id)?.nombre ?? "";
+  // Con patrón, el texto de la celda es un ejercicio aún no guardado en la biblioteca; sin patrón, es una nota.
+  const sinGuardar = celda?.patron_id && !celda.ejercicio_id ? celda.texto ?? "" : "";
+  const nombreEj = ejercicios.find((e) => e.id === celda?.ejercicio_id)?.nombre ?? sinGuardar;
   const [ej, setEj] = useState(nombreEj);
   const [texto, setTexto] = useState(celda?.texto ?? "");
   // Si el dato cambia desde fuera, se refleja en el campo.
@@ -407,6 +410,9 @@ function CeldaPlan({ celda, patrones, ejercicios, editor, reglas, onPatron, onTe
       )}
       <input className="campo font-medium" placeholder="ejercicio" list={listaId} disabled={!editor}
         value={ej} onChange={(e) => setEj(e.target.value)} onBlur={() => ej !== nombreEj && onEjercicio(ej)} />
+      {editor && sinGuardar.trim() && (
+        <button className="px-1 text-left text-[10px] text-sky-700 hover:underline" onClick={onBiblioteca}>+ guardar en biblioteca</button>
+      )}
       <div className="flex flex-wrap gap-0.5 px-1">
         {reglas.map((r) => {
           const marcas = celda?.marcas ?? [];

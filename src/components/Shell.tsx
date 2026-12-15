@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { supabase } from "@/lib/supabase";
+import { escucharGuardado, supabase } from "@/lib/supabase";
 import { useCentro } from "@/lib/useCentro";
 import type { Centro } from "@/lib/tipos";
 import { importarCalentamiento, importarDatosHma } from "@/lib/importarHma";
@@ -36,7 +36,8 @@ export default function Shell({ children }: { children: (centro: Centro) => Reac
           <Link href="/biblioteca" className="hover:text-slate-900">Biblioteca</Link>
           <Link href="/sala" className="hover:text-slate-900">Sala</Link>
         </nav>
-        <button className="ml-auto text-sm text-slate-500 hover:text-slate-900" onClick={() => supabase.auth.signOut()}>
+        <IndicadorGuardado />
+        <button className="text-sm text-slate-500 hover:text-slate-900" onClick={() => supabase.auth.signOut()}>
           Salir
         </button>
       </header>
@@ -118,5 +119,23 @@ function AltaCentro({ onHecho }: { onHecho: () => void }) {
         {estado && <p className="text-sm text-slate-600">{estado}</p>}
       </form>
     </div>
+  );
+}
+
+/** Aviso discreto de guardado automático: «Guardando…», «Guardado ✓» o error. */
+function IndicadorGuardado() {
+  const [estado, setEstado] = useState<"guardando" | "guardado" | "error" | null>(null);
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const quitar = escucharGuardado((e) => {
+      setEstado(e); clearTimeout(t);
+      if (e === "guardado") t = setTimeout(() => setEstado(null), 2500);
+    });
+    return () => { quitar(); clearTimeout(t); };
+  }, []);
+  return (
+    <span className={`ml-auto text-xs transition-opacity ${estado ? "opacity-100" : "opacity-0"} ${estado === "error" ? "text-red-600" : "text-slate-400"}`}>
+      {estado === "guardando" ? "Guardando…" : estado === "error" ? "No se ha podido guardar" : "Guardado ✓"}
+    </span>
   );
 }
