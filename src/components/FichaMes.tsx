@@ -1,5 +1,5 @@
 "use client";
-import { Fragment, useLayoutEffect, useRef } from "react";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import PlanoSala, { COLORES_BLOQUE, type Elemento } from "@/components/PlanoSala";
 import { calcularHorarios } from "@/lib/fichas";
 import { nombreLinea } from "@/lib/useMes";
@@ -10,12 +10,12 @@ import type { Bloque, Ejercicio, Linea, Modelo } from "@/lib/tipos";
 // Ficha imprimible del MES: los 3 modelos (A, B, C) en una hoja A4 apaisada.
 // modo "1": entrenos + planos en la misma cara. modo "2": entrenos delante, planos detrás.
 
+// Letra máxima (pt). Si el contenido no cabe en la hoja, la ficha la va bajando sola hasta que encaja,
+// así cualquier cosa que se añada en el futuro (más ejercicios, textos largos…) se adapta a la hoja.
 export type Letra = "s" | "m" | "l";
-const TAM: Record<Letra, { base: string; titulo: string }> = {
-  s: { base: "7.5pt", titulo: "8pt" },
-  m: { base: "8.5pt", titulo: "9pt" },
-  l: { base: "9.5pt", titulo: "10pt" },
-};
+const MAX_PT: Record<Letra, number> = { s: 8, m: 9.5, l: 11 };
+// Mínimo legible: con todo en una cara (planos incluidos) no bajamos de 7 pt; con los planos detrás, de 5.5 pt.
+const MIN_PT = { "1": 7, "2": 5.5 } as const;
 
 const VERDE = "#a1bfbc", NEGRO = "#21201f", TINTE = "#eaf1f0";
 
@@ -34,7 +34,12 @@ const nombresPlano = (bs: Bloque[]) => ordenar(bs).filter((b) => !esWarm(b) && !
 export function FichaMes({ datos, modo, letra, onNoCabe }: {
   datos: DatosFicha; modo: "1" | "2"; letra: Letra; onNoCabe?: (noCabe: boolean) => void;
 }) {
-  const t = TAM[letra];
+  const max = MAX_PT[letra], min = MIN_PT[modo];
+  // Firma del contenido: si cambia (o la letra o el modo), se vuelve a probar desde la letra máxima.
+  const clave = JSON.stringify([letra, modo, datos.lineas.map((l) => [l.id, l.texto, l.ejercicio_id, l.prog_reg, l.semanas, l.bloque_id]),
+    datos.sesiones.map((s) => s.bloques.map((b) => [b.id, b.nombre, b.formato, b.texto_libre, b.orden]))]);
+  const [ajuste, setAjuste] = useState({ clave, pt: max });
+  const pt = ajuste.clave === clave ? ajuste.pt : max;
   const conPlano = !!datos.sala && datos.sesiones.some((s) => s.elementos?.length);
   const leyenda = datos.sesiones.length ? nombresPlano(datos.sesiones[0].bloques) : [];
 
@@ -42,11 +47,16 @@ export function FichaMes({ datos, modo, letra, onNoCabe }: {
   const zonaPlanos = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const h = hoja1.current; if (!h) return;
-    const desborda = h.scrollHeight > h.clientHeight + 2;
+    const desborda = h.scrollHeight > h.clientHeight + 2 || h.scrollWidth > h.clientWidth + 2;
     // En la misma cara, cada plano necesita un mínimo de alto para leerse (~38 mm).
     const planoBajo = modo === "1" && conPlano && (zonaPlanos.current?.clientHeight ?? 999) < 145;
-    onNoCabe?.(desborda || !!planoBajo);
-  });
+    const mal = desborda || !!planoBajo;
+    if (mal && pt > min) {
+      setAjuste({ clave, pt: Math.max(min, Math.round((pt - 0.25) * 100) / 100) });
+      return;
+    }
+    onNoCabe?.(mal);
+  }, [pt, clave, min, modo, conPlano, onNoCabe]);
 
   const cabecera = (extra?: string) => (
     <header className="flex items-end gap-3 border-b pb-[1.5mm]" style={{ borderColor: NEGRO }}>
@@ -64,7 +74,7 @@ export function FichaMes({ datos, modo, letra, onNoCabe }: {
   );
 
   const titulo = (m: Modelo) => (
-    <div className="mb-[1.5mm] flex items-baseline gap-1.5 border-b-2 pb-[0.5mm] font-bold uppercase" style={{ borderColor: VERDE, color: NEGRO, fontSize: "11pt" }}>
+    <div className="mb-[0.6em] flex items-baseline gap-1.5 border-b-2 pb-[0.2em] font-bold uppercase" style={{ borderColor: VERDE, color: NEGRO, fontSize: "max(1.3em, 9pt)" }}>
       {m.nombre}{m.dias && <span className="text-[0.8em] font-normal text-zinc-600">{m.dias}</span>}
     </div>
   );
@@ -88,7 +98,7 @@ export function FichaMes({ datos, modo, letra, onNoCabe }: {
 
   return (
     <>
-      <div ref={hoja1} className="hoja-a4 flex flex-col gap-[2.5mm]" style={{ fontSize: t.base }}>
+      <div ref={hoja1} className="hoja-a4 flex flex-col gap-[2.5mm]" data-pt={pt} style={{ fontSize: `${pt}pt` }}>
         {cabecera()}
         <div className="grid shrink-0 gap-[5mm]" style={{ gridTemplateColumns: cols }}>
           {datos.sesiones.map((s) => {
@@ -97,7 +107,7 @@ export function FichaMes({ datos, modo, letra, onNoCabe }: {
             return (
               <div key={s.modelo.id} className="min-w-0">
                 {titulo(s.modelo)}
-                {bs.map((b) => <BloqueFicha key={b.id} b={b} horario={horarios.get(b.id)?.texto ?? null} datos={datos} titulo={t.titulo} />)}
+                {bs.map((b) => <BloqueFicha key={b.id} b={b} horario={horarios.get(b.id)?.texto ?? null} datos={datos} titulo="1.06em" />)}
                 {!bs.length && <p className="text-zinc-400">Esta sesión todavía no tiene bloques.</p>}
               </div>
             );
@@ -140,54 +150,75 @@ function BloqueFicha({ b, horario, datos, titulo }: { b: Bloque; horario: string
   const primerTuning = lineas.find(esTuning)?.id;
   const sem = warm ? [] : Array.from({ length: b.num_semanas || 0 }, (_, i) => i);
   const texto = b.texto_libre?.trim();
+  // Texto corto sin ejercicios (p. ej. Foam roller): va en la misma barra del bloque para ahorrar espacio.
+  const textoEnCabecera = !lineas.length && !!texto && texto.length <= 45 && !texto.includes("\n");
 
   return (
-    <section className="mb-[2mm] break-inside-avoid last:mb-0">
-      <div className="flex items-baseline gap-1.5 px-[1.2mm] py-[0.5mm] font-bold"
-        style={{ background: TINTE, borderLeft: `1mm solid ${VERDE}`, color: NEGRO, fontSize: titulo, printColorAdjust: "exact", WebkitPrintColorAdjust: "exact" }}>
+    <section className="mb-[0.75em] break-inside-avoid last:mb-0">
+      <div className="flex items-baseline gap-1.5 px-[0.5em] py-[0.2em] font-bold"
+        style={{ background: TINTE, borderLeft: `0.4em solid ${VERDE}`, color: NEGRO, fontSize: titulo, printColorAdjust: "exact", WebkitPrintColorAdjust: "exact" }}>
         <span className="uppercase">{b.nombre}</span>
         {b.formato && <span className="font-normal">{b.formato}</span>}
+        {textoEnCabecera && <span className="min-w-0 truncate font-normal text-zinc-600">· {texto}</span>}
         {horario && <span className="ml-auto whitespace-nowrap font-normal tabular-nums text-zinc-600">{horario}</span>}
       </div>
       {!lineas.length ? (
-        texto ? <p className="whitespace-pre-line px-[1.2mm] pt-[0.6mm] leading-snug">{texto}</p> : null
+        texto && !textoEnCabecera ? <p className="whitespace-pre-line px-[0.5em] pt-[0.25em] leading-snug">{texto}</p> : null
+      ) : warm ? (
+        // Calentamiento, Acondicionament y Tuning: ejercicio + dosis en dos columnas para ahorrar alto.
+        <div className="grid grid-cols-2 gap-x-[0.8em] leading-tight">
+          {lineas.map((l) => {
+            const nombre = nombreLinea(l, datos.ejercicios);
+            const dosis = acond ? resumenAcond(tipoDeLinea(l.semanas), l.semanas ?? [], l.prog_reg) : l.prog_reg ?? "";
+            // Si es largo, ocupa las dos columnas para no partir el nombre letra a letra.
+            const ancho = nombre.length + dosis.length > 32;
+            return (
+              <div key={l.id} className={`flex items-baseline justify-between gap-[0.6em] border-b border-zinc-200 px-[0.5em] py-[0.2em] ${ancho ? "col-span-2" : ""}`}>
+                <span className="min-w-0 break-words font-semibold" style={{ color: NEGRO }}>{nombre}</span>
+                <span className="max-w-[60%] text-right text-zinc-600">{dosis}</span>
+              </div>
+            );
+          })}
+        </div>
       ) : (
-        <table className="w-full border-collapse leading-tight">
+        <table className="w-full table-fixed border-collapse leading-tight">
           {sem.length > 0 && (
             <thead>
               <tr className="text-[0.8em] uppercase text-zinc-500">
                 <th />
-                {sem.map((s) => <th key={s} className="w-[9.5mm] text-center font-medium">S{s + 1}</th>)}
+                {sem.map((s) => <th key={s} className="w-[4.6em] text-center font-medium">S{s + 1}</th>)}
               </tr>
             </thead>
           )}
           <tbody>
             {lineas.map((l) => (<Fragment key={l.id}>
               {l.id === primerTuning && lineas[0].id !== l.id && (
-                <tr><td colSpan={2} className="px-[1.2mm] pt-[0.8mm] text-[0.8em] font-semibold uppercase tracking-wide text-zinc-500">Tuning</td></tr>
+                <tr><td colSpan={2} className="px-[0.5em] pt-[0.3em] text-[0.8em] font-semibold uppercase tracking-wide text-zinc-500">Tuning</td></tr>
               )}
               <tr className="border-b border-zinc-200 align-top">
-                <td className="px-[1.2mm] py-[0.5mm]">
+                <td className="break-words px-[0.5em] py-[0.2em]">
                   <div className="font-semibold" style={{ color: NEGRO }}>{nombreLinea(l, datos.ejercicios)}</div>
                   {!warm && l.prog_reg && (() => {
                     const pr = leerProgReg(l.prog_reg);
-                    return <>
-                      {pr.prog.trim() && <div className="text-[0.88em] text-zinc-500"><b className="font-semibold text-zinc-700">Prog: </b>{pr.prog}</div>}
-                      {pr.reg.trim() && <div className="text-[0.88em] text-zinc-500"><b className="font-semibold text-zinc-700">Reg: </b>{pr.reg}</div>}
-                    </>;
+                    if (!pr.prog.trim() && !pr.reg.trim()) return null;
+                    return <div className="text-[0.88em] text-zinc-500">
+                      {pr.prog.trim() && <><b className="font-semibold text-zinc-700">Prog </b>{pr.prog}</>}
+                      {pr.prog.trim() && pr.reg.trim() && " · "}
+                      {pr.reg.trim() && <><b className="font-semibold text-zinc-700">Reg </b>{pr.reg}</>}
+                    </div>;
                   })()}
                 </td>
-                {warm && <td className="whitespace-nowrap py-[0.5mm] pr-[1.2mm] text-right text-zinc-600">
+                {warm && <td className="w-[40%] break-words py-[0.2em] pr-[0.5em] text-right text-zinc-600">
                   {acond ? resumenAcond(tipoDeLinea(l.semanas), l.semanas ?? [], l.prog_reg) : l.prog_reg}</td>}
                 {sem.map((s) => (
-                  <td key={s} className="whitespace-nowrap border-l border-zinc-200 px-[0.4mm] py-[0.5mm] text-center text-[0.92em] tabular-nums">{l.semanas?.[s]}</td>
+                  <td key={s} className="break-words border-l border-zinc-200 px-[0.15em] py-[0.2em] text-center text-[0.92em] leading-tight tabular-nums">{l.semanas?.[s]}</td>
                 ))}
               </tr>
             </Fragment>))}
           </tbody>
         </table>
       )}
-      {lineas.length > 0 && texto && <p className="whitespace-pre-line px-[1.2mm] pt-[0.6mm] text-zinc-600">{texto}</p>}
+      {lineas.length > 0 && texto && <p className="whitespace-pre-line px-[0.5em] pt-[0.25em] text-zinc-600">{texto}</p>}
     </section>
   );
 }

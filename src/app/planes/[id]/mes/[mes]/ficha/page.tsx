@@ -41,7 +41,6 @@ function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: n
   };
   const efectivo: "1" | "2" = modo === "auto" ? (noCabe1 ? "2" : "1") : modo;
   const opcion = (activo: boolean) => `rounded-md px-3 py-1 text-sm ${activo ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"}`;
-  const bajar = letra !== "s" && <button className="font-semibold underline" onClick={() => setLetra(letra === "l" ? "m" : "s")}>bajar la letra</button>;
 
   return (
     <div className="space-y-4">
@@ -54,7 +53,7 @@ function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: n
           <button className={opcion(modo === "2")} onClick={() => setModo("2")}>Planos detrás</button>
         </div>
         <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-0.5 text-sm">
-          <span className="px-2 text-slate-500">Letra</span>
+          <span className="px-2 text-slate-500" title="Tamaño máximo. Si no cabe, la ficha baja la letra sola hasta que encaja en la hoja.">Letra máx.</span>
           {(["s", "m", "l"] as Letra[]).map((l) => (
             <button key={l} className={opcion(letra === l)} onClick={() => setLetra(l)}>{{ s: "Pequeña", m: "Normal", l: "Grande" }[l]}</button>
           ))}
@@ -68,8 +67,8 @@ function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: n
         {noCabe && (
           <p className="w-full rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
             {efectivo === "1"
-              ? <>Así no cabe bien en una cara. <button className="font-semibold underline" onClick={() => setModo("2")}>Poner los planos detrás</button>{bajar && <> o {bajar}</>}.</>
-              : <>Los entrenos no caben en una cara. {bajar || "Recorta texto en las sesiones"}.</>}
+              ? <>Ni con la letra más pequeña cabe todo en una cara. <button className="font-semibold underline" onClick={() => setModo("2")}>Poner los planos detrás</button>.</>
+              : <>Hay tanto texto que ni con la letra mínima cabe en una cara: acorta algún texto largo de las sesiones.</>}
           </p>
         )}
       </div>
