@@ -231,9 +231,11 @@ export const ESTILOS_HOJA = `
 .plano-hoja > div { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 @media print {
   @page { size: A4 landscape; margin: 0; }
-  html, body { background: white !important; }
+  html, body { background: white !important; margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; }
+  /* Fuera de las hojas no puede quedar ni un milímetro: cualquier margen sobrante crea una página en blanco. */
+  .ficha-impresion, .ficha-impresion > * { margin: 0 !important; padding: 0 !important; }
   .medidor { display: none !important; }
-  .hoja-a4 { margin: 0; box-shadow: none; height: 209.5mm; break-after: page; page-break-after: always; }
+  .hoja-a4 { margin: 0 !important; box-shadow: none; height: 209mm; break-after: page; page-break-after: always; }
   .hoja-a4:last-child { break-after: auto; page-break-after: auto; }
 }
 `;

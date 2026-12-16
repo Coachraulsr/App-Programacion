@@ -43,7 +43,7 @@ function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: n
   const opcion = (activo: boolean) => `rounded-md px-3 py-1 text-sm ${activo ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"}`;
 
   return (
-    <div className="space-y-4">
+    <div className="ficha-impresion space-y-4">
       <style>{ESTILOS_HOJA}</style>
       <div className="mx-auto flex max-w-[297mm] flex-wrap items-center gap-x-5 gap-y-2 print:hidden">
         <Link href={`/planes/${planId}/mes/${mes}`} className="text-sm text-slate-500 hover:underline">← Editar mes</Link>
