@@ -77,13 +77,15 @@ function tamañoTexto(e: Elemento) {
 const esFijo = (t: string) => !!CATALOGO.find((c) => c.tipo === t)?.fijo;
 const esMuro = (t: string) => t === "Puerta" || t === "Ventana";
 
-export default function PlanoSala({ ancho, largo, elementos, onChange, bloques = [], editable = true, alto = 420, propios = [], onPropios, leyenda = true, ejercicios = [], bloqueados = [] }: {
+export default function PlanoSala({ ancho, largo, elementos, onChange, bloques = [], editable = true, alto = 420, propios = [], onPropios, leyenda = true, ejercicios = [], bloqueados = [], herramientas }: {
   ancho: number; largo: number; elementos: Elemento[]; onChange?: (els: Elemento[]) => void;
   bloques?: string[]; editable?: boolean; alto?: number; leyenda?: boolean;
   /** Ejercicios de la sesión, para colocarlos en el plano como texto (con el color de su bloque). */
   ejercicios?: { nombre: string; bloque: string }[];
   /** Ids que no se pueden mover ni seleccionar (la estructura de la sala en el plano de una sesión). */
   bloqueados?: string[];
+  /** Botones de «+ añadir» que se muestran (por defecto, todo el catálogo). */
+  herramientas?: string[];
   propios?: MaterialPropio[]; onPropios?: (lista: MaterialPropio[]) => void;
 }) {
   const svg = useRef<SVGSVGElement>(null);
@@ -158,7 +160,7 @@ export default function PlanoSala({ ancho, largo, elementos, onChange, bloques =
     <div className="space-y-2">
       {editable && (
         <div className="flex flex-wrap gap-1">
-          {CATALOGO.map((c) => <button key={c.tipo} className="boton-sec !px-2 !py-0.5 text-xs" onClick={() => añadir(c.tipo)}>+ {c.tipo}</button>)}
+          {CATALOGO.filter((c) => !herramientas || herramientas.includes(c.tipo)).map((c) => <button key={c.tipo} className="boton-sec !px-2 !py-0.5 text-xs" onClick={() => añadir(c.tipo)}>+ {c.tipo}</button>)}
           {ejercicios.length > 0 && (
             <div className="flex w-full flex-wrap items-center gap-1 pt-1 text-xs">
               <span className="mr-1 font-medium text-slate-600">Ejercicios de la sesión:</span>
