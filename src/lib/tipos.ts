@@ -6,7 +6,7 @@ export type Plan = { id: string; nombre: string; tipo: string; fecha_inicio: str
 export type Modelo = { id: string; plan_id: string; nombre: string; dias: string | null; orden: number };
 export type Hueco = { id: string; modelo_id: string; orden: number; etiqueta: string | null };
 export type Celda = { hueco_id: string; mes: number; patron_id: string | null; texto: string | null; ejercicio_id: string | null; marcas?: string[] };
-export type PlanMes = { plan_id: string; mes: number; nombre: string | null; estructura: string | null; tematica: string | null; conditioning: string | null; tuning: string | null };
+export type PlanMes = { plan_id: string; mes: number; nombre: string | null; estructura: string | null; tematica: string | null; conditioning: string | null; tuning: string | null; notas?: string | null };
 export type Regla = { id: string; plan_id: string; marca: string; minimo: number; ambito: string; orden: number };
 export type Bloque = {
   id: string; modelo_id: string; mes: number; nombre: string; orden: number;

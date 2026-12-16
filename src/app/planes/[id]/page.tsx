@@ -70,7 +70,9 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
   }
   async function guardarMes(mes: number, campo: keyof PlanMes, valor: string) {
     set({ meses: d!.meses.map((m) => (m.mes === mes ? { ...m, [campo]: valor } : m)) });
-    ok(await supabase.from("plan_meses").upsert({ plan_id: planId, mes, [campo]: valor }));
+    const r = await supabase.from("plan_meses").upsert({ plan_id: planId, mes, [campo]: valor });
+    if (r.error && campo === "notas" && r.error.message.includes("notas")) alert("Falta activar las notas en Supabase (SQL 0007_notas_mes).");
+    else ok(r);
   }
   async function cambiarNumMeses(n: number) {
     if (n < 1 || n > 12) return;
@@ -253,6 +255,19 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
                 ))}
               </tr>
             ))}
+            <tr className="border-t border-slate-100 align-top">
+              <th className="w-44 px-2 py-1 text-left text-xs font-medium text-slate-500">
+                Notas<div className="font-normal text-slate-400">salen en la hoja de los planos de la ficha</div>
+              </th>
+              {meses.map((m) => (
+                <td key={m} className="px-1 py-1">
+                  <textarea className="campo min-h-16 resize-y text-xs" disabled={!editor} placeholder="Explicaciones para el equipo (opcional)"
+                    value={infoMes(m)?.notas ?? ""}
+                    onChange={(e) => set({ meses: upsertMes(d.meses, planId, m, "notas", e.target.value) })}
+                    onBlur={(e) => guardarMes(m, "notas", e.target.value)} />
+                </td>
+              ))}
+            </tr>
           </Tabla>
 
           {d.modelos.map((mod) => {
@@ -399,7 +414,7 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
 
 function upsertMes(lista: PlanMes[], planId: string, mes: number, campo: keyof PlanMes, valor: string): PlanMes[] {
   const existe = lista.some((m) => m.mes === mes);
-  const base: PlanMes = { plan_id: planId, mes, nombre: null, estructura: null, tematica: null, conditioning: null, tuning: null };
+  const base: PlanMes = { plan_id: planId, mes, nombre: null, estructura: null, tematica: null, conditioning: null, tuning: null, notas: null };
   return existe ? lista.map((m) => (m.mes === mes ? { ...m, [campo]: valor } : m)) : [...lista, { ...base, [campo]: valor }];
 }
 

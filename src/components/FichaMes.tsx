@@ -21,7 +21,7 @@ const VERDE = "#a1bfbc", NEGRO = "#21201f", TINTE = "#eaf1f0";
 
 export type SesionFicha = { modelo: Modelo; bloques: Bloque[]; elementos: Elemento[] | null };
 export type DatosFicha = {
-  centro: string; mes: string; estructura: string | null; tematica: string | null;
+  centro: string; mes: string; estructura: string | null; tematica: string | null; notas?: string | null;
   sesiones: SesionFicha[]; lineas: Linea[]; ejercicios: Ejercicio[];
   sala: { ancho: number; largo: number } | null;
 };
@@ -36,7 +36,7 @@ export function FichaMes({ datos, modo, letra, onNoCabe }: {
 }) {
   const max = MAX_PT[letra], min = MIN_PT[modo];
   // Firma del contenido: si cambia (o la letra o el modo), se vuelve a probar desde la letra máxima.
-  const clave = JSON.stringify([letra, modo, datos.lineas.map((l) => [l.id, l.texto, l.ejercicio_id, l.prog_reg, l.semanas, l.bloque_id]),
+  const clave = JSON.stringify([letra, modo, datos.notas ?? "", datos.lineas.map((l) => [l.id, l.texto, l.ejercicio_id, l.prog_reg, l.semanas, l.bloque_id]),
     datos.sesiones.map((s) => s.bloques.map((b) => [b.id, b.nombre, b.formato, b.texto_libre, b.orden]))]);
   const [ajuste, setAjuste] = useState({ clave, pt: max });
   const pt = ajuste.clave === clave ? ajuste.pt : max;
@@ -94,6 +94,13 @@ export function FichaMes({ datos, modo, letra, onNoCabe }: {
     </div>
   );
 
+  const notas = datos.notas?.trim() ? (
+    <div className="min-h-0 overflow-hidden whitespace-pre-line rounded-[1mm] border border-zinc-300 px-[3mm] py-[2mm] text-[9.5pt] leading-snug text-zinc-800">
+      <div className="mb-[1mm] text-[7.5pt] font-semibold uppercase tracking-wide text-zinc-500">Notas</div>
+      {datos.notas.trim()}
+    </div>
+  ) : null;
+
   const cols = `repeat(${Math.max(1, datos.sesiones.length)}, minmax(0, 1fr))`;
 
   return (
@@ -119,6 +126,7 @@ export function FichaMes({ datos, modo, letra, onNoCabe }: {
               {datos.sesiones.map((s) => <div key={s.modelo.id} className="plano-hoja flex min-h-0 flex-col justify-end">{plano(s)}</div>)}
             </div>
             {pieLeyenda}
+            {notas}
           </>
         )}
       </div>
@@ -132,9 +140,9 @@ export function FichaMes({ datos, modo, letra, onNoCabe }: {
                 <div className="plano-hoja flex min-h-0 flex-1 flex-col justify-center">{plano(s)}</div>
               </div>
             ))}
-            {datos.sesiones.length === 3 && <div className="flex items-end">{pieLeyenda}</div>}
+            {datos.sesiones.length === 3 && <div className="flex min-h-0 flex-col justify-between gap-[3mm]">{notas ?? <span />}{pieLeyenda}</div>}
           </div>
-          {datos.sesiones.length !== 3 && pieLeyenda}
+          {datos.sesiones.length !== 3 && <>{notas}{pieLeyenda}</>}
         </div>
       )}
     </>

@@ -31,7 +31,7 @@ function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: n
 
   const datos: DatosFicha = {
     centro: centro.nombre, mes: d.info?.nombre || `Mes ${mes}`,
-    estructura: d.info?.estructura ?? null, tematica: d.info?.tematica ?? null,
+    estructura: d.info?.estructura ?? null, tematica: d.info?.tematica ?? null, notas: d.info?.notas ?? null,
     lineas: d.lineas, ejercicios: d.ejercicios,
     sala: d.sala ? { ancho: d.sala.ancho_m, largo: d.sala.largo_m } : null,
     sesiones: d.modelos.map((m) => ({
