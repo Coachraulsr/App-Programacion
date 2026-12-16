@@ -10,6 +10,7 @@ import { calcularHorarios, generarFicha, lineasAcond, minutosDe, sincronizarConP
 import { nombreLinea, useMes, type DatosMes } from "@/lib/useMes";
 import { esEstructura, planoDeSesion } from "@/lib/sala";
 import CampoEjercicio from "@/components/CampoEjercicio";
+import { escribirProgReg, leerProgReg, type TipoProgReg } from "@/lib/progreg";
 import { CAMPOS, EJEMPLOS, esBloqueAcond, textoAcondAntiguo, tipoDeBloque, tipoDeLinea } from "@/lib/acond";
 import { estructuraDePatron, faseDeBloque, faseDePatron } from "@/lib/calentamiento";
 import type { Bloque, Centro, Linea, Modelo } from "@/lib/tipos";
@@ -361,7 +362,7 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
               <th className="px-1 font-medium">Ejercicio</th>
               {esAcond ? <th className="w-96 font-medium">{CAMPOS[tipoAcond].join(" · ")}</th> : esWarmUp ? <th className="w-56 font-medium">Dosis (reps, tiempo…)</th> : (
                 <>
-                  <th className="w-40 font-medium">Prog-reg</th>
+                  <th className="w-56 font-medium">Prog-reg</th>
                   {semanas.map((s) => <th key={s} className="w-20 font-medium">S{s + 1}</th>)}
                 </>
               )}
@@ -438,8 +439,27 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
                     );
                   })() : (
                   <td>
-                    <input className="celda" disabled={!editor} value={l.prog_reg ?? ""} placeholder={esWarmUp ? "2 x 8, 30\"…" : "+ / −"}
-                      onChange={(e) => setLinea(l, { prog_reg: e.target.value })} onBlur={(e) => guardarLinea(l, { prog_reg: e.target.value })} />
+                    {esWarmUp ? (
+                      <input className="celda" disabled={!editor} value={l.prog_reg ?? ""} placeholder={"2 x 8, 30\"…"}
+                        onChange={(e) => setLinea(l, { prog_reg: e.target.value })} onBlur={(e) => guardarLinea(l, { prog_reg: e.target.value })} />
+                    ) : (() => {
+                      // Prog-reg: botones para marcar si es progresión o regresión (se guarda como «Prog: …» / «Reg: …»).
+                      const pr = leerProgReg(l.prog_reg);
+                      const marcar = (t: TipoProgReg) => guardarLinea(l, { prog_reg: escribirProgReg(pr.tipo === t ? null : t, pr.texto) || null });
+                      return (
+                        <div className="flex gap-1">
+                          {(["prog", "reg"] as const).map((t) => (
+                            <button key={t} disabled={!editor} onClick={() => marcar(t)} title={t === "prog" ? "Es una progresión" : "Es una regresión"}
+                              className={`rounded-md border px-1.5 text-xs font-medium ${pr.tipo === t
+                                ? (t === "prog" ? "border-emerald-600 bg-emerald-600 text-white" : "border-amber-600 bg-amber-600 text-white")
+                                : "border-slate-200 bg-white text-slate-400 hover:text-slate-700"}`}>{t === "prog" ? "Prog" : "Reg"}</button>
+                          ))}
+                          <input className="celda min-w-0" disabled={!editor} value={pr.texto} placeholder="+ / −"
+                            onChange={(e) => setLinea(l, { prog_reg: escribirProgReg(pr.tipo, e.target.value) })}
+                            onBlur={() => guardarLinea(l, { prog_reg: l.prog_reg })} />
+                        </div>
+                      );
+                    })()}
                   </td>)}
                   {!esWarmUp && semanas.map((s) => (
                     <td key={s}><input className="celda text-center" disabled={!editor} value={l.semanas?.[s] ?? ""} placeholder="–"

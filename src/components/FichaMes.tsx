@@ -3,6 +3,7 @@ import { Fragment, useLayoutEffect, useRef } from "react";
 import PlanoSala, { COLORES_BLOQUE, type Elemento } from "@/components/PlanoSala";
 import { calcularHorarios } from "@/lib/fichas";
 import { nombreLinea } from "@/lib/useMes";
+import { leerProgReg } from "@/lib/progreg";
 import { esBloqueAcond, resumenAcond, tipoDeLinea } from "@/lib/acond";
 import type { Bloque, Ejercicio, Linea, Modelo } from "@/lib/tipos";
 
@@ -168,7 +169,10 @@ function BloqueFicha({ b, horario, datos, titulo }: { b: Bloque; horario: string
               <tr className="border-b border-zinc-200 align-top">
                 <td className="px-[1.2mm] py-[0.5mm]">
                   <div className="font-semibold" style={{ color: NEGRO }}>{nombreLinea(l, datos.ejercicios)}</div>
-                  {!warm && l.prog_reg && <div className="text-[0.88em] text-zinc-500">{l.prog_reg}</div>}
+                  {!warm && l.prog_reg && (() => {
+                    const pr = leerProgReg(l.prog_reg);
+                    return <div className="text-[0.88em] text-zinc-500">{pr.tipo && <b className="font-semibold text-zinc-700">{pr.tipo === "prog" ? "Prog: " : "Reg: "}</b>}{pr.texto}</div>;
+                  })()}
                 </td>
                 {warm && <td className="whitespace-nowrap py-[0.5mm] pr-[1.2mm] text-right text-zinc-600">
                   {acond ? resumenAcond(tipoDeLinea(l.semanas), l.semanas ?? [], l.prog_reg) : l.prog_reg}</td>}
