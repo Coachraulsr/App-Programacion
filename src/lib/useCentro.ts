@@ -11,6 +11,8 @@ export function useCentro() {
 
   const cargarCentro = useCallback(async (s: Session | null) => {
     if (!s) { setCentro(null); setCargando(false); return; }
+    // Si alguien me ha invitado a un centro, me une a él (si el SQL del equipo no está, no pasa nada).
+    await supabase.rpc("aceptar_invitaciones").then(() => null, () => null);
     const { data } = await supabase
       .from("miembros")
       .select("rol, centros(id, nombre)")

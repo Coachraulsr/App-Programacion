@@ -35,8 +35,10 @@ export default function Shell({ children }: { children: (centro: Centro) => Reac
           <Link href="/" className="hover:text-slate-900">Planes</Link>
           <Link href="/biblioteca" className="hover:text-slate-900">Biblioteca</Link>
           <Link href="/sala" className="hover:text-slate-900">Sala</Link>
+          {centro.rol === "admin" && <Link href="/equipo" className="hover:text-slate-900">Equipo</Link>}
         </nav>
         <IndicadorGuardado />
+        <button className="text-sm text-slate-500 hover:text-slate-900" onClick={cambiarContraseña}>Contraseña</button>
         <button className="text-sm text-slate-500 hover:text-slate-900" onClick={() => supabase.auth.signOut()}>
           Salir
         </button>
@@ -46,8 +48,15 @@ export default function Shell({ children }: { children: (centro: Centro) => Reac
   );
 }
 
+async function cambiarContraseña() {
+  const nueva = prompt("Nueva contraseña (mínimo 6 caracteres)");
+  if (nueva == null) return;
+  if (nueva.length < 6) { alert("Tiene que tener al menos 6 caracteres."); return; }
+  const { error } = await supabase.auth.updateUser({ password: nueva });
+  alert(error ? error.message : "Contraseña cambiada.");
+}
+
 function Login() {
-  const [modo, setModo] = useState<"entrar" | "registro">("entrar");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
@@ -56,27 +65,20 @@ function Login() {
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
     setOcupado(true); setMsg(null);
-    const { error, data } = modo === "entrar"
-      ? await supabase.auth.signInWithPassword({ email, password })
-      : await supabase.auth.signUp({ email, password });
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
     setOcupado(false);
     if (error) setMsg(traducirError(error.message));
-    else if (modo === "registro" && !data.session) setMsg("Te hemos enviado un correo para confirmar la cuenta. Ábrelo y vuelve aquí para entrar.");
   }
 
   return (
     <div className="flex flex-1 items-center justify-center p-6">
       <form onSubmit={enviar} className="w-full max-w-sm space-y-4 rounded-xl bg-white p-6 shadow-sm">
         <h1 className="text-lg font-semibold">Programación de entrenamientos</h1>
-        <div className="flex gap-2 text-sm">
-          <button type="button" onClick={() => setModo("entrar")} className={modo === "entrar" ? "font-semibold" : "text-slate-500"}>Entrar</button>
-          <span className="text-slate-300">|</span>
-          <button type="button" onClick={() => setModo("registro")} className={modo === "registro" ? "font-semibold" : "text-slate-500"}>Crear cuenta</button>
-        </div>
         <input className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        <input className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" type="password" placeholder="Contraseña (mín. 6 caracteres)" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
-        <button className="boton w-full" disabled={ocupado}>{modo === "entrar" ? "Entrar" : "Crear cuenta"}</button>
+        <input className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" type="password" placeholder="Contraseña" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        <button className="boton w-full" disabled={ocupado}>Entrar</button>
         {msg && <p className="text-sm text-slate-600">{msg}</p>}
+        <p className="text-xs text-slate-400">¿No tienes cuenta? Pídesela al responsable de tu centro.</p>
       </form>
     </div>
   );
