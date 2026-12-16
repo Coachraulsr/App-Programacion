@@ -171,7 +171,10 @@ function BloqueFicha({ b, horario, datos, titulo }: { b: Bloque; horario: string
                   <div className="font-semibold" style={{ color: NEGRO }}>{nombreLinea(l, datos.ejercicios)}</div>
                   {!warm && l.prog_reg && (() => {
                     const pr = leerProgReg(l.prog_reg);
-                    return <div className="text-[0.88em] text-zinc-500">{pr.tipo && <b className="font-semibold text-zinc-700">{pr.tipo === "prog" ? "Prog: " : "Reg: "}</b>}{pr.texto}</div>;
+                    return <>
+                      {pr.prog.trim() && <div className="text-[0.88em] text-zinc-500"><b className="font-semibold text-zinc-700">Prog: </b>{pr.prog}</div>}
+                      {pr.reg.trim() && <div className="text-[0.88em] text-zinc-500"><b className="font-semibold text-zinc-700">Reg: </b>{pr.reg}</div>}
+                    </>;
                   })()}
                 </td>
                 {warm && <td className="whitespace-nowrap py-[0.5mm] pr-[1.2mm] text-right text-zinc-600">
