@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Shell from "@/components/Shell";
 import EditorFormato from "@/components/EditorFormato";
+import ReferenciaPlan from "@/components/ReferenciaPlan";
 import { formatoDe, plural } from "@/lib/formato";
 import CampoEjercicio from "@/components/CampoEjercicio";
 import { supabase } from "@/lib/supabase";
@@ -250,6 +251,8 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
 
       <EditorFormato plan={d.plan} editor={editor} centroId={centro.id}
         onCambio={(c) => { set({ plan: { ...d.plan, ...c } }); guardarPlanParcial(c); }} />
+
+      <ReferenciaPlan centroId={centro.id} planActual={planId} porDefecto={fmt.referencia ?? null} patrones={d.patrones} ejercicios={d.ejercicios} />
 
       <div className={`grid gap-6 ${fmt.checklist ? "xl:grid-cols-[1fr_260px]" : ""}`}>
         <div className="space-y-6 overflow-x-auto">
