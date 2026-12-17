@@ -154,6 +154,17 @@ export function FichaMes({ datos, modo, letra, onNoCabe }: {
   );
 }
 
+/** Agrupa las líneas: las cortas seguidas van juntas (en dos columnas), cada larga va sola a todo el ancho. */
+function gruposEnColumnas<T extends { ancho: boolean }>(items: T[]): T[][] {
+  const grupos: T[][] = [];
+  for (const it of items) {
+    const ult = grupos[grupos.length - 1];
+    if (it.ancho || !ult || ult[0].ancho) grupos.push([it]);
+    else ult.push(it);
+  }
+  return grupos;
+}
+
 export function BloqueFicha({ b, horario, datos, titulo }: { b: Bloque; horario: string | null; datos: DatosFicha; titulo: string }) {
   const lineas = datos.lineas.filter((l) => l.bloque_id === b.id).sort((a, x) => a.orden - x.orden)
     .filter((l) => nombreLinea(l, datos.ejercicios));
@@ -179,19 +190,24 @@ export function BloqueFicha({ b, horario, datos, titulo }: { b: Bloque; horario:
         texto && !textoEnCabecera ? <p className="whitespace-pre-line px-[0.5em] pt-[0.25em] leading-snug">{texto}</p> : null
       ) : warm ? (
         // Calentamiento, Acondicionament y Tuning: ejercicio + dosis en dos columnas para ahorrar alto.
-        <div className="grid grid-cols-2 gap-x-[0.8em] leading-tight">
-          {lineas.map((l) => {
+        // Orden por columnas: se baja por la izquierda y se sigue por la derecha. Un ejercicio largo
+        // ocupa todo el ancho y corta el grupo, para no partir el nombre letra a letra.
+        <div className="leading-tight">
+          {gruposEnColumnas(lineas.map((l) => {
             const nombre = nombreLinea(l, datos.ejercicios);
             const dosis = acond ? resumenAcond(tipoDeLinea(l.semanas), l.semanas ?? [], l.prog_reg) : l.prog_reg ?? "";
-            // Si es largo, ocupa las dos columnas para no partir el nombre letra a letra.
-            const ancho = nombre.length + dosis.length > 32;
-            return (
-              <div key={l.id} className={`flex items-baseline justify-between gap-[0.6em] border-b border-zinc-200 px-[0.5em] py-[0.2em] ${ancho ? "col-span-2" : ""}`}>
-                <span className="min-w-0 break-words font-semibold" style={{ color: NEGRO }}>{nombre}</span>
-                <span className="max-w-[60%] text-right text-zinc-600">{dosis}</span>
-              </div>
-            );
-          })}
+            return { l, nombre, dosis, ancho: nombre.length + dosis.length > 32 };
+          })).map((g, gi) => (
+            <div key={gi} className="grid grid-cols-2 gap-x-[0.8em]"
+              style={g.length > 1 ? { gridAutoFlow: "column", gridTemplateRows: `repeat(${Math.ceil(g.length / 2)}, auto)` } : undefined}>
+              {g.map(({ l, nombre, dosis, ancho }) => (
+                <div key={l.id} className={`flex items-baseline justify-between gap-[0.6em] border-b border-zinc-200 px-[0.5em] py-[0.2em] ${ancho ? "col-span-2" : ""}`}>
+                  <span className="min-w-0 break-words font-semibold" style={{ color: NEGRO }}>{nombre}</span>
+                  <span className="max-w-[60%] text-right text-zinc-600">{dosis}</span>
+                </div>
+              ))}
+            </div>
+          ))}
         </div>
       ) : (
         <table className="w-full table-fixed border-collapse leading-tight">
