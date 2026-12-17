@@ -29,4 +29,24 @@ const fetchConEstado: typeof fetch = async (entrada, init) => {
   } catch (e) { pendientes--; avisar("error"); throw e; }
 };
 
+/**
+ * Enlaces de los correos de Supabase (invitación o recuperar contraseña): llegan con #...type=invite.
+ * Se mira antes de crear el cliente, porque el cliente lee el enlace y lo borra de la barra.
+ * Queda apuntado hasta que la persona crea su contraseña.
+ */
+export const CLAVE_CREAR_CONTRASENA = "hma-crear-contrasena";
+export const CLAVE_ERROR_ENLACE = "hma-error-enlace";
+if (typeof window !== "undefined") {
+  const h = new URLSearchParams(window.location.hash.slice(1));
+  const tipo = h.get("type");
+  if (h.get("access_token") && (tipo === "invite" || tipo === "recovery")) sessionStorage.setItem(CLAVE_CREAR_CONTRASENA, "1");
+  const err = h.get("error_description") || h.get("error");
+  if (err) {
+    sessionStorage.setItem(CLAVE_ERROR_ENLACE, /expired|invalid/i.test(err)
+      ? "El enlace del correo ha caducado o ya se usó. Pide al responsable del centro que te envíe otro."
+      : err.replace(/\+/g, " "));
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+  }
+}
+
 export const supabase = createClient(URL, KEY, { global: { fetch: fetchConEstado } });

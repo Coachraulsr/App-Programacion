@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { escucharGuardado, supabase } from "@/lib/supabase";
+import { CLAVE_CREAR_CONTRASENA, CLAVE_ERROR_ENLACE, escucharGuardado, supabase } from "@/lib/supabase";
 import { useCentro } from "@/lib/useCentro";
 import type { Centro } from "@/lib/tipos";
 import { importarCalentamiento, importarDatosHma } from "@/lib/importarHma";
@@ -9,6 +9,8 @@ import { importarCalentamiento, importarDatosHma } from "@/lib/importarHma";
 export default function Shell({ children }: { children: (centro: Centro) => ReactNode }) {
   const { session, centro, cargando, recargar } = useCentro();
   const revisado = useRef(false);
+  const [crearContrasena, setCrearContrasena] = useState(
+    () => typeof window !== "undefined" && sessionStorage.getItem(CLAVE_CREAR_CONTRASENA) === "1");
 
   // Centros con los datos de HMA: si falta el calentamiento, se carga solo una vez.
   useEffect(() => {
@@ -24,6 +26,9 @@ export default function Shell({ children }: { children: (centro: Centro) => Reac
 
   if (cargando) return <p className="p-8 text-sm text-slate-500">Cargando…</p>;
   if (!session) return <Login />;
+  if (crearContrasena) return <CrearContrasena email={session.user.email ?? ""} onHecho={() => {
+    sessionStorage.removeItem(CLAVE_CREAR_CONTRASENA); setCrearContrasena(false);
+  }} />;
   if (!centro) return <AltaCentro onHecho={recargar} />;
 
   return (
@@ -56,10 +61,47 @@ async function cambiarContraseña() {
   alert(error ? error.message : "Contraseña cambiada.");
 }
 
+/** Primera entrada desde el correo de invitación (o de recuperar contraseña): crear la contraseña. */
+function CrearContrasena({ email, onHecho }: { email: string; onHecho: () => void }) {
+  const [p1, setP1] = useState("");
+  const [p2, setP2] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+
+  async function guardar(e: React.FormEvent) {
+    e.preventDefault();
+    if (p1.length < 6) { setMsg("Tiene que tener al menos 6 caracteres."); return; }
+    if (p1 !== p2) { setMsg("Las dos contraseñas no coinciden."); return; }
+    setOcupado(true); setMsg(null);
+    const { error } = await supabase.auth.updateUser({ password: p1 });
+    setOcupado(false);
+    if (error) setMsg(error.message.includes("different from the old") ? "Tiene que ser distinta de la anterior." : error.message);
+    else onHecho();
+  }
+
+  return (
+    <div className="flex flex-1 items-center justify-center p-6">
+      <form onSubmit={guardar} className="w-full max-w-sm space-y-4 rounded-xl bg-white p-6 shadow-sm">
+        <h1 className="text-lg font-semibold">Crea tu contraseña</h1>
+        <p className="text-sm text-slate-600">Entrarás con <b>{email}</b> y esta contraseña.</p>
+        <input className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" type="password" autoComplete="new-password" placeholder="Contraseña (mínimo 6 caracteres)" value={p1} onChange={(e) => setP1(e.target.value)} required autoFocus />
+        <input className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" type="password" autoComplete="new-password" placeholder="Repite la contraseña" value={p2} onChange={(e) => setP2(e.target.value)} required />
+        <button className="boton w-full" disabled={ocupado}>Guardar y entrar</button>
+        {msg && <p className="text-sm text-red-600">{msg}</p>}
+      </form>
+    </div>
+  );
+}
+
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
+    const m = sessionStorage.getItem(CLAVE_ERROR_ENLACE);
+    sessionStorage.removeItem(CLAVE_ERROR_ENLACE);
+    return m;
+  });
   const [ocupado, setOcupado] = useState(false);
 
   async function enviar(e: React.FormEvent) {
