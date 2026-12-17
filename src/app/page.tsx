@@ -121,7 +121,7 @@ function Planes({ centro }: { centro: Centro }) {
           {visibles.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <Link href={`/planes/${p.id}`} className="font-medium hover:underline">{p.nombre}</Link>
-              <span className="text-xs text-slate-500">{p.num_meses} {plural(formatoDe(p).periodo)} · {tipoDePlan(p)}</span>
+              <span className="text-xs text-slate-500">{p.num_meses} {p.num_meses === 1 ? formatoDe(p).periodo.toLowerCase() : plural(formatoDe(p).periodo)} · {tipoDePlan(p)}</span>
               {editor && (
                 <span className="ml-auto flex gap-2">
                   <button className="boton-mini" onClick={() => duplicar(p)}>Duplicar</button>
@@ -154,7 +154,7 @@ function Planes({ centro }: { centro: Centro }) {
           {plantillas.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <Link href={`/planes/${p.id}`} className="font-medium hover:underline">{p.nombre}</Link>
-              <span className="text-xs text-slate-500">{p.num_meses} {plural(formatoDe(p).periodo)} · {tipoDePlan(p)}</span>
+              <span className="text-xs text-slate-500">{p.num_meses} {p.num_meses === 1 ? formatoDe(p).periodo.toLowerCase() : plural(formatoDe(p).periodo)} · {tipoDePlan(p)}</span>
               {editor && (
                 <span className="ml-auto flex items-center gap-2">
                   <button className="boton-sec !px-2 !py-0.5 text-xs" onClick={() => abrirNuevo(p.id)}>Usar</button>
