@@ -2,7 +2,9 @@ export type Rol = "admin" | "programador" | "entrenador";
 export type Centro = { id: string; nombre: string; rol: Rol };
 export type Patron = { id: string; nombre: string; grupo: string | null; orden: number };
 export type Ejercicio = { id: string; nombre: string; patron_id: string | null; lateralidad: string | null };
-export type Plan = { id: string; nombre: string; tipo: string; fecha_inicio: string | null; num_meses: number; es_plantilla?: boolean };
+export type Plan = { id: string; nombre: string; tipo: string; fecha_inicio: string | null; num_meses: number; es_plantilla?: boolean;
+  /** Formato propio del plan (periodo, bloques, columnas…); null = el de grupos. Ver lib/formato.ts. */
+  formato?: Record<string, unknown> | null };
 export type Modelo = { id: string; plan_id: string; nombre: string; dias: string | null; orden: number };
 export type Hueco = { id: string; modelo_id: string; orden: number; etiqueta: string | null };
 export type Celda = { hueco_id: string; mes: number; patron_id: string | null; texto: string | null; ejercicio_id: string | null; marcas?: string[] };
@@ -11,6 +13,8 @@ export type Regla = { id: string; plan_id: string; marca: string; minimo: number
 export type Bloque = {
   id: string; modelo_id: string; mes: number; nombre: string; orden: number;
   formato: string | null; timing: string | null; num_semanas: number; texto_libre: string | null;
+  /** Tipo de bloque (ver lib/formato.ts); null en sesiones antiguas = se deduce del nombre. */
+  tipo?: string | null;
 };
 export type Linea = {
   id: string; bloque_id: string; hueco_id: string | null; orden: number; ejercicio_id: string | null;

@@ -10,8 +10,10 @@ import { calcularHorarios, generarFicha, lineasAcond, minutosDe, sincronizarConP
 import { nombreLinea, useMes, type DatosMes } from "@/lib/useMes";
 import { esEstructura, planoDeSesion } from "@/lib/sala";
 import CampoEjercicio from "@/components/CampoEjercicio";
+import Referencia from "@/components/Referencia";
 import { escribirProgReg, leerProgReg } from "@/lib/progreg";
 import { CAMPOS, EJEMPLOS, esBloqueAcond, textoAcondAntiguo, tipoDeBloque, tipoDeLinea } from "@/lib/acond";
+import { acondDe, claseBloque, esFormatoAntiguo, esWarm, faseWarm, formatoDe, nombrePeriodo, TIPOS_BLOQUE, tipoBloque as tipoDeB } from "@/lib/formato";
 import { estructuraDePatron, faseDeBloque, faseDePatron } from "@/lib/calentamiento";
 import type { Bloque, Centro, Linea, Modelo } from "@/lib/tipos";
 
@@ -38,19 +40,21 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
     // Falta la sesión si el modelo no tiene bloques, o si tiene bloques sin ninguna línea (generación a medias).
     const bloquesDe = (id: string) => d.bloques.filter((b) => b.modelo_id === id);
     const faltan = d.modelos.filter((m) => !bloquesDe(m.id).some((b) => d.lineas.some((l) => l.bloque_id === b.id)));
+    // Los arreglos de sesiones antiguas solo se aplican a planes con el formato de grupos de siempre.
+    const antiguo = esFormatoAntiguo(d.plan);
     // Sesiones antiguas con un solo «Warm Up»: se divide en estático (lo que ya había) + dinámico (vacío).
-    const unicos = d.bloques.filter((b) => b.nombre.toLowerCase().startsWith("warm") && !faseDeBloque(b.nombre));
+    const unicos = !antiguo ? [] : d.bloques.filter((b) => !b.tipo && b.nombre.toLowerCase().startsWith("warm") && !faseDeBloque(b.nombre));
     // Sesiones sin bloque de Foam roller (anteriores a él): se añade al principio.
-    const sinFoam = d.modelos.filter((m) => bloquesDe(m.id).length && !bloquesDe(m.id).some((b) => b.nombre.toLowerCase().startsWith("foam")));
+    const sinFoam = !antiguo ? [] : d.modelos.filter((m) => bloquesDe(m.id).length && !bloquesDe(m.id).some((b) => b.nombre.toLowerCase().startsWith("foam")));
     // Bloques sin minutos en el formato: se les ponen los habituales para poder calcular el horario.
     const MINUTOS: Record<string, number> = { "potència": 5, "bloc 1": 12, "bloc 2": 14, "acondicionament + extra": 8, "acondicionament": 5, "tuning": 3 };
-    const sinMinutos = d.bloques.filter((b) => MINUTOS[b.nombre.toLowerCase()] && minutosDe(b.formato) === null);
+    const sinMinutos = !antiguo ? [] : d.bloques.filter((b) => MINUTOS[b.nombre.toLowerCase()] && minutosDe(b.formato) === null);
     // Acondicionament antiguo en texto libre (vacío o tal cual salía del plan): pasa a líneas de ejercicios de la biblioteca.
-    const antiguo = textoAcondAntiguo(d.info?.conditioning, d.info?.tuning).trim();
-    const acondTexto = d.bloques.filter((b) => esBloqueAcond(b.nombre) && b.texto_libre !== null && !d.lineas.some((l) => l.bloque_id === b.id)
-      && (!b.texto_libre.trim() || b.texto_libre.trim() === antiguo) && !faltan.some((m) => m.id === b.modelo_id));
+    const textoViejo = textoAcondAntiguo(d.info?.conditioning, d.info?.tuning).trim();
+    const acondTexto = !antiguo ? [] : d.bloques.filter((b) => esBloqueAcond(b.nombre) && b.texto_libre !== null && !d.lineas.some((l) => l.bloque_id === b.id)
+      && (!b.texto_libre.trim() || b.texto_libre.trim() === textoViejo) && !faltan.some((m) => m.id === b.modelo_id));
     // Sesiones con un solo bloque «Acondicionament + Extra»: se separa en Acondicionament (conditioning) y Tuning.
-    const sinTuning = d.bloques.filter((b) => tipoDeBloque(b.nombre) === "Conditioning" && !faltan.some((m) => m.id === b.modelo_id)
+    const sinTuning = !antiguo ? [] : d.bloques.filter((b) => tipoDeBloque(b.nombre) === "Conditioning" && !faltan.some((m) => m.id === b.modelo_id)
       && !d.bloques.some((x) => x.modelo_id === b.modelo_id && tipoDeBloque(x.nombre) === "Tuning"));
     if (!faltan.length && !unicos.length && !sinFoam.length && !sinMinutos.length && !acondTexto.length && !sinTuning.length) return;
     (async () => {
@@ -98,7 +102,7 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
           const viejos = bloquesDe(m.id).map((b) => b.id);
           if (viejos.length) await supabase.from("bloques").delete().in("id", viejos);
           await generarFicha(m.id, mes, d.huecos.filter((h) => h.modelo_id === m.id), d.celdas,
-            d.info?.estructura ?? null, d.info?.conditioning ?? null, d.info?.tuning ?? null, d.ejercicios);
+            d.info?.estructura ?? null, d.info?.conditioning ?? null, d.info?.tuning ?? null, d.ejercicios, formatoDe(d.plan));
         }
       } catch (e) { setAviso((e as Error).message); }
       cargar();
@@ -112,7 +116,7 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
     setAviso("Generando ficha…");
     try {
       await generarFicha(m.id, mes, d!.huecos.filter((h) => h.modelo_id === m.id), d!.celdas,
-        d!.info?.estructura ?? null, d!.info?.conditioning ?? null, d!.info?.tuning ?? null, d!.ejercicios);
+        d!.info?.estructura ?? null, d!.info?.conditioning ?? null, d!.info?.tuning ?? null, d!.ejercicios, formatoDe(d!.plan));
       setAviso(null); cargar();
     } catch (e) { setAviso((e as Error).message); }
   }
@@ -136,7 +140,7 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
     <div className="mx-auto max-w-5xl space-y-5">
       <div className="flex flex-wrap items-baseline gap-3">
         <Link href={`/planes/${planId}`} className="text-sm text-slate-500 hover:underline">← {d.plan.nombre}</Link>
-        <h1 className="text-2xl font-semibold">Sesiones de {d.info?.nombre || `Mes ${mes}`}</h1>
+        <h1 className="text-2xl font-semibold">Sesiones de {d.info?.nombre || nombrePeriodo(d.plan, mes)}</h1>
         <span className="text-sm text-slate-500">{[d.info?.estructura, d.info?.tematica].filter(Boolean).join(" · ")}</span>
         <span className="ml-auto flex gap-2">
           {editor && <button className="boton-sec" onClick={sincronizar}>Traer cambios del plan</button>}
@@ -144,6 +148,8 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
         </span>
       </div>
       {aviso && <p className="text-sm text-slate-600">{aviso}</p>}
+
+      <Referencia centroId={centro.id} planActual={planId} porDefecto={formatoDe(d.plan).referencia ?? null} />
 
       {/* Una sesión por modelo: se elige arriba y se trabaja a pantalla completa. */}
       <div className="flex flex-wrap gap-2">
@@ -170,10 +176,10 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
             ) : (
               <>
                 {(() => {
-                  const horarios = calcularHorarios(bloques);
+                  const horarios = calcularHorarios(bloques, formatoDe(d.plan).inicios);
                   return bloques.map((b) => <EditorBloque key={b.id} d={d} setD={setD} b={b} editor={editor} centroId={centro.id} recargar={cargar} horario={horarios.get(b.id)} />);
                 })()}
-                {editor && <NuevoBloque modelo={modelo} mes={mes} orden={bloques.length} recargar={cargar} />}
+                {editor && <NuevoBloque modelo={modelo} mes={mes} orden={bloques.length} recargar={cargar} columnas={formatoDe(d.plan).columnas.length} />}
               </>
             )}
           </section>
@@ -193,11 +199,11 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
   );
 }
 
-function NuevoBloque({ modelo, mes, orden, recargar }: { modelo: Modelo; mes: number; orden: number; recargar: () => void }) {
+function NuevoBloque({ modelo, mes, orden, recargar, columnas }: { modelo: Modelo; mes: number; orden: number; recargar: () => void; columnas: number }) {
   async function crear() {
     const nombre = prompt("Nombre del bloque (p. ej. Bloc 3, Core, Finisher)");
     if (!nombre) return;
-    await supabase.from("bloques").insert({ modelo_id: modelo.id, mes, nombre, orden });
+    await supabase.from("bloques").insert({ modelo_id: modelo.id, mes, nombre, orden, num_semanas: Math.max(1, columnas) });
     recargar();
   }
   return <button className="boton-mini" onClick={crear}>+ añadir bloque</button>;
@@ -209,11 +215,11 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
 }) {
   const lineas = d.lineas.filter((l) => l.bloque_id === b.id).sort((a, x) => a.orden - x.orden);
   // Calentamiento y Acondicionament funcionan igual: ejercicio + dosis, con filtro por estructura o tipo.
-  const esCalent = b.nombre.toLowerCase().startsWith("warm");
-  const tipoAcond = tipoDeBloque(b.nombre);   // "Conditioning" (Acondicionament), "Tuning" o null
+  const esCalent = esWarm(b);
+  const tipoAcond = acondDe(b);   // "Conditioning" (Acondicionament), "Tuning" o null
   const esAcond = tipoAcond !== null;
   const esWarmUp = esCalent || esAcond;
-  const tipoBloque = (x: Bloque) => (x.nombre.toLowerCase().startsWith("warm") ? "warm" : tipoDeBloque(x.nombre) ?? "entreno");
+  const tipoBloque = (x: Bloque) => (claseBloque(x) === "warm" ? "warm" : acondDe(x) ?? "entreno");
   const esLibre = b.texto_libre !== null && !lineas.length;
   const [filtro, setFiltro] = useState<Record<string, string>>({});
   const semanas = Array.from({ length: b.num_semanas }, (_, i) => i);
@@ -293,7 +299,7 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
     recargar();
   }
 
-  const fase = esCalent ? faseDeBloque(b.nombre) : null;
+  const fase = esCalent ? faseWarm(b) : null;
   const ayudaWarm = fase === "estatico" ? "Guía: movilidad / respiración 4' · control motor 2'."
     : fase === "dinamico" ? "Guía: dinámico 4' (plyo extensiva, coordinación, juegos)."
     : "Guía: movilidad / respiración 4' · control motor 2' · dinámico 4' (plyo extensiva, coordinación).";
@@ -316,6 +322,16 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2">
         <input className="campo !text-base font-semibold" style={{ width: `${Math.max(8, b.nombre.length + 2)}ch` }} disabled={!editor} value={b.nombre} title="Nombre del bloque"
           onChange={(e) => setBloque({ nombre: e.target.value })} onBlur={(e) => guardarBloque({ nombre: e.target.value })} />
+        {editor && (
+          <select className="celda !w-auto !py-1 text-xs text-slate-500" title="Tipo de bloque: cambia cómo se rellenan los ejercicios y cómo sale en la ficha"
+            value={tipoDeB(b)} onChange={async (e) => {
+              const { error } = await supabase.from("bloques").update({ tipo: e.target.value }).eq("id", b.id);
+              if (error) alert(error.message.includes("tipo") ? "Falta activar el formato de planes en Supabase (SQL 0009_formato_plan)." : error.message);
+              else setBloque({ tipo: e.target.value });
+            }}>
+            {TIPOS_BLOQUE.map((t) => <option key={t.tipo} value={t.tipo}>{t.nombre}</option>)}
+          </select>
+        )}
         <label className="flex items-center gap-1 text-xs text-slate-500">Formato
           <input className="celda !w-40" placeholder="p. ej. 3 series · 12'" title="Pon los minutos con ' (p. ej. 12') y el horario se calcula solo." disabled={!editor} value={b.formato ?? ""}
             onChange={(e) => setBloque({ formato: e.target.value })} onBlur={(e) => guardarBloque({ formato: e.target.value })} />
@@ -347,7 +363,7 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
       {esLibre ? (
         <div className="p-3">
           <textarea className="celda min-h-32 resize-y leading-relaxed" disabled={!editor} value={b.texto_libre ?? ""}
-            placeholder={b.nombre.toLowerCase().startsWith("foam") ? "Qué hacemos en el foam (zonas, tiempo por zona…)" : "Escribe el bloque tal como lo verá el equipo"}
+            placeholder={tipoDeB(b) === "foam" ? "Qué hacemos en el foam (zonas, tiempo por zona…)" : "Escribe el bloque tal como lo verá el equipo"}
             onChange={(e) => setBloque({ texto_libre: e.target.value })} onBlur={(e) => guardarBloque({ texto_libre: e.target.value })} />
         </div>
       ) : (
@@ -363,7 +379,7 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
               {esAcond ? <th className="w-96 font-medium">{CAMPOS[tipoAcond].join(" · ")}</th> : esWarmUp ? <th className="w-56 font-medium">Dosis (reps, tiempo…)</th> : (
                 <>
                   <th className="w-72 font-medium">Prog-reg</th>
-                  {semanas.map((s) => <th key={s} className="w-20 font-medium">S{s + 1}</th>)}
+                  {semanas.map((s) => <th key={s} className="w-20 font-medium">{formatoDe(d.plan).columnas[s] ?? `S${s + 1}`}</th>)}
                 </>
               )}
               <th className="w-20" />
@@ -511,9 +527,9 @@ function PlanoModelo({ d, setD, modelo, mes, bloques, editor }: {
       {editor && <p className="text-xs text-slate-500">Suelos, paredes, puertas, racks y poleas están bloqueados aquí; si cambian de verdad, se cambian en <Link href="/sala" className="underline">Sala</Link>.</p>}
       <PlanoSala ancho={d.sala.ancho_m} largo={d.sala.largo_m} elementos={elementos} editable={editor} alto={560}
         propios={d.sala.catalogo ?? []} onPropios={guardarCatalogo}
-        bloques={bloques.filter((b) => !b.nombre.toLowerCase().startsWith("warm")).map((b) => b.nombre)} onChange={cambiar}
+        bloques={bloques.filter((b) => !esWarm(b)).map((b) => b.nombre)} onChange={cambiar}
         bloqueados={elementos.filter(esEstructura).map((e) => e.id)} herramientas={["Texto", "Recuadro"]}
-        ejercicios={[...bloques].sort((a, b) => a.orden - b.orden).filter((b) => !b.nombre.toLowerCase().startsWith("warm"))
+        ejercicios={[...bloques].sort((a, b) => a.orden - b.orden).filter((b) => !esWarm(b))
           .flatMap((b) => d.lineas.filter((l) => l.bloque_id === b.id).sort((a, x) => a.orden - x.orden)
             .map((l) => ({ nombre: nombreLinea(l, d.ejercicios).trim(), bloque: b.nombre })).filter((x) => x.nombre))} />
       {editor && col && (

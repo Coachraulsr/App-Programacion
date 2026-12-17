@@ -4,7 +4,8 @@ import PlanoSala, { COLORES_BLOQUE, type Elemento } from "@/components/PlanoSala
 import { calcularHorarios } from "@/lib/fichas";
 import { nombreLinea } from "@/lib/useMes";
 import { leerProgReg } from "@/lib/progreg";
-import { esBloqueAcond, resumenAcond, tipoDeLinea } from "@/lib/acond";
+import { resumenAcond, tipoDeLinea } from "@/lib/acond";
+import { claseBloque } from "@/lib/formato";
 import type { Bloque, Ejercicio, Linea, Modelo } from "@/lib/tipos";
 
 // Ficha imprimible del MES: los 3 modelos (A, B, C) en una hoja A4 apaisada.
@@ -22,25 +23,29 @@ const VERDE = "#a1bfbc", NEGRO = "#21201f", TINTE = "#eaf1f0";
 export type SesionFicha = { modelo: Modelo; bloques: Bloque[]; elementos: Elemento[] | null };
 export type DatosFicha = {
   centro: string; mes: string; estructura: string | null; tematica: string | null; notas?: string | null;
+  /** Títulos de las columnas de progresión (S1–S4…) y minutos de inicio de las clases. */
+  columnas?: string[]; inicios?: number[];
   sesiones: SesionFicha[]; lineas: Linea[]; ejercicios: Ejercicio[];
   sala: { ancho: number; largo: number } | null;
 };
 
-const esWarm = (b: Bloque) => b.nombre.toLowerCase().startsWith("warm");
-const esFoam = (b: Bloque) => b.nombre.toLowerCase().startsWith("foam");
+const esWarm = (b: Bloque) => claseBloque(b) === "warm";
+const esFoam = (b: Bloque) => claseBloque(b) === "foam" || claseBloque(b) === "texto";
 const ordenar = (bs: Bloque[]) => [...bs].sort((a, b) => a.orden - b.orden);
 const nombresPlano = (bs: Bloque[]) => ordenar(bs).filter((b) => !esWarm(b) && !esFoam(b)).map((b) => b.nombre);
 
 export function FichaMes({ datos, modo, letra, onNoCabe }: {
   datos: DatosFicha; modo: "1" | "2"; letra: Letra; onNoCabe?: (noCabe: boolean) => void;
 }) {
-  const max = MAX_PT[letra], min = MIN_PT[modo];
+  const max = MAX_PT[letra];
   // Firma del contenido: si cambia (o la letra o el modo), se vuelve a probar desde la letra máxima.
   const clave = JSON.stringify([letra, modo, datos.notas ?? "", datos.lineas.map((l) => [l.id, l.texto, l.ejercicio_id, l.prog_reg, l.semanas, l.bloque_id]),
     datos.sesiones.map((s) => s.bloques.map((b) => [b.id, b.nombre, b.formato, b.texto_libre, b.orden]))]);
   const [ajuste, setAjuste] = useState({ clave, pt: max });
   const pt = ajuste.clave === clave ? ajuste.pt : max;
   const conPlano = !!datos.sala && datos.sesiones.some((s) => s.elementos?.length);
+  // Sin planos en la misma cara (o sin planos), la hoja es solo texto y la letra puede bajar más.
+  const min = modo === "1" && conPlano ? MIN_PT["1"] : MIN_PT["2"];
   const leyenda = datos.sesiones.length ? nombresPlano(datos.sesiones[0].bloques) : [];
 
   const hoja1 = useRef<HTMLDivElement>(null);
@@ -110,7 +115,7 @@ export function FichaMes({ datos, modo, letra, onNoCabe }: {
         <div className="grid shrink-0 gap-[5mm]" style={{ gridTemplateColumns: cols }}>
           {datos.sesiones.map((s) => {
             const bs = ordenar(s.bloques);
-            const horarios = calcularHorarios(bs);
+            const horarios = calcularHorarios(bs, datos.inicios);
             return (
               <div key={s.modelo.id} className="min-w-0">
                 {titulo(s.modelo)}
@@ -149,10 +154,10 @@ export function FichaMes({ datos, modo, letra, onNoCabe }: {
   );
 }
 
-function BloqueFicha({ b, horario, datos, titulo }: { b: Bloque; horario: string | null; datos: DatosFicha; titulo: string }) {
+export function BloqueFicha({ b, horario, datos, titulo }: { b: Bloque; horario: string | null; datos: DatosFicha; titulo: string }) {
   const lineas = datos.lineas.filter((l) => l.bloque_id === b.id).sort((a, x) => a.orden - x.orden)
     .filter((l) => nombreLinea(l, datos.ejercicios));
-  const acond = esBloqueAcond(b.nombre);
+  const acond = claseBloque(b) === "acond";
   const warm = esWarm(b) || acond;
   const esTuning = (l: Linea) => acond && tipoDeLinea(l.semanas) === "Tuning";
   const primerTuning = lineas.find(esTuning)?.id;
@@ -194,7 +199,7 @@ function BloqueFicha({ b, horario, datos, titulo }: { b: Bloque; horario: string
             <thead>
               <tr className="text-[0.8em] uppercase text-zinc-500">
                 <th />
-                {sem.map((s) => <th key={s} className="w-[4.6em] text-center font-medium">S{s + 1}</th>)}
+                {sem.map((s) => <th key={s} className={`${sem.length === 1 ? "w-[6.5em]" : "w-[4.6em]"} text-center font-medium`}>{datos.columnas?.[s] ?? `S${s + 1}`}</th>)}
               </tr>
             </thead>
           )}

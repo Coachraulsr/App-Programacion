@@ -6,6 +6,7 @@ import Shell from "@/components/Shell";
 import { ESTILOS_HOJA, FichaMes, type DatosFicha, type Letra } from "@/components/FichaMes";
 import { useMes } from "@/lib/useMes";
 import { planoDeSesion } from "@/lib/sala";
+import { formatoDe, nombrePeriodo } from "@/lib/formato";
 import type { Centro } from "@/lib/tipos";
 
 export default function PaginaFicha() {
@@ -25,12 +26,14 @@ function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: n
   const [letra, setLetra] = useState<Letra>("m");
   const [noCabe1, setNoCabe1] = useState(false); // ¿no cabe todo en una cara? (medido aparte)
   const [noCabe, setNoCabe] = useState(false); // ¿lo que se imprime se corta?
+  const [bajando, setBajando] = useState(false);
 
   if (error) return <p className="text-sm text-red-600">{error}</p>;
   if (!d) return <p className="text-sm text-slate-500">Cargando…</p>;
 
   const datos: DatosFicha = {
-    centro: centro.nombre, mes: d.info?.nombre || `Mes ${mes}`,
+    centro: centro.nombre, mes: d.info?.nombre || nombrePeriodo(d.plan, mes),
+    columnas: formatoDe(d.plan).columnas, inicios: formatoDe(d.plan).inicios,
     estructura: d.info?.estructura ?? null, tematica: d.info?.tematica ?? null, notas: d.info?.notas ?? null,
     lineas: d.lineas, ejercicios: d.ejercicios,
     sala: d.sala ? { ancho: d.sala.ancho_m, largo: d.sala.largo_m } : null,
@@ -40,6 +43,24 @@ function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: n
     })),
   };
   const efectivo: "1" | "2" = modo === "auto" ? (noCabe1 ? "2" : "1") : modo;
+  /** Descarga la ficha como PDF (A4 apaisado, una página por hoja) sin pasar por el diálogo de imprimir. */
+  async function descargar() {
+    setBajando(true);
+    try {
+      const [{ toJpeg }, { jsPDF }] = await Promise.all([import("html-to-image"), import("jspdf")]);
+      const hojas = [...document.querySelectorAll<HTMLElement>(".ficha-visible .hoja-a4")];
+      const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4", compress: true });
+      for (const [i, h] of hojas.entries()) {
+        const img = await toJpeg(h, { pixelRatio: 3, quality: 0.92, backgroundColor: "#ffffff", style: { margin: "0", boxShadow: "none" } });
+        if (i) pdf.addPage("a4", "landscape");
+        pdf.addImage(img, "JPEG", 0, 0, 297, 210);
+      }
+      const limpio = (t: string) => t.replace(/[\\/:*?"<>|]/g, "").trim();
+      pdf.save(`Ficha ${limpio(datos.mes)} - ${limpio(d!.plan.nombre)}.pdf`);
+    } catch (e) {
+      alert("No se ha podido crear el PDF: " + (e as Error).message + ". Puedes usar Imprimir → Guardar como PDF.");
+    } finally { setBajando(false); }
+  }
   const opcion = (activo: boolean) => `rounded-md px-3 py-1 text-sm ${activo ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"}`;
 
   return (
@@ -58,7 +79,10 @@ function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: n
             <button key={l} className={opcion(letra === l)} onClick={() => setLetra(l)}>{{ s: "Pequeña", m: "Normal", l: "Grande" }[l]}</button>
           ))}
         </div>
-        <button className="boton ml-auto" onClick={() => window.print()}>Imprimir / PDF</button>
+        <span className="ml-auto flex gap-2">
+          <button className="boton-sec" onClick={() => window.print()}>Imprimir</button>
+          <button className="boton" disabled={bajando} onClick={descargar}>{bajando ? "Preparando PDF…" : "Descargar PDF"}</button>
+        </span>
         <p className="w-full text-xs text-slate-500">
           {efectivo === "1"
             ? "Los 3 entrenos y sus planos caben en una sola cara."
@@ -72,7 +96,7 @@ function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: n
           </p>
         )}
       </div>
-      <div className="overflow-x-auto print:overflow-visible">
+      <div className="ficha-visible overflow-x-auto print:overflow-visible">
         <FichaMes datos={datos} modo={efectivo} letra={letra} onNoCabe={setNoCabe} />
       </div>
       {/* Copia invisible en modo 1 cara solo para medir si cabe (modo automático). */}

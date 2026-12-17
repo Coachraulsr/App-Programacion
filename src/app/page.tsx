@@ -6,7 +6,10 @@ import Shell from "@/components/Shell";
 import { supabase } from "@/lib/supabase";
 import { crearPlanVacio, duplicarPlan } from "@/lib/planes";
 import { importarPlantillaHma } from "@/lib/importarHma";
+import { importarEjemplos, NOMBRES_EJEMPLOS } from "@/lib/ejemplos";
 import type { Centro, Plan } from "@/lib/tipos";
+import { formatoDe, plural, tipoDePlan } from "@/lib/formato";
+import FiltroTipo from "@/components/FiltroTipo";
 
 export default function Inicio() {
   return <Shell>{(centro) => <Planes centro={centro} />}</Shell>;
@@ -25,6 +28,7 @@ function Planes({ centro }: { centro: Centro }) {
   const [nuevoAbierto, setNuevoAbierto] = useState(false);
   const [nombre, setNombre] = useState("");
   const [origen, setOrigen] = useState("");
+  const [filtro, setFiltro] = useState("");
   const editor = centro.rol !== "entrenador";
   const router = useRouter();
 
@@ -41,6 +45,7 @@ function Planes({ centro }: { centro: Centro }) {
   }, [centro.id]);
 
   const planes = (todos ?? []).filter((p) => !p.es_plantilla);
+  const visibles = planes.filter((p) => !filtro || tipoDePlan(p) === filtro);
   const plantillas = (todos ?? []).filter((p) => p.es_plantilla);
 
   async function trabajar(texto: string, fn: () => Promise<string | void>, abrir = true) {
@@ -101,7 +106,7 @@ function Planes({ centro }: { centro: Centro }) {
               </label>
             </div>
             <p className="text-xs text-slate-500">
-              {origen ? "Se copia todo (meses, modelos, huecos, patrones, ejercicios y checklist) y luego lo adaptas. El original no cambia."
+              {origen ? "Se copia todo (formato, periodos, modelos, ejercicios, checklist y, si es un plan, también sus sesiones y planos) y luego lo adaptas. El original no cambia."
                 : "Se crea con 4 meses, 3 modelos y 9 huecos por modelo, todo en blanco."}
             </p>
             <div className="flex gap-2">
@@ -111,11 +116,12 @@ function Planes({ centro }: { centro: Centro }) {
           </div>
         )}
 
+        <FiltroTipo valor={filtro} onCambio={setFiltro} tipos={[...new Set(planes.map(tipoDePlan))]} />
         <ul className="divide-y divide-slate-200 rounded-xl bg-white shadow-sm">
-          {planes.map((p) => (
+          {visibles.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <Link href={`/planes/${p.id}`} className="font-medium hover:underline">{p.nombre}</Link>
-              <span className="text-xs text-slate-500">{p.num_meses} meses · {p.tipo}</span>
+              <span className="text-xs text-slate-500">{p.num_meses} {plural(formatoDe(p).periodo)} · {tipoDePlan(p)}</span>
               {editor && (
                 <span className="ml-auto flex gap-2">
                   <button className="boton-mini" onClick={() => duplicar(p)}>Duplicar</button>
@@ -129,6 +135,13 @@ function Planes({ centro }: { centro: Centro }) {
         </ul>
       </section>
 
+      {editor && esHma && NOMBRES_EJEMPLOS.some((n) => !todos.some((p) => p.nombre === n)) && (
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-dashed border-slate-300 bg-white/60 px-4 py-3 text-sm">
+          <span className="flex-1 text-slate-600">Ejemplos listos para duplicar: <b>Vida Activa</b> (Desembre 26), <b>Christmas Camp 2025</b> y <b>Summer Camp 2026</b> (fases 1-3), con sus sesiones hechas y una plantilla de cada uno.</span>
+          <button className="boton-sec" disabled={!!ocupado} onClick={() => trabajar("Cargando ejemplos…", () => importarEjemplos(centro.id, setOcupado), false)}>Cargar ejemplos</button>
+        </div>
+      )}
+
       <section className="space-y-3">
         <div>
           <h2 className="text-lg font-semibold">Plantillas</h2>
@@ -141,7 +154,7 @@ function Planes({ centro }: { centro: Centro }) {
           {plantillas.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <Link href={`/planes/${p.id}`} className="font-medium hover:underline">{p.nombre}</Link>
-              <span className="text-xs text-slate-500">{p.num_meses} meses · {p.tipo}</span>
+              <span className="text-xs text-slate-500">{p.num_meses} {plural(formatoDe(p).periodo)} · {tipoDePlan(p)}</span>
               {editor && (
                 <span className="ml-auto flex items-center gap-2">
                   <button className="boton-sec !px-2 !py-0.5 text-xs" onClick={() => abrirNuevo(p.id)}>Usar</button>

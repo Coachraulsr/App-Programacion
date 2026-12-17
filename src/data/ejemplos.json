@@ -1,0 +1,3210 @@
+[
+ {
+  "nombre": "Vida Activa Desembre 26 (ejemplo)",
+  "tipo": "Vida Activa",
+  "num_meses": 1,
+  "formato": {
+   "periodo": "Mes",
+   "columnas": [
+    "S1",
+    "S2",
+    "S3",
+    "S4"
+   ],
+   "antes": [
+    {
+     "nombre": "Foam roller",
+     "minutos": 5,
+     "tipo": "foam"
+    },
+    {
+     "nombre": "Warm Up",
+     "minutos": 10,
+     "tipo": "calentamiento"
+    }
+   ],
+   "partes": [
+    {
+     "nombre": "Potència",
+     "minutos": 8
+    },
+    {
+     "nombre": "Bloc 1",
+     "minutos": 8
+    },
+    {
+     "nombre": "Bloc 2",
+     "minutos": 8
+    }
+   ],
+   "despues": [
+    {
+     "nombre": "Acondicionament",
+     "minutos": 5,
+     "tipo": "conditioning"
+    }
+   ],
+   "checklist": false,
+   "acond": false,
+   "inicios": [
+    0,
+    15,
+    45
+   ],
+   "referencia": null
+  },
+  "meses": [
+   {
+    "mes": 1,
+    "nombre": "Desembre 26",
+    "estructura": "3-3-3",
+    "tematica": null,
+    "notas": null
+   }
+  ],
+  "modelos": [
+   {
+    "nombre": "Model A",
+    "dias": "Dilluns-Dimarts",
+    "periodos": {
+     "1": [
+      {
+       "nombre": "Foam roller",
+       "tipo": "foam",
+       "formato": "5'",
+       "texto_libre": "",
+       "lineas": []
+      },
+      {
+       "nombre": "Warm Up",
+       "tipo": "calentamiento",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Stand Hip Stretch",
+         "d": "x5c"
+        },
+        {
+         "t": "Stand Ham Stretch",
+         "d": "x5c"
+        },
+        {
+         "t": "Stand Open Book",
+         "d": "x5c"
+        },
+        {
+         "t": "Prone Swimmer Wall",
+         "d": "x6"
+        },
+        {
+         "t": "Scapular Push Wall",
+         "d": "x8"
+        },
+        {
+         "t": "DL amb Foam",
+         "d": "x8"
+        },
+        {
+         "t": "March",
+         "d": "x20m"
+        }
+       ]
+      },
+      {
+       "nombre": "Potència",
+       "tipo": "entreno",
+       "formato": "8'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Slam Throw",
+         "sem": [
+          "5c",
+          "",
+          "",
+          ""
+         ],
+         "prog": null
+        },
+        {
+         "t": "Diagonal Jumps",
+         "sem": [
+          "5c",
+          "",
+          "",
+          ""
+         ],
+         "prog": null
+        },
+        {
+         "t": "Plank 15cm Box",
+         "sem": [
+          "5 resp",
+          "",
+          "",
+          ""
+         ],
+         "prog": null
+        }
+       ]
+      },
+      {
+       "nombre": "Bloc 1",
+       "tipo": "entreno",
+       "formato": "8'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Press Out March",
+         "sem": [
+          "5c",
+          "",
+          "6c",
+          ""
+         ],
+         "prog": "Press Out Hold"
+        },
+        {
+         "t": "DB Row",
+         "sem": [
+          "8c",
+          "",
+          "6c",
+          ""
+         ],
+         "prog": null
+        },
+        {
+         "t": "SQ Lateral Hold",
+         "sem": [
+          "15''",
+          "",
+          "20''",
+          ""
+         ],
+         "prog": "Supported Ring"
+        }
+       ]
+      },
+      {
+       "nombre": "Bloc 2",
+       "tipo": "entreno",
+       "formato": "8'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "TK to Stand",
+         "sem": [
+          "5c",
+          "",
+          "6c",
+          ""
+         ],
+         "prog": null
+        },
+        {
+         "t": "Pes Mort amb goma ISO 3''",
+         "sem": [
+          "8",
+          "",
+          "6",
+          ""
+         ],
+         "prog": null
+        },
+        {
+         "t": "Alternate DB Bench Press",
+         "sem": [
+          "8c",
+          "",
+          "10c",
+          ""
+         ],
+         "prog": null
+        }
+       ]
+      },
+      {
+       "nombre": "Acondicionament",
+       "tipo": "conditioning",
+       "formato": "5'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Farmer Carry",
+         "d": "3 x 8 (8-12 kg)"
+        },
+        {
+         "t": "Sled Push: empènyer - estirar",
+         "d": "x4 (10-30 kg)"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "nombre": "Model B",
+    "dias": "Dimecres-Dijous",
+    "periodos": {
+     "1": [
+      {
+       "nombre": "Foam roller",
+       "tipo": "foam",
+       "formato": "5'",
+       "texto_libre": "",
+       "lineas": []
+      },
+      {
+       "nombre": "Warm Up",
+       "tipo": "calentamiento",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Stand Hip Stretch",
+         "d": "x5c"
+        },
+        {
+         "t": "Stand Ham Stretch",
+         "d": "x5c"
+        },
+        {
+         "t": "Stand Open Book",
+         "d": "x5c"
+        },
+        {
+         "t": "Prone Swimmer Wall",
+         "d": "x6"
+        },
+        {
+         "t": "Joc: 1 - SQ · 2 - DL · 3 - Peu D · 4 - Peu E",
+         "d": ""
+        }
+       ]
+      },
+      {
+       "nombre": "Potència",
+       "tipo": "entreno",
+       "formato": "8'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "1 leg Chest Pass",
+         "sem": [
+          "5c",
+          "",
+          "",
+          ""
+         ],
+         "prog": null
+        },
+        {
+         "t": "Front-Backward Band",
+         "sem": [
+          "5c",
+          "",
+          "",
+          ""
+         ],
+         "prog": null
+        },
+        {
+         "t": "KB Swing amb goma",
+         "sem": [
+          "10",
+          "",
+          "",
+          ""
+         ],
+         "prog": null
+        }
+       ]
+      },
+      {
+       "nombre": "Bloc 1",
+       "tipo": "entreno",
+       "formato": "8'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Cable Row Backwards",
+         "sem": [
+          "6c",
+          "",
+          "8c",
+          ""
+         ],
+         "prog": null
+        },
+        {
+         "t": "Step Down",
+         "sem": [
+          "6c",
+          "",
+          "5c",
+          ""
+         ],
+         "prog": null
+        },
+        {
+         "t": "Stand Band Hip Flex Dynamic",
+         "sem": [
+          "8c",
+          "",
+          "10c",
+          ""
+         ],
+         "prog": null
+        }
+       ]
+      },
+      {
+       "nombre": "Bloc 2",
+       "tipo": "entreno",
+       "formato": "8'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Flexions",
+         "sem": [
+          "8",
+          "",
+          "6",
+          ""
+         ],
+         "prog": null
+        },
+        {
+         "t": "Calf Raise Uni",
+         "sem": [
+          "8c",
+          "",
+          "10c",
+          ""
+         ],
+         "prog": null
+        },
+        {
+         "t": "Stand Chop n Lift",
+         "sem": [
+          "6c",
+          "",
+          "8c",
+          ""
+         ],
+         "prog": null
+        }
+       ]
+      },
+      {
+       "nombre": "Acondicionament",
+       "tipo": "conditioning",
+       "formato": "5'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Farmer Carry",
+         "d": "3 x 8 (8-12 kg)"
+        },
+        {
+         "t": "Sled Push: empènyer - estirar",
+         "d": "x4 (10-30 kg)"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "nombre": "Christmas Camp 2025 (ejemplo)",
+  "tipo": "Camp",
+  "num_meses": 1,
+  "formato": {
+   "periodo": "Semana",
+   "columnas": [
+    "Dosis"
+   ],
+   "antes": [
+    {
+     "nombre": "Foam roller",
+     "minutos": 5,
+     "tipo": "foam"
+    },
+    {
+     "nombre": "Mobilitat",
+     "minutos": 5,
+     "tipo": "calentamiento-estatico"
+    },
+    {
+     "nombre": "Activació",
+     "minutos": 3,
+     "tipo": "calentamiento-estatico"
+    },
+    {
+     "nombre": "Dynamic",
+     "minutos": 8,
+     "tipo": "calentamiento-dinamico"
+    }
+   ],
+   "partes": [
+    {
+     "nombre": "Potència",
+     "minutos": 10
+    },
+    {
+     "nombre": "Bloc 1",
+     "minutos": 12
+    },
+    {
+     "nombre": "Bloc 2",
+     "minutos": 12
+    }
+   ],
+   "despues": [
+    {
+     "nombre": "Cardio",
+     "minutos": 10,
+     "tipo": "conditioning"
+    }
+   ],
+   "checklist": false,
+   "acond": false,
+   "inicios": [
+    0
+   ],
+   "referencia": null
+  },
+  "meses": [
+   {
+    "mes": 1,
+    "nombre": "Christmas 2025",
+    "estructura": "4-3-3",
+    "tematica": null,
+    "notas": "Cardio para nuevos: bike 10/20 x8. Minutos de cada bloque orientativos: ajústalos en la sesión."
+   }
+  ],
+  "modelos": [
+   {
+    "nombre": "Día 1",
+    "dias": "Vector Vertical",
+    "periodos": {
+     "1": [
+      {
+       "nombre": "Foam roller",
+       "tipo": "foam",
+       "formato": "5'",
+       "texto_libre": "Bessons, isquios, glutis, lumbar, esquena alta, dorsal, quads, VL, add",
+       "lineas": []
+      },
+      {
+       "nombre": "Mobilitat",
+       "tipo": "calentamiento-estatico",
+       "formato": "5'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Supine Hamstring Stretch",
+         "d": "x5c"
+        },
+        {
+         "t": "Hip Flexion Stretch",
+         "d": "x5c"
+        },
+        {
+         "t": "Wide T Spine Rotation",
+         "d": "x5c"
+        },
+        {
+         "t": "Ankle Mob",
+         "d": "x8c"
+        }
+       ]
+      },
+      {
+       "nombre": "Activació",
+       "tipo": "calentamiento-estatico",
+       "formato": "3'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Glute bridge Uni w flexion",
+         "d": "x8c"
+        },
+        {
+         "t": "Supine Hip Flexion w band",
+         "d": "x5c"
+        }
+       ]
+      },
+      {
+       "nombre": "Dynamic",
+       "tipo": "calentamiento-dinamico",
+       "formato": "8'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Wall Drill Hold",
+         "d": "x3 5\""
+        },
+        {
+         "t": "Lunge Forward",
+         "d": "x20m"
+        },
+        {
+         "t": "Pes mort 1 cama",
+         "d": "x20m"
+        },
+        {
+         "t": "Straight Leg Walk",
+         "d": "x20m"
+        },
+        {
+         "t": "Linear Skip",
+         "d": "x20m"
+        },
+        {
+         "t": "B run",
+         "d": "x20 m"
+        },
+        {
+         "t": "Bilateral Linear Pogos",
+         "d": "x20m"
+        },
+        {
+         "t": "Wicket Runs",
+         "d": "x2"
+        }
+       ]
+      },
+      {
+       "nombre": "Potència",
+       "tipo": "entreno",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Landings from box",
+         "d": "x5"
+        },
+        {
+         "t": "Seated jump",
+         "d": "x8"
+        },
+        {
+         "t": "Chest pass",
+         "d": "x10"
+        },
+        {
+         "t": "Sprint 10mts",
+         "d": "x3"
+        }
+       ]
+      },
+      {
+       "nombre": "Bloc 1",
+       "tipo": "entreno",
+       "formato": "12'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Goblet Squat",
+         "d": "x8"
+        },
+        {
+         "t": "Press de banca DB",
+         "d": "x8"
+        },
+        {
+         "t": "Banded deadbug",
+         "d": "x5c"
+        }
+       ]
+      },
+      {
+       "nombre": "Bloc 2",
+       "tipo": "entreno",
+       "formato": "12'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "DL",
+         "d": "x8"
+        },
+        {
+         "t": "Chin ups",
+         "d": "x6"
+        },
+        {
+         "t": "Uni Calf Raise Hold",
+         "d": "x30\"c"
+        }
+       ]
+      },
+      {
+       "nombre": "Cardio",
+       "tipo": "conditioning",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Bike",
+         "d": "30/30 x6 (nuevos 10/20 x8)"
+        },
+        {
+         "t": "Correr 6x20m",
+         "d": "x8 · 30\""
+        },
+        {
+         "t": "Trineu",
+         "d": "4 x 40 · rec 30\""
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "nombre": "Día 2",
+    "dias": "Vector Lateral",
+    "periodos": {
+     "1": [
+      {
+       "nombre": "Foam roller",
+       "tipo": "foam",
+       "formato": "5'",
+       "texto_libre": "Bessons, isquios, glutis, lumbar, esquena alta, dorsal, quads, VL, add",
+       "lineas": []
+      },
+      {
+       "nombre": "Mobilitat",
+       "tipo": "calentamiento-estatico",
+       "formato": "5'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "HK Hamstring Stretch",
+         "d": "x5c"
+        },
+        {
+         "t": "Hip Flexion Stretch w Rotation",
+         "d": "x5c"
+        },
+        {
+         "t": "90/90 dynamic",
+         "d": "x5c"
+        },
+        {
+         "t": "Hip rock",
+         "d": "x5c"
+        }
+       ]
+      },
+      {
+       "nombre": "Activació",
+       "tipo": "calentamiento-estatico",
+       "formato": "3'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Circuit Mini band (rotacions uni/bi, passes laterals, 1 leg hold)",
+         "d": ""
+        }
+       ]
+      },
+      {
+       "nombre": "Dynamic",
+       "tipo": "calentamiento-dinamico",
+       "formato": "8'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Squat Lateral",
+         "d": "x5c"
+        },
+        {
+         "t": "Shuffle",
+         "d": "x20m"
+        },
+        {
+         "t": "Carioca",
+         "d": "x20m"
+        },
+        {
+         "t": "Lateral Skip",
+         "d": "x20m"
+        },
+        {
+         "t": "Crossover Skip",
+         "d": "x20m"
+        },
+        {
+         "t": "Shuffle Stop",
+         "d": "x20m"
+        },
+        {
+         "t": "Crossover continuous",
+         "d": "x5c"
+        },
+        {
+         "t": "Shuffle Go",
+         "d": "x2c"
+        }
+       ]
+      },
+      {
+       "nombre": "Potència",
+       "tipo": "entreno",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Lat drop to bound w/ cable",
+         "d": "x5c"
+        },
+        {
+         "t": "Shuffle side toss",
+         "d": "x5c"
+        },
+        {
+         "t": "Hurdle lat jump to stick",
+         "d": "x5c"
+        },
+        {
+         "t": "5-10",
+         "d": "x3"
+        }
+       ]
+      },
+      {
+       "nombre": "Bloc 1",
+       "tipo": "entreno",
+       "formato": "12'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Lat squat",
+         "d": "x6c"
+        },
+        {
+         "t": "HK lat landmine press",
+         "d": "x6c"
+        },
+        {
+         "t": "Suitcase carry",
+         "d": "x20 mts/c"
+        }
+       ]
+      },
+      {
+       "nombre": "Bloc 2",
+       "tipo": "entreno",
+       "formato": "12'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Landmine SLDL",
+         "d": "x8c"
+        },
+        {
+         "t": "Hk cable row",
+         "d": "x8c"
+        },
+        {
+         "t": "Koichi/Copenhagen plank",
+         "d": "x5resp/c"
+        }
+       ]
+      },
+      {
+       "nombre": "Cardio",
+       "tipo": "conditioning",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Bike",
+         "d": "30/30 x6 (nuevos 10/20 x8)"
+        },
+        {
+         "t": "Correr 6x20m",
+         "d": "x8 · 30\""
+        },
+        {
+         "t": "Trineu",
+         "d": "4 x 40 · rec 30\""
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "nombre": "Día 3",
+    "dias": "Vector Horizontal",
+    "periodos": {
+     "1": [
+      {
+       "nombre": "Foam roller",
+       "tipo": "foam",
+       "formato": "5'",
+       "texto_libre": "Bessons, isquios, glutis, lumbar, esquena alta, dorsal, quads, VL, add",
+       "lineas": []
+      },
+      {
+       "nombre": "Mobilitat",
+       "tipo": "calentamiento-estatico",
+       "formato": "5'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Spiderman",
+         "d": "x5c"
+        },
+        {
+         "t": "Leg Lowering Assistit",
+         "d": "x5c"
+        },
+        {
+         "t": "Add Rock",
+         "d": "x8c"
+        },
+        {
+         "t": "Downward Dog",
+         "d": "x6"
+        }
+       ]
+      },
+      {
+       "nombre": "Activació",
+       "tipo": "calentamiento-estatico",
+       "formato": "3'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Glute bridge",
+         "d": "x10"
+        },
+        {
+         "t": "Supine Hip Flexion w band",
+         "d": "x5c"
+        }
+       ]
+      },
+      {
+       "nombre": "Dynamic",
+       "tipo": "calentamiento-dinamico",
+       "formato": "8'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Wall drill load & lift",
+         "d": "x5c"
+        },
+        {
+         "t": "Duck Walk",
+         "d": "x20m"
+        },
+        {
+         "t": "Pes mort 1 cama",
+         "d": "x20m"
+        },
+        {
+         "t": "B-skip",
+         "d": "x20 mts"
+        },
+        {
+         "t": "Shuffle",
+         "d": "x20m"
+        },
+        {
+         "t": "Crossover Skip",
+         "d": "x20m"
+        },
+        {
+         "t": "B run",
+         "d": "x20 m"
+        },
+        {
+         "t": "Back pedal",
+         "d": "x20 mts"
+        },
+        {
+         "t": "Wicket Runs + stop",
+         "d": "x2"
+        }
+       ]
+      },
+      {
+       "nombre": "Potència",
+       "tipo": "entreno",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Triple broad jump",
+         "d": "x4"
+        },
+        {
+         "t": "3 P Sprint Start Chest Pass",
+         "d": "x5c"
+        },
+        {
+         "t": "4 - 3 (back pedal) - 7 sprint",
+         "d": "x3"
+        },
+        {
+         "t": "CMJ Test",
+         "d": "x3"
+        }
+       ]
+      },
+      {
+       "nombre": "Bloc 1",
+       "tipo": "entreno",
+       "formato": "12'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Forward lunge",
+         "d": "x8c"
+        },
+        {
+         "t": "Push up",
+         "d": "x10"
+        },
+        {
+         "t": "Quadruped kb push/pull",
+         "d": "x5c"
+        }
+       ]
+      },
+      {
+       "nombre": "Bloc 2",
+       "tipo": "entreno",
+       "formato": "12'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Unilat hip lift",
+         "d": "x6c"
+        },
+        {
+         "t": "Ring Rows",
+         "d": "x12"
+        },
+        {
+         "t": "Leg Curl",
+         "d": "x10"
+        }
+       ]
+      },
+      {
+       "nombre": "Cardio",
+       "tipo": "conditioning",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Bike",
+         "d": "30/30 x6 (nuevos 10/20 x8)"
+        },
+        {
+         "t": "Correr 6x20m",
+         "d": "x8 · 30\""
+        },
+        {
+         "t": "Trineu",
+         "d": "4 x 40 · rec 30\""
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "nombre": "Summer Camp 2026 (ejemplo)",
+  "tipo": "Camp",
+  "num_meses": 3,
+  "formato": {
+   "periodo": "Fase",
+   "columnas": [
+    "Dosis"
+   ],
+   "antes": [
+    {
+     "nombre": "Foam roller",
+     "minutos": 5,
+     "tipo": "foam"
+    },
+    {
+     "nombre": "Mobilitat",
+     "minutos": 5,
+     "tipo": "calentamiento-estatico"
+    },
+    {
+     "nombre": "Activació",
+     "minutos": 2,
+     "tipo": "calentamiento-estatico"
+    },
+    {
+     "nombre": "Dynamic",
+     "minutos": 10,
+     "tipo": "calentamiento-dinamico"
+    }
+   ],
+   "partes": [
+    {
+     "nombre": "Plyo + Speed",
+     "minutos": 10
+    },
+    {
+     "nombre": "Tests",
+     "minutos": 5
+    },
+    {
+     "nombre": "Strength 1",
+     "minutos": 12
+    },
+    {
+     "nombre": "Strength 2",
+     "minutos": 15
+    }
+   ],
+   "despues": [
+    {
+     "nombre": "Cardio",
+     "minutos": 10,
+     "tipo": "conditioning"
+    }
+   ],
+   "checklist": false,
+   "acond": false,
+   "inicios": [
+    0
+   ],
+   "referencia": null
+  },
+  "meses": [
+   {
+    "mes": 1,
+    "nombre": "Fase 1",
+    "estructura": null,
+    "tematica": null,
+    "notas": null
+   },
+   {
+    "mes": 2,
+    "nombre": "Fase 2",
+    "estructura": null,
+    "tematica": null,
+    "notas": "En el Excel, la Setmana 2 cambia el Warm Up (A↔B) y el orden de algún bloque de fuerza. Aquí está la Setmana 1 i 3."
+   },
+   {
+    "mes": 3,
+    "nombre": "Fase 3",
+    "estructura": null,
+    "tematica": null,
+    "notas": "En el Excel, la Setmana 2 cambia el Warm Up (A↔B) y el orden de algún bloque de fuerza. Aquí está la Setmana 1 i 3."
+   }
+  ],
+  "modelos": [
+   {
+    "nombre": "Lineal A",
+    "dias": "Dilluns",
+    "periodos": {
+     "1": [
+      {
+       "nombre": "Foam roller",
+       "tipo": "foam",
+       "formato": "5'",
+       "texto_libre": "Bessons, isquios, glutis, lumbar, esquena alta, dorsal, quads, VL, add",
+       "lineas": []
+      },
+      {
+       "nombre": "Mobilitat",
+       "tipo": "calentamiento-estatico",
+       "formato": "5'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Spiderman w rotation",
+         "d": "x5c"
+        },
+        {
+         "t": "Leg Lowering Assistit",
+         "d": "x5c"
+        },
+        {
+         "t": "Ankle Mob",
+         "d": "x6"
+        }
+       ]
+      },
+      {
+       "nombre": "Activació",
+       "tipo": "calentamiento-estatico",
+       "formato": "2'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Glute bridge",
+         "d": "x10"
+        },
+        {
+         "t": "Supine Hip Flexion w hand",
+         "d": "x5c"
+        }
+       ]
+      },
+      {
+       "nombre": "Dynamic",
+       "tipo": "calentamiento-dinamico",
+       "formato": "10' Dirigit",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Toe touch Squat",
+         "d": "x5"
+        },
+        {
+         "t": "Wall Drill Hold Up",
+         "d": "x5resp"
+        },
+        {
+         "t": "Wall Drill Hold down",
+         "d": "x5resp"
+        },
+        {
+         "t": "Wall Drill Load&Lift",
+         "d": "x5reps/c"
+        },
+        {
+         "t": "High knees march",
+         "d": "x20m"
+        },
+        {
+         "t": "High knees skip",
+         "d": "x20m"
+        },
+        {
+         "t": "A Run",
+         "d": "x20m"
+        },
+        {
+         "t": "B Run",
+         "d": "x20m"
+        },
+        {
+         "t": "Linear Pogos",
+         "d": "x20n"
+        }
+       ]
+      },
+      {
+       "nombre": "Plyo + Speed",
+       "tipo": "entreno",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Box Drop",
+         "d": "x5"
+        },
+        {
+         "t": "Seated Jump",
+         "d": "x5"
+        },
+        {
+         "t": "Fast Feet Linear FFE 1 by 1",
+         "d": "x10"
+        },
+        {
+         "t": "Standing Chest Pass",
+         "d": "x10"
+        }
+       ]
+      },
+      {
+       "nombre": "Tests",
+       "tipo": "entreno",
+       "formato": "5'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "CMJ Test",
+         "d": "x3"
+        },
+        {
+         "t": "Wicket + Sprint Test 10m",
+         "d": "x3"
+        }
+       ]
+      },
+      {
+       "nombre": "Strength 1",
+       "tipo": "entreno",
+       "formato": "8'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Goblet Squat 5\"",
+         "d": "x5c"
+        },
+        {
+         "t": "Planxa Frontal",
+         "d": "x5resp"
+        }
+       ]
+      },
+      {
+       "nombre": "Strength 2",
+       "tipo": "entreno",
+       "formato": "12'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "HK Cable Row",
+         "d": "x8"
+        },
+        {
+         "t": "Wide Bridge Hold",
+         "d": "x5resp"
+        },
+        {
+         "t": "DB Bench Press",
+         "d": "x8"
+        }
+       ]
+      },
+      {
+       "nombre": "Cardio",
+       "tipo": "conditioning",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Airbike 10/20 o MAS Test",
+         "d": ""
+        },
+        {
+         "t": "Shuttle 4x20m",
+         "d": "x6"
+        },
+        {
+         "t": "Tempo 8x20m",
+         "d": "x6"
+        }
+       ]
+      }
+     ],
+     "2": [
+      {
+       "nombre": "Foam roller",
+       "tipo": "foam",
+       "formato": "5'",
+       "texto_libre": "Bessons, isquios, glutis, lumbar, esquena alta, dorsal, quads, VL, add",
+       "lineas": []
+      },
+      {
+       "nombre": "Mobilitat",
+       "tipo": "calentamiento-estatico",
+       "formato": "5'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Spiderman to ham stretch",
+         "d": "x5c"
+        },
+        {
+         "t": "Add Stretch + thoraric rot",
+         "d": "x5c"
+        },
+        {
+         "t": "HK Ankle Mob",
+         "d": "x8c"
+        }
+       ]
+      },
+      {
+       "nombre": "Activació",
+       "tipo": "calentamiento-estatico",
+       "formato": "2'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Glute Bridge uni",
+         "d": "x8c"
+        },
+        {
+         "t": "Prone Hip Flexion",
+         "d": "x5c"
+        }
+       ]
+      },
+      {
+       "nombre": "Dynamic",
+       "tipo": "calentamiento-dinamico",
+       "formato": "10' Dirigit",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Wall Drill Load&Lift + Switch",
+         "d": "x5reps/c"
+        },
+        {
+         "t": "Wall Drill 1 Switch",
+         "d": "x5c"
+        },
+        {
+         "t": "High Knee Switch Static",
+         "d": "x5c"
+        },
+        {
+         "t": "High Knee Skip",
+         "d": "x20m"
+        },
+        {
+         "t": "A Run",
+         "d": "x20m"
+        },
+        {
+         "t": "B Run",
+         "d": "x20m"
+        },
+        {
+         "t": "Linear Pogos Uni",
+         "d": "x20m"
+        },
+        {
+         "t": "High knee Switch 3 pogos",
+         "d": "x20m"
+        },
+        {
+         "t": "Back Pedal Stop",
+         "d": "x20m"
+        }
+       ]
+      },
+      {
+       "nombre": "Plyo + Speed",
+       "tipo": "entreno",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Depth Jump",
+         "d": "x5"
+        },
+        {
+         "t": "Fast Feet Linear RFE",
+         "d": "x10"
+        },
+        {
+         "t": "Stepping Chest Pass",
+         "d": "x5c"
+        },
+        {
+         "t": "Wicket Run",
+         "d": "x20m"
+        }
+       ]
+      },
+      {
+       "nombre": "Tests",
+       "tipo": "entreno",
+       "formato": "5'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "CMJ Test",
+         "d": "x3"
+        },
+        {
+         "t": "Sprint Test 5 +10m",
+         "d": "x3"
+        }
+       ]
+      },
+      {
+       "nombre": "Strength 1",
+       "tipo": "entreno",
+       "formato": "8'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Squat Jump",
+         "d": "x5 (70% Best VJ)"
+        },
+        {
+         "t": "Front Plank Ankle Rock",
+         "d": "x8"
+        },
+        {
+         "t": "HK Cable Row",
+         "d": "x10c"
+        }
+       ]
+      },
+      {
+       "nombre": "Strength 2",
+       "tipo": "entreno",
+       "formato": "12'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "DB Bench Press",
+         "d": "x6"
+        },
+        {
+         "t": "Short to Wide Bridge Hold",
+         "d": "x5"
+        },
+        {
+         "t": "Goblet Squat Drop",
+         "d": "x5"
+        }
+       ]
+      },
+      {
+       "nombre": "Cardio",
+       "tipo": "conditioning",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Airbike",
+         "d": "Set 1: VAM Test + 20/10 110% · Set 2: 20/10 110% (2') 10/20 120% · Set 3: 20/10 110% (2') 10/20 120%"
+        },
+        {
+         "t": "Shuttle Run",
+         "d": "Set 1: x6 (6x20m) · Set 2: x8 (6x20m) · Set 3: x6 (8x20m)"
+        }
+       ]
+      }
+     ],
+     "3": [
+      {
+       "nombre": "Foam roller",
+       "tipo": "foam",
+       "formato": "5'",
+       "texto_libre": "Bessons, isquios, glutis, lumbar, esquena alta, dorsal, quads, VL, add",
+       "lineas": []
+      },
+      {
+       "nombre": "Mobilitat",
+       "tipo": "calentamiento-estatico",
+       "formato": "5'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Supine Hamstring + RE Stretch",
+         "d": "x5c"
+        },
+        {
+         "t": "HK Hip Flex + Thoracic Stretch",
+         "d": "x5c"
+        },
+        {
+         "t": "HK Ankle Mob",
+         "d": "x8c"
+        }
+       ]
+      },
+      {
+       "nombre": "Activació",
+       "tipo": "calentamiento-estatico",
+       "formato": "2'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Glute Bridge uni w hip flex",
+         "d": "x8c"
+        },
+        {
+         "t": "HK Hip Flexion 5\"",
+         "d": "x3c"
+        }
+       ]
+      },
+      {
+       "nombre": "Dynamic",
+       "tipo": "calentamiento-dinamico",
+       "formato": "10' Dirigit",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Wall Drill Hold Bouncy",
+         "d": "x10c"
+        },
+        {
+         "t": "Wall Drill Hold Pogos",
+         "d": "x10c"
+        },
+        {
+         "t": "Wall Drill 2 Switch",
+         "d": "x3c"
+        },
+        {
+         "t": "High Knee 2 Switch Static",
+         "d": "x3c"
+        },
+        {
+         "t": "High Knee 2 Switch 2 pogos",
+         "d": "x20m"
+        },
+        {
+         "t": "Band Resisted March",
+         "d": "x20m"
+        },
+        {
+         "t": "Linear bounds",
+         "d": "x20m"
+        },
+        {
+         "t": "Back Pedal Sprint",
+         "d": "x20m"
+        }
+       ]
+      },
+      {
+       "nombre": "Plyo + Speed",
+       "tipo": "entreno",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Hurdle Jump Continuous",
+         "d": "x10"
+        },
+        {
+         "t": "Sprint Start Chest Pass",
+         "d": "x5c"
+        },
+        {
+         "t": "Wicket Run w stick",
+         "d": "x20m"
+        }
+       ]
+      },
+      {
+       "nombre": "Tests",
+       "tipo": "entreno",
+       "formato": "5'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "CMJ Test",
+         "d": "x3"
+        },
+        {
+         "t": "Sprint Test 10m",
+         "d": "x2  5 +10m x2"
+        }
+       ]
+      },
+      {
+       "nombre": "Strength 1",
+       "tipo": "entreno",
+       "formato": "8'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Goblet Squat + Squat Jump",
+         "d": "x5"
+        },
+        {
+         "t": "Body Saw / Ankle Rock",
+         "d": "x8"
+        },
+        {
+         "t": "Rot Cable Row",
+         "d": "x6c"
+        }
+       ]
+      },
+      {
+       "nombre": "Strength 2",
+       "tipo": "entreno",
+       "formato": "12'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "DB Bench Press",
+         "d": "x5"
+        },
+        {
+         "t": "Lunge Enrere",
+         "d": "x6c"
+        },
+        {
+         "t": "Marching Press Out Hold",
+         "d": "x5c"
+        }
+       ]
+      },
+      {
+       "nombre": "Cardio",
+       "tipo": "conditioning",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Airbike",
+         "d": "Set 1: 20/10 110% (2') 10/20 120% · Set 2: 20/10 110% (2') 20/10 110% · Set 3: 20/10 110% (2') 20/10 110%"
+        },
+        {
+         "t": "Shuttle Run",
+         "d": "Set 1: x6 (8x20m) · Set 2: x8 (8x20m) · Set 3: x8 (8x20m)"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "nombre": "Lineal B",
+    "dias": "Dimarts",
+    "periodos": {
+     "1": [
+      {
+       "nombre": "Foam roller",
+       "tipo": "foam",
+       "formato": "5'",
+       "texto_libre": "Bessons, isquios, glutis, lumbar, esquena alta, dorsal, quads, VL, add",
+       "lineas": []
+      },
+      {
+       "nombre": "Mobilitat",
+       "tipo": "calentamiento-estatico",
+       "formato": "5'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Hk Hip Flexion Stretch",
+         "d": "x5c"
+        },
+        {
+         "t": "HK Hamstring Stretch",
+         "d": "x5c"
+        },
+        {
+         "t": "HK Thoracic Rotation",
+         "d": "x5c"
+        }
+       ]
+      },
+      {
+       "nombre": "Activació",
+       "tipo": "calentamiento-estatico",
+       "formato": "2'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Quad Hip ext",
+         "d": "x5c"
+        },
+        {
+         "t": "Quad Shoulder Pro-ret",
+         "d": "x5"
+        }
+       ]
+      },
+      {
+       "nombre": "Dynamic",
+       "tipo": "calentamiento-dinamico",
+       "formato": "10' Dirigit",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Split Squat",
+         "d": "x5c"
+        },
+        {
+         "t": "SLDL",
+         "d": "x5c"
+        },
+        {
+         "t": "Pogos + Landing 1 leg",
+         "d": "x5c"
+        },
+        {
+         "t": "HK Start Lean",
+         "d": "x5c"
+        },
+        {
+         "t": "TK to Start",
+         "d": "x5c"
+        },
+        {
+         "t": "Start Iso Hold",
+         "d": "x5resp"
+        },
+        {
+         "t": "HK Start First Step",
+         "d": "x5c"
+        },
+        {
+         "t": "TK to First Step",
+         "d": "x5c ?"
+        }
+       ]
+      },
+      {
+       "nombre": "Plyo + Speed",
+       "tipo": "entreno",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Box Hop",
+         "d": "x5c"
+        },
+        {
+         "t": "2 Steps Sled Push",
+         "d": "x3"
+        },
+        {
+         "t": "OH Throw",
+         "d": "x5c"
+        }
+       ]
+      },
+      {
+       "nombre": "Tests",
+       "tipo": "entreno",
+       "formato": "5'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "CMJ Test",
+         "d": "x3"
+        },
+        {
+         "t": "Sprint Test",
+         "d": "x3"
+        }
+       ]
+      },
+      {
+       "nombre": "Strength 1",
+       "tipo": "entreno",
+       "formato": "10' Dirigit",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "DB Snatch",
+         "d": "x5c"
+        },
+        {
+         "t": "Split Squat hold",
+         "d": "x30\""
+        }
+       ]
+      },
+      {
+       "nombre": "Strength 2",
+       "tipo": "entreno",
+       "formato": "15'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Deadlift",
+         "d": "x8"
+        },
+        {
+         "t": "Dead bug",
+         "d": "x5c"
+        },
+        {
+         "t": "Push Ups",
+         "d": "x8"
+        },
+        {
+         "t": "DB Row",
+         "d": "x8c"
+        }
+       ]
+      },
+      {
+       "nombre": "Cardio",
+       "tipo": "conditioning",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Airbike 10/20 o MAS Test",
+         "d": ""
+        },
+        {
+         "t": "Shuttle 4x20m",
+         "d": "x6"
+        },
+        {
+         "t": "Tempo 8x20m",
+         "d": "x6"
+        }
+       ]
+      }
+     ],
+     "2": [
+      {
+       "nombre": "Foam roller",
+       "tipo": "foam",
+       "formato": "5'",
+       "texto_libre": "Bessons, isquios, glutis, lumbar, esquena alta, dorsal, quads, VL, add",
+       "lineas": []
+      },
+      {
+       "nombre": "Mobilitat",
+       "tipo": "calentamiento-estatico",
+       "formato": "5'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Wall Quad Stretch",
+         "d": "x5c"
+        },
+        {
+         "t": "Wall Hip Flex Stretch",
+         "d": "x5c"
+        },
+        {
+         "t": "Downward Dog",
+         "d": "x5"
+        }
+       ]
+      },
+      {
+       "nombre": "Activació",
+       "tipo": "calentamiento-estatico",
+       "formato": "2'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Quad Hip Car",
+         "d": "x3c"
+        },
+        {
+         "t": "Quad Scapular Car",
+         "d": "x5"
+        }
+       ]
+      },
+      {
+       "nombre": "Dynamic",
+       "tipo": "calentamiento-dinamico",
+       "formato": "10' Dirigit",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Band Resisted March",
+         "d": "x20m"
+        },
+        {
+         "t": "Start Ondulation Hold",
+         "d": "x10c"
+        },
+        {
+         "t": "Resisted HK First Step",
+         "d": "x3c"
+        },
+        {
+         "t": "Resisted TK to First Step",
+         "d": "x3c"
+        },
+        {
+         "t": "HK to 2 Steps",
+         "d": "x3c"
+        },
+        {
+         "t": "Push up Sprint Competition 15m",
+         "d": "x2"
+        }
+       ]
+      },
+      {
+       "nombre": "Plyo + Speed",
+       "tipo": "entreno",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Hurdle Linear Hop w bounce",
+         "d": "x5c"
+        },
+        {
+         "t": "Stepping OH Throw",
+         "d": "x5c"
+        },
+        {
+         "t": "DB Snatch",
+         "d": "x3c"
+        }
+       ]
+      },
+      {
+       "nombre": "Tests",
+       "tipo": "entreno",
+       "formato": "5'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "CMJ Test",
+         "d": "x3"
+        },
+        {
+         "t": "Sprint Test 5 +10m",
+         "d": "x3"
+        }
+       ]
+      },
+      {
+       "nombre": "Strength 1",
+       "tipo": "entreno",
+       "formato": "10' Dirigit",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Split Squat Drop",
+         "d": "x5c"
+        },
+        {
+         "t": "Dead Bug w band",
+         "d": "x5c"
+        },
+        {
+         "t": "Push Ups",
+         "d": "x10"
+        }
+       ]
+      },
+      {
+       "nombre": "Strength 2",
+       "tipo": "entreno",
+       "formato": "15'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Deadlift",
+         "d": "x6"
+        },
+        {
+         "t": "DB row",
+         "d": "x10c"
+        },
+        {
+         "t": "Quadruped Shoulder Tap",
+         "d": "x5c"
+        }
+       ]
+      },
+      {
+       "nombre": "Cardio",
+       "tipo": "conditioning",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Airbike",
+         "d": "Set 1: VAM Test + 20/10 110% · Set 2: 20/10 110% (2') 10/20 120% · Set 3: 20/10 110% (2') 10/20 120%"
+        },
+        {
+         "t": "Shuttle Run",
+         "d": "Set 1: x6 (6x20m) · Set 2: x8 (6x20m) · Set 3: x6 (8x20m)"
+        }
+       ]
+      }
+     ],
+     "3": [
+      {
+       "nombre": "Foam roller",
+       "tipo": "foam",
+       "formato": "5'",
+       "texto_libre": "Bessons, isquios, glutis, lumbar, esquena alta, dorsal, quads, VL, add",
+       "lineas": []
+      },
+      {
+       "nombre": "Mobilitat",
+       "tipo": "calentamiento-estatico",
+       "formato": "5'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Wall Quad w thoracic rot stretch",
+         "d": "x5c"
+        },
+        {
+         "t": "HK Hamstring Stretch",
+         "d": "x5c"
+        },
+        {
+         "t": "HK Add Stretch",
+         "d": "x5c"
+        }
+       ]
+      },
+      {
+       "nombre": "Activació",
+       "tipo": "calentamiento-estatico",
+       "formato": "2'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Quad Hip Car",
+         "d": "x3c"
+        },
+        {
+         "t": "Quad shoulder taps",
+         "d": "x5c"
+        }
+       ]
+      },
+      {
+       "nombre": "Dynamic",
+       "tipo": "calentamiento-dinamico",
+       "formato": "10' Dirigit",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Start Position Jumps",
+         "d": "x10c"
+        },
+        {
+         "t": "HK Start First Step",
+         "d": "x20m"
+        },
+        {
+         "t": "HK Sart 2 Steps",
+         "d": "x20m"
+        },
+        {
+         "t": "HK Start Toe Drug Hurdle",
+         "d": "x3c"
+        },
+        {
+         "t": "TK Start 5m Sprint",
+         "d": "x2c"
+        },
+        {
+         "t": "Partner Chase Sprint",
+         "d": "x10m"
+        }
+       ]
+      },
+      {
+       "nombre": "Plyo + Speed",
+       "tipo": "entreno",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Hurdle Linear Hop continuous",
+         "d": "x5c"
+        },
+        {
+         "t": "Double Step OH Throw",
+         "d": "x5c"
+        }
+       ]
+      },
+      {
+       "nombre": "Tests",
+       "tipo": "entreno",
+       "formato": "5'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "CMJ Test",
+         "d": "x3"
+        },
+        {
+         "t": "Sprint Test 10m",
+         "d": "x2  5 +10m x2"
+        }
+       ]
+      },
+      {
+       "nombre": "Strength 1",
+       "tipo": "entreno",
+       "formato": "10' Dirigit",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Split Squat",
+         "d": "x5c"
+        },
+        {
+         "t": "Dead Bug KB Pullover/Dead Bug",
+         "d": "x5c"
+        },
+        {
+         "t": "Push Ups",
+         "d": "x12"
+        }
+       ]
+      },
+      {
+       "nombre": "Strength 2",
+       "tipo": "entreno",
+       "formato": "15'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Deadlift",
+         "d": "x5 + Broad Jump x5"
+        },
+        {
+         "t": "DB row",
+         "d": "x12c"
+        },
+        {
+         "t": "Plank KB Pull Through",
+         "d": "x5c"
+        }
+       ]
+      },
+      {
+       "nombre": "Cardio",
+       "tipo": "conditioning",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Airbike",
+         "d": "Set 1: 20/10 110% (2') 10/20 120% · Set 2: 20/10 110% (2') 20/10 110% · Set 3: 20/10 110% (2') 20/10 110%"
+        },
+        {
+         "t": "Shuttle Run",
+         "d": "Set 1: x6 (8x20m) · Set 2: x8 (8x20m) · Set 3: x8 (8x20m)"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "nombre": "Lateral A",
+    "dias": "Dimecres",
+    "periodos": {
+     "1": [
+      {
+       "nombre": "Foam roller",
+       "tipo": "foam",
+       "formato": "5'",
+       "texto_libre": "Bessons, isquios, glutis, lumbar, esquena alta, dorsal, quads, VL, add",
+       "lineas": []
+      },
+      {
+       "nombre": "Mobilitat",
+       "tipo": "calentamiento-estatico",
+       "formato": "5'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "90/90 hip Rot",
+         "d": "x5c"
+        },
+        {
+         "t": "Bretzel",
+         "d": "x5c"
+        }
+       ]
+      },
+      {
+       "nombre": "Activació",
+       "tipo": "calentamiento-estatico",
+       "formato": "2'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Circuit Mini band (Rotacions uni/bi, passes laterals, 1 leg hold",
+         "d": ""
+        }
+       ]
+      },
+      {
+       "nombre": "Dynamic",
+       "tipo": "calentamiento-dinamico",
+       "formato": "10' Dirigit",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Squat Lateral",
+         "d": "x5c"
+        },
+        {
+         "t": "Lateral Wall Hold",
+         "d": "x5resp"
+        },
+        {
+         "t": "Shuffle Stop",
+         "d": "x20m"
+        },
+        {
+         "t": "Lateral Shift",
+         "d": "x5c"
+        },
+        {
+         "t": "Lateral Shift Drop",
+         "d": "x5c"
+        },
+        {
+         "t": "Shuffle Shift Stop",
+         "d": "x5c"
+        },
+        {
+         "t": "Crossover Stop",
+         "d": "x5c"
+        }
+       ]
+      },
+      {
+       "nombre": "Plyo + Speed",
+       "tipo": "entreno",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "1 Leg Lat Box Drop",
+         "d": "x5c"
+        },
+        {
+         "t": "Standing Side Toss",
+         "d": "x5c"
+        },
+        {
+         "t": "Fast Feet Lateral",
+         "d": "x10c"
+        }
+       ]
+      },
+      {
+       "nombre": "Tests",
+       "tipo": "entreno",
+       "formato": "5'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "5-10 Sprint Test",
+         "d": ""
+        }
+       ]
+      },
+      {
+       "nombre": "Strength 1",
+       "tipo": "entreno",
+       "formato": "12'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Lateral Squat",
+         "d": "x6c"
+        },
+        {
+         "t": "Side Plank",
+         "d": "x5resp"
+        },
+        {
+         "t": "TK Bilateral Landmine Press",
+         "d": "x6"
+        }
+       ]
+      },
+      {
+       "nombre": "Strength 2",
+       "tipo": "entreno",
+       "formato": "12'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Chin Ups",
+         "d": "x8"
+        },
+        {
+         "t": "Hip lift uni",
+         "d": "x8c"
+        },
+        {
+         "t": "Add Ring",
+         "d": "x15/15\""
+        }
+       ]
+      },
+      {
+       "nombre": "Cardio",
+       "tipo": "conditioning",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Airbike 10/20 o MAS Test",
+         "d": ""
+        },
+        {
+         "t": "Shuttle 4x20m",
+         "d": "x6"
+        },
+        {
+         "t": "Tempo 8x20m",
+         "d": "x6"
+        }
+       ]
+      }
+     ],
+     "2": [
+      {
+       "nombre": "Foam roller",
+       "tipo": "foam",
+       "formato": "5'",
+       "texto_libre": "Bessons, isquios, glutis, lumbar, esquena alta, dorsal, quads, VL, add",
+       "lineas": []
+      },
+      {
+       "nombre": "Mobilitat",
+       "tipo": "calentamiento-estatico",
+       "formato": "5'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "90/90 Hip Rot Dinàmic",
+         "d": "x5c"
+        },
+        {
+         "t": "Bretzel",
+         "d": "x5c"
+        }
+       ]
+      },
+      {
+       "nombre": "Activació",
+       "tipo": "calentamiento-estatico",
+       "formato": "2'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Circuit Mini band (Rotacions uni/bi, passes laterals, 1 leg hold",
+         "d": ""
+        }
+       ]
+      },
+      {
+       "nombre": "Dynamic",
+       "tipo": "calentamiento-dinamico",
+       "formato": "10' Dirigit",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Lateral Lunge",
+         "d": "x5c"
+        },
+        {
+         "t": "Lateral Wall Load&Lift in/out",
+         "d": "x5c"
+        },
+        {
+         "t": "Shuffle Order Stop",
+         "d": "x20m"
+        },
+        {
+         "t": "Jumping Lat Shift Heel Off",
+         "d": "x5c"
+        },
+        {
+         "t": "Triangle Hip Turn to Shuffle",
+         "d": "x5c"
+        },
+        {
+         "t": "Triangle Hip Turn to Crossover",
+         "d": "x5c"
+        },
+        {
+         "t": "Tri Hip Turn Cross + Shuffle + Sprint",
+         "d": ""
+        }
+       ]
+      },
+      {
+       "nombre": "Plyo + Speed",
+       "tipo": "entreno",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Diagonal Hop Stick",
+         "d": "x6c"
+        },
+        {
+         "t": "Stepping Side Toss",
+         "d": "x5c"
+        },
+        {
+         "t": "Fast Feet Lateral RFE",
+         "d": "x10c"
+        }
+       ]
+      },
+      {
+       "nombre": "Tests",
+       "tipo": "entreno",
+       "formato": "5'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "5-10-5 Sprint Test",
+         "d": ""
+        }
+       ]
+      },
+      {
+       "nombre": "Strength 1",
+       "tipo": "entreno",
+       "formato": "12'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "TK Landmine Jerk",
+         "d": "x5"
+        },
+        {
+         "t": "Lateral Lunge",
+         "d": "x6c"
+        },
+        {
+         "t": "Oblique Hold",
+         "d": "x5resp"
+        }
+       ]
+      },
+      {
+       "nombre": "Strength 2",
+       "tipo": "entreno",
+       "formato": "12'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Chin Ups",
+         "d": "x6"
+        },
+        {
+         "t": "Hip Lift Switch",
+         "d": "x6c"
+        },
+        {
+         "t": "Standing Dynamic Hip Flex",
+         "d": "x8c"
+        }
+       ]
+      },
+      {
+       "nombre": "Cardio",
+       "tipo": "conditioning",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Airbike",
+         "d": "Set 1: VAM Test + 20/10 110% · Set 2: 20/10 110% (2') 10/20 120% · Set 3: 20/10 110% (2') 10/20 120%"
+        },
+        {
+         "t": "Shuttle Run",
+         "d": "Set 1: x6 (6x20m) · Set 2: x8 (6x20m) · Set 3: x6 (8x20m)"
+        }
+       ]
+      }
+     ],
+     "3": [
+      {
+       "nombre": "Foam roller",
+       "tipo": "foam",
+       "formato": "5'",
+       "texto_libre": "Bessons, isquios, glutis, lumbar, esquena alta, dorsal, quads, VL, add",
+       "lineas": []
+      },
+      {
+       "nombre": "Mobilitat",
+       "tipo": "calentamiento-estatico",
+       "formato": "5'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Pigeon Stretch w thoracic rot",
+         "d": "x5c"
+        },
+        {
+         "t": "Spiderman side to side",
+         "d": "x5c"
+        },
+        {
+         "t": "Ankle Car",
+         "d": "x5c"
+        }
+       ]
+      },
+      {
+       "nombre": "Activació",
+       "tipo": "calentamiento-estatico",
+       "formato": "2'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Circuit Mini band (Rotacions uni/bi, passes laterals, 1 leg hold",
+         "d": ""
+        }
+       ]
+      },
+      {
+       "nombre": "Dynamic",
+       "tipo": "calentamiento-dinamico",
+       "formato": "10' Dirigit",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Lateral Wall Drill Hold Bouncy",
+         "d": "x5c"
+        },
+        {
+         "t": "Lateral Wall Drill Hold Pogos",
+         "d": "x5c"
+        },
+        {
+         "t": "Shuffle Shuffle Sprint",
+         "d": "x20m"
+        },
+        {
+         "t": "Triangle Hip Turn Cross + Shuffle",
+         "d": "x3c"
+        },
+        {
+         "t": "Triangle Shuffle Crossover",
+         "d": "x3c"
+        },
+        {
+         "t": "Triangle Sprint Shuffle",
+         "d": "x3c"
+        },
+        {
+         "t": "Triangle Sprint Crossover",
+         "d": "x3c"
+        }
+       ]
+      },
+      {
+       "nombre": "Plyo + Speed",
+       "tipo": "entreno",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Diagonal Hop continuous",
+         "d": "x6c"
+        },
+        {
+         "t": "Shuffle Side Toss",
+         "d": "x5c"
+        }
+       ]
+      },
+      {
+       "nombre": "Tests",
+       "tipo": "entreno",
+       "formato": "5'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "COD Competition 2 doors",
+         "d": "x4"
+        }
+       ]
+      },
+      {
+       "nombre": "Strength 1",
+       "tipo": "entreno",
+       "formato": "12'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Split Switch Land Push Press",
+         "d": "x5"
+        },
+        {
+         "t": "Lateral Squat + Lateral Bound",
+         "d": "x5c"
+        },
+        {
+         "t": "Oblique Hold w rot",
+         "d": "x6c"
+        }
+       ]
+      },
+      {
+       "nombre": "Strength 2",
+       "tipo": "entreno",
+       "formato": "12'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Chin Ups",
+         "d": "x4"
+        },
+        {
+         "t": "Skater Squat",
+         "d": "x5c"
+        },
+        {
+         "t": "Standing Dynamic Hip Add/Flex",
+         "d": "x8c"
+        }
+       ]
+      },
+      {
+       "nombre": "Cardio",
+       "tipo": "conditioning",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Airbike",
+         "d": "Set 1: 20/10 110% (2') 10/20 120% · Set 2: 20/10 110% (2') 20/10 110% · Set 3: 20/10 110% (2') 20/10 110%"
+        },
+        {
+         "t": "Shuttle Run",
+         "d": "Set 1: x6 (8x20m) · Set 2: x8 (8x20m) · Set 3: x8 (8x20m)"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "nombre": "Lateral B",
+    "dias": "Dijous",
+    "periodos": {
+     "1": [
+      {
+       "nombre": "Foam roller",
+       "tipo": "foam",
+       "formato": "5'",
+       "texto_libre": "Bessons, isquios, glutis, lumbar, esquena alta, dorsal, quads, VL, add",
+       "lineas": []
+      },
+      {
+       "nombre": "Mobilitat",
+       "tipo": "calentamiento-estatico",
+       "formato": "5'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Lateral Hip Rock",
+         "d": "x5c"
+        },
+        {
+         "t": "Adductor Rock",
+         "d": "x5c"
+        },
+        {
+         "t": "Ankle Car",
+         "d": "x8c"
+        }
+       ]
+      },
+      {
+       "nombre": "Activació",
+       "tipo": "calentamiento-estatico",
+       "formato": "2'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Star PLank",
+         "d": "x5c"
+        },
+        {
+         "t": "Sup Shoulder Flex w Band",
+         "d": "x5c"
+        }
+       ]
+      },
+      {
+       "nombre": "Dynamic",
+       "tipo": "calentamiento-dinamico",
+       "formato": "10' Dirigit",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Lateral Skip",
+         "d": "x20m"
+        },
+        {
+         "t": "Crossover Skip",
+         "d": "x20m"
+        },
+        {
+         "t": "1-2 Stick Hoop",
+         "d": "x5c"
+        },
+        {
+         "t": "In In Out Out",
+         "d": "x10c"
+        },
+        {
+         "t": "Cross In front",
+         "d": "x5c"
+        },
+        {
+         "t": "Scissors",
+         "d": "x10c"
+        },
+        {
+         "t": "Hip Turns",
+         "d": "x5c"
+        }
+       ]
+      },
+      {
+       "nombre": "Plyo + Speed",
+       "tipo": "entreno",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Hurdle Lat Jump Stick",
+         "d": "x5c"
+        },
+        {
+         "t": "Standing Rot Chest Pass",
+         "d": "x5c"
+        },
+        {
+         "t": "KB Swing",
+         "d": "x10"
+        }
+       ]
+      },
+      {
+       "nombre": "Tests",
+       "tipo": "entreno",
+       "formato": "5'",
+       "texto_libre": null,
+       "lineas": []
+      },
+      {
+       "nombre": "Strength 1",
+       "tipo": "entreno",
+       "formato": "12'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "1 Leg Squat",
+         "d": "x5c"
+        },
+        {
+         "t": "TK Anti Rotation Press Hold",
+         "d": "x5resp"
+        },
+        {
+         "t": "Incline DB Bench Press",
+         "d": ""
+        }
+       ]
+      },
+      {
+       "nombre": "Strength 2",
+       "tipo": "entreno",
+       "formato": "15'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "SLDL",
+         "d": "x5c"
+        },
+        {
+         "t": "Ring Rows",
+         "d": "x8"
+        },
+        {
+         "t": "Seated Hip Flexion Hold",
+         "d": "x20\""
+        },
+        {
+         "t": "Calf Raise",
+         "d": "x8c"
+        }
+       ]
+      },
+      {
+       "nombre": "Cardio",
+       "tipo": "conditioning",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Airbike 10/20 o MAS Test",
+         "d": ""
+        },
+        {
+         "t": "Shuttle 4x20m",
+         "d": "x6"
+        },
+        {
+         "t": "Tempo 8x20m",
+         "d": "x6"
+        }
+       ]
+      }
+     ],
+     "2": [
+      {
+       "nombre": "Foam roller",
+       "tipo": "foam",
+       "formato": "5'",
+       "texto_libre": "Bessons, isquios, glutis, lumbar, esquena alta, dorsal, quads, VL, add",
+       "lineas": []
+      },
+      {
+       "nombre": "Mobilitat",
+       "tipo": "calentamiento-estatico",
+       "formato": "5'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Sidelying 90/80 w rot",
+         "d": "x5c"
+        },
+        {
+         "t": "Adductor Rock",
+         "d": "x5c"
+        },
+        {
+         "t": "Floor Slide",
+         "d": "x7"
+        }
+       ]
+      },
+      {
+       "nombre": "Activació",
+       "tipo": "calentamiento-estatico",
+       "formato": "2'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Airplane",
+         "d": "x5c"
+        },
+        {
+         "t": "1 leg balance clock",
+         "d": "x1c"
+        }
+       ]
+      },
+      {
+       "nombre": "Dynamic",
+       "tipo": "calentamiento-dinamico",
+       "formato": "10' Dirigit",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "1-2 quick hoop",
+         "d": "x2"
+        },
+        {
+         "t": "In In Out Out hoop",
+         "d": "x2"
+        },
+        {
+         "t": "Rythmic Hip Turn hoop",
+         "d": "x2"
+        },
+        {
+         "t": "Xarranca hoop",
+         "d": "x2"
+        },
+        {
+         "t": "Lateral Skip",
+         "d": "x20m"
+        },
+        {
+         "t": "Crossover Skip",
+         "d": "x20m"
+        },
+        {
+         "t": "Lateral mirror",
+         "d": "x2c"
+        }
+       ]
+      },
+      {
+       "nombre": "Plyo + Speed",
+       "tipo": "entreno",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Hurdle Lateral Jump w bounce",
+         "d": "x5c"
+        },
+        {
+         "t": "Stepping Rot Chest Pass",
+         "d": "x5c"
+        },
+        {
+         "t": "KB Swing",
+         "d": "x10"
+        }
+       ]
+      },
+      {
+       "nombre": "Tests",
+       "tipo": "entreno",
+       "formato": "5'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Partner Race Cut",
+         "d": "x2c"
+        }
+       ]
+      },
+      {
+       "nombre": "Strength 1",
+       "tipo": "entreno",
+       "formato": "12'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "1 Leg Squat",
+         "d": "x5c"
+        },
+        {
+         "t": "Incline DB Bench Press",
+         "d": "x6"
+        },
+        {
+         "t": "Supine banded Add/flex",
+         "d": "x8c"
+        }
+       ]
+      },
+      {
+       "nombre": "Strength 2",
+       "tipo": "entreno",
+       "formato": "15'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "SLDL Drop",
+         "d": "x5c"
+        },
+        {
+         "t": "Ring Rows",
+         "d": "x10"
+        },
+        {
+         "t": "Calf Raise",
+         "d": "x10c"
+        },
+        {
+         "t": "Split Squat Hold Press Out",
+         "d": "x8c"
+        }
+       ]
+      },
+      {
+       "nombre": "Cardio",
+       "tipo": "conditioning",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Airbike",
+         "d": "Set 1: VAM Test + 20/10 110% · Set 2: 20/10 110% (2') 10/20 120% · Set 3: 20/10 110% (2') 10/20 120%"
+        },
+        {
+         "t": "Shuttle Run",
+         "d": "Set 1: x6 (6x20m) · Set 2: x8 (6x20m) · Set 3: x6 (8x20m)"
+        }
+       ]
+      }
+     ],
+     "3": [
+      {
+       "nombre": "Foam roller",
+       "tipo": "foam",
+       "formato": "5'",
+       "texto_libre": "Bessons, isquios, glutis, lumbar, esquena alta, dorsal, quads, VL, add",
+       "lineas": []
+      },
+      {
+       "nombre": "Mobilitat",
+       "tipo": "calentamiento-estatico",
+       "formato": "5'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Sidelying 90/90 w rot",
+         "d": "x5c"
+        },
+        {
+         "t": "Adductor Rock",
+         "d": "x5c"
+        },
+        {
+         "t": "Sidelying Open Book",
+         "d": "x5c"
+        }
+       ]
+      },
+      {
+       "nombre": "Activació",
+       "tipo": "calentamiento-estatico",
+       "formato": "2'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Airplane",
+         "d": "x5c"
+        },
+        {
+         "t": "1 leg partner off balance",
+         "d": "x30\"c"
+        }
+       ]
+      },
+      {
+       "nombre": "Dynamic",
+       "tipo": "calentamiento-dinamico",
+       "formato": "10' Dirigit",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Lateral Wall Drill Hold Bouncy",
+         "d": "x5c"
+        },
+        {
+         "t": "Lateral Wall Drill Hold Pogos",
+         "d": "x5c"
+        },
+        {
+         "t": "Lateral Wall Drill 1 Switch",
+         "d": "x5c"
+        },
+        {
+         "t": "Lateral Skip",
+         "d": "x20m"
+        },
+        {
+         "t": "Crossover Skip",
+         "d": "x20m"
+        },
+        {
+         "t": "1-2 quick hoop",
+         "d": "x2"
+        },
+        {
+         "t": "In In Out Out hoop",
+         "d": "x2"
+        },
+        {
+         "t": "Rythmic Hip Turn hoop",
+         "d": "x2"
+        },
+        {
+         "t": "Xarranca hoop",
+         "d": "x2"
+        }
+       ]
+      },
+      {
+       "nombre": "Plyo + Speed",
+       "tipo": "entreno",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Hurdle Lateral Jump continuos",
+         "d": "x5c"
+        },
+        {
+         "t": "Shuffle Rot Chest Pass",
+         "d": "x5c"
+        }
+       ]
+      },
+      {
+       "nombre": "Tests",
+       "tipo": "entreno",
+       "formato": "5'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "COD Competition tennis ball",
+         "d": "x2"
+        }
+       ]
+      },
+      {
+       "nombre": "Strength 1",
+       "tipo": "entreno",
+       "formato": "12'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "1 Leg Squat",
+         "d": "x5c"
+        },
+        {
+         "t": "Incline DB Bench Press",
+         "d": "x5"
+        },
+        {
+         "t": "Explosive Horizontal Cable chop",
+         "d": "x5c"
+        }
+       ]
+      },
+      {
+       "nombre": "Strength 2",
+       "tipo": "entreno",
+       "formato": "15'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "SLDL + linear bounds",
+         "d": "x5c"
+        },
+        {
+         "t": "Ring Rows",
+         "d": "x12"
+        },
+        {
+         "t": "Calf Raise",
+         "d": "x12c"
+        }
+       ]
+      },
+      {
+       "nombre": "Cardio",
+       "tipo": "conditioning",
+       "formato": "10'",
+       "texto_libre": null,
+       "lineas": [
+        {
+         "t": "Airbike",
+         "d": "Set 1: 20/10 110% (2') 10/20 120% · Set 2: 20/10 110% (2') 20/10 110% · Set 3: 20/10 110% (2') 20/10 110%"
+        },
+        {
+         "t": "Shuttle Run",
+         "d": "Set 1: x6 (8x20m) · Set 2: x8 (8x20m) · Set 3: x8 (8x20m)"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ }
+]

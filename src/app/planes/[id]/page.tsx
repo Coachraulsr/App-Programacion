@@ -5,6 +5,8 @@ import { CAMPOS, EJEMPLOS, escribirAcond, leerAcond, type ItemAcond, type TipoAc
 import { useParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Shell from "@/components/Shell";
+import EditorFormato from "@/components/EditorFormato";
+import { formatoDe, plural } from "@/lib/formato";
 import CampoEjercicio from "@/components/CampoEjercicio";
 import { supabase } from "@/lib/supabase";
 import type { Celda, Centro, Ejercicio, Hueco, Modelo, Patron, Plan, PlanMes, Regla } from "@/lib/tipos";
@@ -68,6 +70,11 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
     set({ plan: { ...d!.plan, [campo]: valor } });
     ok(await supabase.from("planes").update({ [campo]: valor }).eq("id", planId));
   }
+  async function guardarPlanParcial(c: Partial<Plan>) {
+    const r = await supabase.from("planes").update(c).eq("id", planId);
+    if (r.error && r.error.message.includes("formato")) alert("Falta activar el formato de planes en Supabase (SQL 0009_formato_plan).");
+    else ok(r);
+  }
   async function guardarMes(mes: number, campo: keyof PlanMes, valor: string) {
     set({ meses: d!.meses.map((m) => (m.mes === mes ? { ...m, [campo]: valor } : m)) });
     const r = await supabase.from("plan_meses").upsert({ plan_id: planId, mes, [campo]: valor });
@@ -78,7 +85,7 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
     if (n < 1 || n > 12) return;
     if (n < d!.plan.num_meses && !confirm(`Se quitará el mes ${d!.plan.num_meses} y lo que tenga. ¿Seguir?`)) return;
     await supabase.from("planes").update({ num_meses: n }).eq("id", planId);
-    if (n > d!.plan.num_meses) await supabase.from("plan_meses").upsert({ plan_id: planId, mes: n, nombre: `Mes ${n}` });
+    if (n > d!.plan.num_meses) await supabase.from("plan_meses").upsert({ plan_id: planId, mes: n, nombre: `${formatoDe(d!.plan).periodo} ${n}` });
     else {
       await supabase.from("plan_meses").delete().eq("plan_id", planId).gt("mes", n);
       const ids = d!.huecos.map((h) => h.id);
@@ -188,6 +195,10 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
   }
 
   const meses = Array.from({ length: d.plan.num_meses }, (_, i) => i + 1);
+  const fmt = formatoDe(d.plan);
+  const Periodo = fmt.periodo;
+  const Periodos = plural(fmt.periodo).replace(/^./, (c) => c.toUpperCase());
+  const reglasVisibles = fmt.checklist ? d.reglas : [];
   const itemsChecklist = (hs: Hueco[], m: number) => hs.map((h) => {
     const c = d.celdas.find((x) => x.hueco_id === h.id && x.mes === m);
     return { nombre: d.ejercicios.find((e) => e.id === c?.ejercicio_id)?.nombre ?? c?.texto ?? "", marcas: c?.marcas ?? [] };
@@ -212,7 +223,7 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
         {editor && <CargarPlantilla centroId={centro.id} planId={planId} hayContenido={d.celdas.some((c) => c.patron_id || c.ejercicio_id || c.texto)} recargar={cargar} />}
         {editor && (
           <span className="flex items-center gap-1 text-sm text-slate-600">
-            Meses:
+            {Periodos}:
             <button className="boton-mini" onClick={() => cambiarNumMeses(d.plan.num_meses - 1)}>−</button>
             {d.plan.num_meses}
             <button className="boton-mini" onClick={() => cambiarNumMeses(d.plan.num_meses + 1)}>+</button>
@@ -226,10 +237,10 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
         </p>
       ) : (
       <div className="flex flex-wrap items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-white">
-        <span className="text-sm font-semibold">Sesiones del mes:</span>
+        <span className="text-sm font-semibold">Sesiones:</span>
         {meses.map((m) => (
           <Link key={m} href={`/planes/${planId}/mes/${m}`} className="rounded-md bg-white/10 px-3 py-1 text-sm hover:bg-white/20">
-            {infoMes(m)?.nombre || `Mes ${m}`}
+            {infoMes(m)?.nombre || `${Periodo} ${m}`}
           </Link>
         ))}
         <span className="text-xs text-slate-300">Se generan solas con los ejercicios del plan; ahí pones series, prog-reg, calentamiento y plano.</span>
@@ -237,14 +248,17 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
       )}
 
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_260px]">
+      <EditorFormato plan={d.plan} editor={editor} centroId={centro.id}
+        onCambio={(c) => { set({ plan: { ...d.plan, ...c } }); guardarPlanParcial(c); }} />
+
+      <div className={`grid gap-6 ${fmt.checklist ? "xl:grid-cols-[1fr_260px]" : ""}`}>
         <div className="space-y-6 overflow-x-auto">
           {/* Cabecera de meses */}
-          <Tabla meses={meses} titulo="Meses">
+          <Tabla meses={meses} titulo={Periodos}>
             {(["nombre", "estructura", "tematica"] as const).map((campo) => (
               <tr key={campo} className="border-t border-slate-100">
                 <th className="w-44 px-2 py-1 text-left text-xs font-medium text-slate-500">
-                  {campo === "nombre" ? "Mes" : campo === "estructura" ? "Estructura" : "Temática"}
+                  {campo === "nombre" ? Periodo : campo === "estructura" ? "Estructura" : "Temática"}
                 </th>
                 {meses.map((m) => (
                   <td key={m} className="px-1">
@@ -290,7 +304,7 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
                       <th className="w-44" />
                       {meses.map((m) => (
                         <th key={m} className="px-2 py-1 text-left font-medium">
-                          {infoMes(m)?.nombre || `Mes ${m}`}{" "}
+                          {infoMes(m)?.nombre || `${Periodo} ${m}`}{" "}
                           <Link href={`/planes/${planId}/mes/${m}`} className="font-normal text-sky-700 hover:underline">ficha →</Link>
                         </th>
                       ))}
@@ -334,7 +348,7 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
                                     const celda = e.currentTarget.closest("td"); if (celda) e.dataTransfer.setDragImage(celda, 10, 10); }}
                                   onDragEnd={() => setSobre(null)}>⠿</span>
                               )}
-                              <CeldaPlan celda={c} patrones={d.patrones} ejercicios={d.ejercicios} editor={editor} reglas={d.reglas}
+                              <CeldaPlan celda={c} patrones={d.patrones} ejercicios={d.ejercicios} editor={editor} reglas={reglasVisibles}
                                 onMarcas={(mk) => guardarCelda(h, m, { marcas: mk })}
                                 onPatron={(pid) => guardarCelda(h, m, { patron_id: pid })}
                                 onTexto={(t) => guardarCelda(h, m, { texto: t })}
@@ -345,14 +359,14 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
                         })}
                       </tr>
                     ))}
-                    <tr className="border-t border-slate-100 bg-slate-50 text-xs">
+                    {fmt.checklist && <tr className="border-t border-slate-100 bg-slate-50 text-xs">
                       <td className="px-2 py-1 text-slate-500">Aporta a la semana</td>
                       {meses.map((m) => (
                         <td key={m} className="px-2 py-1">
                           <Checklist neutro reglas={d.reglas} items={itemsChecklist(huecos, m)} />
                         </td>
                       ))}
-                    </tr>
+                    </tr>}
                   </tbody>
                 </table>
                 {editor && <button className="boton-mini m-2" onClick={() => nuevoHueco(mod)}>+ añadir ejercicio</button>}
@@ -361,16 +375,16 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
           })}
           {editor && <button className="boton-sec" onClick={nuevoModelo}>+ Añadir modelo</button>}
 
-          <Tabla meses={meses} titulo={`Checklist de la semana (${d.modelos.map((x) => x.nombre.replace(/^Modelo\s*/i, "")).join(" + ")})`}>
+          {fmt.checklist && <Tabla meses={meses} titulo={`Checklist de la semana (${d.modelos.map((x) => x.nombre.replace(/^Modelo\s*/i, "")).join(" + ")})`}>
             <tr className="border-t border-slate-100 text-xs">
               <th className="w-44 px-2 py-1 text-left font-medium text-slate-500">Total semana</th>
               {meses.map((m) => (
                 <td key={m} className="px-2 py-1.5"><Checklist reglas={d.reglas} items={itemsChecklist(d.huecos, m)} /></td>
               ))}
             </tr>
-          </Tabla>
+          </Tabla>}
 
-          <Tabla meses={meses} titulo="Conditioning y Tuning">
+          {fmt.acond && <Tabla meses={meses} titulo="Conditioning y Tuning">
             {(["conditioning", "tuning"] as const).map((campo) => (
               <tr key={campo} className="border-t border-slate-100 align-top">
                 <th className="w-44 px-2 py-1 text-left text-xs font-medium text-slate-500">{campo === "conditioning" ? "Conditioning" : "Tuning"}</th>
@@ -384,10 +398,10 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
                 ))}
               </tr>
             ))}
-          </Tabla>
+          </Tabla>}
         </div>
 
-        <aside className="h-fit space-y-3 rounded-xl bg-white p-4 shadow-sm">
+        {fmt.checklist && <aside className="h-fit space-y-3 rounded-xl bg-white p-4 shadow-sm">
           <h2 className="text-sm font-semibold">Checklist del plan</h2>
           <div className="space-y-1 text-xs text-slate-500">
             <p>Cada regla es una marca y el mínimo de veces que debe aparecer en la semana (todos los modelos juntos), cada mes.</p>
@@ -406,7 +420,7 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
             </div>
           ))}
           {editor && <button className="boton-mini" onClick={nuevaRegla}>+ añadir regla</button>}
-        </aside>
+        </aside>}
       </div>
     </div>
   );
