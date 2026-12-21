@@ -9,6 +9,14 @@ import { importarCalentamiento, importarDatosHma } from "@/lib/importarHma";
 export default function Shell({ children }: { children: (centro: Centro) => ReactNode }) {
   const { session, centro, cargando, recargar } = useCentro();
   const revisado = useRef(false);
+  // Enlace del correo (invitación o recuperar contraseña) con ?token_hash=…&type=…: no se usa hasta
+  // que la persona pulsa «Continuar», así los filtros de correo que abren enlaces no lo gastan.
+  const [enlace, setEnlace] = useState<{ token_hash: string; type: "invite" | "recovery" } | null>(() => {
+    if (typeof window === "undefined") return null;
+    const q = new URLSearchParams(window.location.search);
+    const token_hash = q.get("token_hash"), type = q.get("type");
+    return token_hash && (type === "invite" || type === "recovery") ? { token_hash, type } : null;
+  });
   const [crearContrasena, setCrearContrasena] = useState(
     () => typeof window !== "undefined" && sessionStorage.getItem(CLAVE_CREAR_CONTRASENA) === "1");
 
@@ -24,6 +32,11 @@ export default function Shell({ children }: { children: (centro: Centro) => Reac
     })();
   }, [centro]);
 
+  if (enlace) return <ContinuarEnlace enlace={enlace} onHecho={() => {
+    sessionStorage.setItem(CLAVE_CREAR_CONTRASENA, "1");
+    history.replaceState(null, "", window.location.pathname);
+    setEnlace(null); setCrearContrasena(true);
+  }} />;
   if (cargando) return <p className="p-8 text-sm text-slate-500">Cargando…</p>;
   if (!session) return <Login />;
   if (crearContrasena) return <CrearContrasena email={session.user.email ?? ""} onHecho={() => {
@@ -59,6 +72,30 @@ async function cambiarContraseña() {
   if (nueva.length < 6) { alert("Tiene que tener al menos 6 caracteres."); return; }
   const { error } = await supabase.auth.updateUser({ password: nueva });
   alert(error ? error.message : "Contraseña cambiada.");
+}
+
+function ContinuarEnlace({ enlace, onHecho }: { enlace: { token_hash: string; type: "invite" | "recovery" }; onHecho: () => void }) {
+  const [msg, setMsg] = useState<string | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  async function continuar() {
+    setOcupado(true); setMsg(null);
+    const { error } = await supabase.auth.verifyOtp({ token_hash: enlace.token_hash, type: enlace.type });
+    setOcupado(false);
+    if (error) setMsg(/expired|invalid/i.test(error.message)
+      ? "Este enlace ha caducado o ya se usó. Pide al responsable del centro que te envíe otro."
+      : error.message);
+    else onHecho();
+  }
+  return (
+    <div className="flex flex-1 items-center justify-center p-6">
+      <div className="w-full max-w-sm space-y-4 rounded-xl bg-white p-6 shadow-sm">
+        <h1 className="text-lg font-semibold">{enlace.type === "invite" ? "Bienvenido al equipo" : "Recuperar contraseña"}</h1>
+        <p className="text-sm text-slate-600">Pulsa Continuar y después crea tu contraseña.</p>
+        <button className="boton w-full" onClick={continuar} disabled={ocupado}>{ocupado ? "Un momento…" : "Continuar"}</button>
+        {msg && <p className="text-sm text-red-600">{msg}</p>}
+      </div>
+    </div>
+  );
 }
 
 /** Primera entrada desde el correo de invitación (o de recuperar contraseña): crear la contraseña. */
