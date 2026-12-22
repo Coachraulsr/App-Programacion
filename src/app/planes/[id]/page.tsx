@@ -10,7 +10,7 @@ import ReferenciaPlan from "@/components/ReferenciaPlan";
 import { formatoDe, plural } from "@/lib/formato";
 import CampoEjercicio from "@/components/CampoEjercicio";
 import { supabase } from "@/lib/supabase";
-import type { Celda, Centro, Ejercicio, Hueco, Modelo, Patron, Plan, PlanMes, Regla } from "@/lib/tipos";
+import { tienePatron, type Celda, type Centro, type Ejercicio, type Hueco, type Modelo, type Patron, type Plan, type PlanMes, type Regla } from "@/lib/tipos";
 
 export default function PaginaPlan() {
   return (
@@ -485,7 +485,7 @@ function CeldaPlan({ celda, patrones, ejercicios, editor, reglas, onPatron, onTe
       {celda?.patron_id || celda?.ejercicio_id ? (
         <CampoEjercicio className="campo font-medium" placeholder="ejercicio" disabled={!editor} valor={nombreEj}
           video={ejercicios.find((e) => e.id === celda?.ejercicio_id)?.video_url}
-          opciones={(celda?.patron_id ? ejercicios.filter((e) => e.patron_id === celda.patron_id) : ejercicios).map((e) => e.nombre)}
+          opciones={(celda?.patron_id ? ejercicios.filter((e) => tienePatron(e, celda.patron_id!)) : ejercicios).map((e) => e.nombre)}
           onCambio={setEj} onConfirmar={(v) => v !== nombreEj && onEjercicio(v)} />
       ) : editor && <p className="px-1 text-[10px] text-slate-400">Elige el patrón para poner el ejercicio.</p>}
       {editor && sinGuardar.trim() && (
@@ -596,7 +596,7 @@ function AcondPlan({ texto, tipo, ejercicios, patrones, editor, onGuardar, onBib
             </div>
             <CampoEjercicio className="campo font-medium" placeholder="ejercicio" disabled={!editor} valor={it.nombre}
               video={ejercicios.find((e) => e.nombre === it.nombre)?.video_url}
-              opciones={ejercicios.filter((e) => (pat ? e.patron_id === pat.id : patrones.some((p) => p.id === e.patron_id))).map((e) => e.nombre)}
+              opciones={ejercicios.filter((e) => (pat ? tienePatron(e, pat.id) : patrones.some((p) => tienePatron(e, p.id)))).map((e) => e.nombre)}
               onConfirmar={(v) => { const l = items.map((x, k) => (k === i ? { ...x, nombre: v } : x)); setItems(l); guardar(l); }} />
             <div className="flex gap-1">
               {etiquetas.map((et, c) => (

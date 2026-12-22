@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Shell from "@/components/Shell";
 import { supabase } from "@/lib/supabase";
-import type { Centro, Ejercicio, Patron } from "@/lib/tipos";
+import { patronesDe, tienePatron, type Centro, type Ejercicio, type Patron } from "@/lib/tipos";
 import { importarCalentamiento } from "@/lib/importarHma";
 import ImportarYoutube from "@/components/ImportarYoutube";
 import EstimarPatrones from "@/components/EstimarPatrones";
@@ -44,14 +44,14 @@ function Biblioteca({ centro }: { centro: Centro }) {
   useEffect(() => { cargar(); }, [centro.id]);
 
   const visibles = useMemo(() => ejercicios.filter((e) =>
-    (!filtro || (filtro === "sin" ? !e.patron_id : e.patron_id === filtro)) &&
+    (!filtro || (filtro === "sin" ? !patronesDe(e).length : tienePatron(e, filtro))) &&
     e.nombre.toLowerCase().includes(buscar.toLowerCase())), [ejercicios, filtro, buscar]);
 
   async function guardar(e: Ejercicio, cambio: Partial<Ejercicio>) {
     setEjercicios(ejercicios.map((x) => (x.id === e.id ? { ...x, ...cambio } : x)));
     const { error } = await supabase.from("ejercicios").update(cambio).eq("id", e.id);
-    if (error) alert("video_url" in cambio && error.message.includes("video_url")
-      ? "Falta ejecutar el SQL de los vídeos (0010) en Supabase." : error.message);
+    if (error) { alert(error.message.includes("video_url") ? "Falta ejecutar el SQL de los vídeos (0010) en Supabase."
+      : error.message.includes("patrones_extra") ? "Para poner varios patrones falta ejecutar el SQL 0011 en Supabase." : error.message); cargar(); }
   }
   async function nuevo() {
     const nombre = prompt("Nombre del ejercicio");
@@ -75,7 +75,7 @@ function Biblioteca({ centro }: { centro: Centro }) {
     await supabase.from("patrones").update({ nombre }).eq("id", p.id); cargar();
   }
 
-  const cuenta = (id: string) => ejercicios.filter((e) => e.patron_id === id).length;
+  const cuenta = (id: string) => ejercicios.filter((e) => tienePatron(e, id)).length;
 
   return (
     <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-[220px_1fr]">
@@ -92,7 +92,7 @@ function Biblioteca({ centro }: { centro: Centro }) {
           </button>
         ))}
         <button className={`block w-full rounded px-2 py-1 text-left ${filtro === "sin" ? "bg-slate-200" : "hover:bg-slate-100"}`} onClick={() => setFiltro("sin")}>
-          Sin patrón <span className="text-slate-400">{ejercicios.filter((e) => !e.patron_id).length}</span>
+          Sin patrón <span className="text-slate-400">{ejercicios.filter((e) => !patronesDe(e).length).length}</span>
         </button>
         {editor && <button className="boton-mini mt-2" onClick={nuevoPatron}>+ patrón</button>}
         {editor && !patrones.some((p) => p.grupo === "Calentamiento") && (
@@ -131,10 +131,8 @@ function Biblioteca({ centro }: { centro: Centro }) {
                       onBlur={(ev) => ev.target.value !== e.nombre && guardar(e, { nombre: ev.target.value })} />
                   </td>
                   <td>
-                    <select className="campo" disabled={!editor} value={e.patron_id ?? ""} onChange={(ev) => guardar(e, { patron_id: ev.target.value || null })}>
-                      <option value="">—</option>
-                      {patrones.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
-                    </select>
+                    <EditorPatrones ejercicio={e} patrones={patrones} editor={editor}
+                      onCambio={(lista) => guardar(e, { patron_id: lista[0] ?? null, ...(lista.length > 1 || e.patrones_extra?.length ? { patrones_extra: lista.slice(1) } : {}) })} />
                   </td>
                   <td>
                     <select className="campo" disabled={!editor} value={e.lateralidad ?? ""} onChange={(ev) => guardar(e, { lateralidad: ev.target.value || null })}>
@@ -157,6 +155,32 @@ function Biblioteca({ centro }: { centro: Centro }) {
           {!visibles.length && <p className="px-3 py-6 text-sm text-slate-500">No hay ejercicios con ese filtro.</p>}
         </div>
       </section>
+    </div>
+  );
+}
+
+/** Patrones de un ejercicio como etiquetas: ✕ para quitar uno, desplegable para añadir otro. Todos valen igual. */
+function EditorPatrones({ ejercicio, patrones, editor, onCambio }: {
+  ejercicio: Ejercicio; patrones: Patron[]; editor: boolean; onCambio: (lista: string[]) => void;
+}) {
+  const lista = patronesDe(ejercicio);
+  const nombre = (id: string) => patrones.find((p) => p.id === id)?.nombre ?? "?";
+  return (
+    <div className="flex flex-wrap items-center gap-1 py-0.5">
+      {lista.map((id) => (
+        <span key={id} className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700">
+          {nombre(id)}
+          {editor && <button className="text-slate-400 hover:text-slate-700" title="Quitar" onClick={() => onCambio(lista.filter((x) => x !== id))}>✕</button>}
+        </span>
+      ))}
+      {editor && (
+        <select className="w-24 rounded border border-transparent bg-transparent px-1 py-0.5 text-xs text-slate-400 hover:border-slate-300" value=""
+          onChange={(ev) => ev.target.value && onCambio([...lista, ev.target.value])}>
+          <option value="">{lista.length ? "+ patrón" : "— elegir patrón —"}</option>
+          {patrones.filter((p) => !lista.includes(p.id)).map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
+        </select>
+      )}
+      {!editor && !lista.length && <span className="text-xs text-slate-400">—</span>}
     </div>
   );
 }

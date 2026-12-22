@@ -15,7 +15,7 @@ import { escribirProgReg, leerProgReg } from "@/lib/progreg";
 import { CAMPOS, EJEMPLOS, esBloqueAcond, textoAcondAntiguo, tipoDeBloque, tipoDeLinea } from "@/lib/acond";
 import { acondDe, claseBloque, esFormatoAntiguo, esWarm, faseWarm, formatoDe, nombrePeriodo, TIPOS_BLOQUE, tipoBloque as tipoDeB } from "@/lib/formato";
 import { estructuraDePatron, faseDeBloque, faseDePatron } from "@/lib/calentamiento";
-import type { Bloque, Centro, Linea, Modelo } from "@/lib/tipos";
+import { tienePatron, patronesDe, type Bloque, type Centro, type Linea, type Modelo } from "@/lib/tipos";
 
 export default function PaginaMes() {
   return <Suspense fallback={<p className="p-8 text-sm text-slate-500">Cargando…</p>}><ConParams /></Suspense>;
@@ -307,14 +307,15 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
   const patronesFase = esAcond ? d.patronesAcond.filter((p) => p.grupo === tipoAcond) : d.patronesCalentamiento.filter((p) => !fase || faseDePatron(p.nombre) === fase);
   const estructuras = [...new Set(patronesFase.map((p) => estructuraDePatron(p.nombre)))];
   const estructuraDeLinea = (l: Linea) => {
-    const p = [...d.patronesCalentamiento, ...d.patronesAcond].find((x) => x.id === d.ejercicios.find((e) => e.id === l.ejercicio_id)?.patron_id);
+    const ej = d.ejercicios.find((e) => e.id === l.ejercicio_id);
+    const p = ej ? [...d.patronesCalentamiento, ...d.patronesAcond].find((x) => tienePatron(ej, x.id)) : undefined;
     return p ? estructuraDePatron(p.nombre) : "";
   };
   // En los bloques de entreno no se sugieren ejercicios de calentamiento ni de acondicionamiento.
   const idsNoEntreno = new Set([...d.patronesCalentamiento, ...d.patronesAcond].map((p) => p.id));
   const ejerciciosCal = (estructura: string) => {
     const ids = patronesFase.filter((p) => !estructura || estructuraDePatron(p.nombre) === estructura).map((p) => p.id);
-    return d.ejercicios.filter((e) => e.patron_id && ids.includes(e.patron_id));
+    return d.ejercicios.filter((e) => patronesDe(e).some((p) => ids.includes(p)));
   };
 
   return (
@@ -412,7 +413,7 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
                     <CampoEjercicio className="celda font-medium" disabled={!editor} placeholder={esCalent ? "Ejercicio de calentamiento" : "Ejercicio"}
                       valor={nombreLinea(l, d.ejercicios)} onConfirmar={(v) => elegir(l, v)}
                       video={d.ejercicios.find((e) => e.id === l.ejercicio_id)?.video_url}
-                      opciones={(esWarmUp ? ejerciciosCal(filtro[l.id] ?? estructuraDeLinea(l)) : d.ejercicios.filter((e) => !e.patron_id || !idsNoEntreno.has(e.patron_id))).map((e) => e.nombre)} />
+                      opciones={(esWarmUp ? ejerciciosCal(filtro[l.id] ?? estructuraDeLinea(l)) : d.ejercicios.filter((e) => !patronesDe(e).length || patronesDe(e).some((p) => !idsNoEntreno.has(p)))).map((e) => e.nombre)} />
                     {editor && !l.ejercicio_id && !!l.texto?.trim() && (
                       esWarmUp && !patronPara(l)
                         ? <label className="mt-0.5 flex items-center gap-1 px-1 text-[11px] text-sky-700">+ guardar «{l.texto.trim()}» en la biblioteca, en
