@@ -21,7 +21,7 @@ export function useMes(centroId: string, planId: string, mes: number) {
       supabase.from("plan_meses").select("*").eq("plan_id", planId).eq("mes", mes).maybeSingle(),
       supabase.from("modelos").select("*").eq("plan_id", planId).order("orden"),
       supabase.from("checklist_reglas").select("*").eq("plan_id", planId).order("orden"),
-      supabase.from("ejercicios").select("id, nombre, patron_id, lateralidad").eq("centro_id", centroId).order("nombre"),
+      supabase.from("ejercicios").select("*").eq("centro_id", centroId).order("nombre"),
       supabase.from("salas").select("*").eq("centro_id", centroId).order("nombre").limit(1).maybeSingle(),
       supabase.from("patrones").select("id, nombre, grupo").eq("centro_id", centroId).in("grupo", ["Calentamiento", "Conditioning", "Tuning"]).order("orden"),
     ]);

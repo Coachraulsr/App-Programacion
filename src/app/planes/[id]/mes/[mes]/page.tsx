@@ -411,6 +411,7 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
                   <td className="min-w-56">
                     <CampoEjercicio className="celda font-medium" disabled={!editor} placeholder={esCalent ? "Ejercicio de calentamiento" : "Ejercicio"}
                       valor={nombreLinea(l, d.ejercicios)} onConfirmar={(v) => elegir(l, v)}
+                      video={d.ejercicios.find((e) => e.id === l.ejercicio_id)?.video_url}
                       opciones={(esWarmUp ? ejerciciosCal(filtro[l.id] ?? estructuraDeLinea(l)) : d.ejercicios.filter((e) => !e.patron_id || !idsNoEntreno.has(e.patron_id))).map((e) => e.nombre)} />
                     {editor && !l.ejercicio_id && !!l.texto?.trim() && (
                       esWarmUp && !patronPara(l)

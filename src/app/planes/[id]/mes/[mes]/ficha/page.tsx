@@ -54,6 +54,13 @@ function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: n
         const img = await toJpeg(h, { pixelRatio: 3, quality: 0.92, backgroundColor: "#ffffff", style: { margin: "0", boxShadow: "none" } });
         if (i) pdf.addPage("a4", "landscape");
         pdf.addImage(img, "JPEG", 0, 0, 297, 210);
+        // La imagen no lleva enlaces: se añaden encima, en el mismo sitio, los de los vídeos.
+        const r = h.getBoundingClientRect();
+        const kx = 297 / r.width, ky = 210 / r.height;
+        h.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((a) => {
+          const b = a.getBoundingClientRect();
+          pdf.link((b.left - r.left) * kx, (b.top - r.top) * ky, b.width * kx, b.height * ky, { url: a.href });
+        });
       }
       const limpio = (t: string) => t.replace(/[\\/:*?"<>|]/g, "").trim();
       pdf.save(`Ficha ${limpio(datos.mes)} - ${limpio(d!.plan.nombre)}.pdf`);

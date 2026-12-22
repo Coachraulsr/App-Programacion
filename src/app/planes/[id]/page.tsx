@@ -44,7 +44,7 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
       supabase.from("modelos").select("*").eq("plan_id", planId).order("orden"),
       supabase.from("checklist_reglas").select("*").eq("plan_id", planId).order("orden"),
       supabase.from("patrones").select("*").eq("centro_id", centro.id).order("orden"),
-      supabase.from("ejercicios").select("id, nombre, patron_id, lateralidad").eq("centro_id", centro.id).order("nombre"),
+      supabase.from("ejercicios").select("*").eq("centro_id", centro.id).order("nombre"),
     ]);
     if (plan.error) { setError(plan.error.message); return; }
     const idsModelos = (modelos.data ?? []).map((m) => m.id);
@@ -173,7 +173,7 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
     const c = d!.celdas.find((x) => x.hueco_id === h.id && x.mes === mes);
     if (!c?.texto?.trim()) return;
     const { data, error } = await supabase.from("ejercicios")
-      .insert({ centro_id: centro.id, nombre: c.texto.trim(), patron_id: c.patron_id }).select("id, nombre, patron_id, lateralidad").single();
+      .insert({ centro_id: centro.id, nombre: c.texto.trim(), patron_id: c.patron_id }).select("*").single();
     if (error) return alert(error.message);
     const lista = [...d!.ejercicios, data].sort((a, b) => a.nombre.localeCompare(b.nombre));
     const nueva = { ...c, ejercicio_id: data.id, texto: null };
@@ -209,7 +209,7 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
   async function acondABiblioteca(patronId: string, nombre: string) {
     const patrones = d!.patrones;
     const { data, error } = await supabase.from("ejercicios").insert({ centro_id: centro.id, nombre: nombre.trim(), patron_id: patronId })
-      .select("id, nombre, patron_id, lateralidad").single();
+      .select("*").single();
     if (error || !data) return alert(error?.message ?? "No se ha podido guardar");
     setD({ ...d!, patrones, ejercicios: [...d!.ejercicios, data].sort((a, b) => a.nombre.localeCompare(b.nombre)) });
   }
@@ -484,6 +484,7 @@ function CeldaPlan({ celda, patrones, ejercicios, editor, reglas, onPatron, onTe
       )}
       {celda?.patron_id || celda?.ejercicio_id ? (
         <CampoEjercicio className="campo font-medium" placeholder="ejercicio" disabled={!editor} valor={nombreEj}
+          video={ejercicios.find((e) => e.id === celda?.ejercicio_id)?.video_url}
           opciones={(celda?.patron_id ? ejercicios.filter((e) => e.patron_id === celda.patron_id) : ejercicios).map((e) => e.nombre)}
           onCambio={setEj} onConfirmar={(v) => v !== nombreEj && onEjercicio(v)} />
       ) : editor && <p className="px-1 text-[10px] text-slate-400">Elige el patrón para poner el ejercicio.</p>}
@@ -594,6 +595,7 @@ function AcondPlan({ texto, tipo, ejercicios, patrones, editor, onGuardar, onBib
                 onClick={() => { const l = items.filter((_, k) => k !== i); setItems(l); guardar(l); }}>✕</button>}
             </div>
             <CampoEjercicio className="campo font-medium" placeholder="ejercicio" disabled={!editor} valor={it.nombre}
+              video={ejercicios.find((e) => e.nombre === it.nombre)?.video_url}
               opciones={ejercicios.filter((e) => (pat ? e.patron_id === pat.id : patrones.some((p) => p.id === e.patron_id))).map((e) => e.nombre)}
               onConfirmar={(v) => { const l = items.map((x, k) => (k === i ? { ...x, nombre: v } : x)); setItems(l); guardar(l); }} />
             <div className="flex gap-1">

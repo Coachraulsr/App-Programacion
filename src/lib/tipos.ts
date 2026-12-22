@@ -1,7 +1,9 @@
 export type Rol = "admin" | "programador" | "entrenador";
 export type Centro = { id: string; nombre: string; rol: Rol };
 export type Patron = { id: string; nombre: string; grupo: string | null; orden: number };
-export type Ejercicio = { id: string; nombre: string; patron_id: string | null; lateralidad: string | null };
+export type Ejercicio = { id: string; nombre: string; patron_id: string | null; lateralidad: string | null;
+  /** Enlace al vídeo (YouTube). Columna de la migración 0010; puede no venir si aún no se ejecutó. */
+  video_url?: string | null };
 export type Plan = { id: string; nombre: string; tipo: string; fecha_inicio: string | null; num_meses: number; es_plantilla?: boolean;
   /** Formato propio del plan (periodo, bloques, columnas…); null = el de grupos. Ver lib/formato.ts. */
   formato?: Record<string, unknown> | null };

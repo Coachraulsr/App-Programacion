@@ -8,9 +8,11 @@ const normal = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLower
  * de Mac a veces se queda en blanco al escribir). Filtra mientras escribes; flechas + Enter o clic para elegir.
  * onConfirmar se llama al elegir una sugerencia o al salir del campo.
  */
-export default function CampoEjercicio({ valor, opciones, onConfirmar, onCambio, className = "campo", placeholder, disabled }: {
+export default function CampoEjercicio({ valor, opciones, onConfirmar, onCambio, className = "campo", placeholder, disabled, video }: {
   valor: string; opciones: string[]; onConfirmar: (v: string) => void; onCambio?: (v: string) => void;
   className?: string; placeholder?: string; disabled?: boolean;
+  /** Enlace al vídeo del ejercicio: sale un ▶ a la derecha del campo. */
+  video?: string | null;
 }) {
   const [texto, setTexto] = useState(valor);
   const [prev, setPrev] = useState(valor);
@@ -44,8 +46,8 @@ export default function CampoEjercicio({ valor, opciones, onConfirmar, onCambio,
   useEffect(() => { lista.current?.children[activo]?.scrollIntoView({ block: "nearest" }); }, [activo]);
 
   return (
-    <>
-      <input ref={input} className={className} placeholder={placeholder} disabled={disabled} value={texto} autoComplete="off"
+    <div className="relative">
+      <input ref={input} className={`${className} ${video ? "pr-7" : ""}`} placeholder={placeholder} disabled={disabled} value={texto} autoComplete="off"
         onFocus={abrir}
         onChange={(e) => { setTexto(e.target.value); onCambio?.(e.target.value); setActivo(0); abrir(); }}
         onBlur={() => { setAbierto(false); if (texto !== valor && texto !== confirmado.current) { confirmado.current = texto; onConfirmar(texto); } }}
@@ -57,6 +59,10 @@ export default function CampoEjercicio({ valor, opciones, onConfirmar, onCambio,
           else if (e.key === "Enter") { e.preventDefault(); elegir(filtradas[activo] ?? texto); }
           else if (e.key === "Escape") setAbierto(false);
         }} />
+      {video && (
+        <a href={video} target="_blank" rel="noreferrer" title="Ver vídeo" tabIndex={-1}
+          className="absolute right-1 top-1/2 -translate-y-1/2 rounded px-1 text-xs text-red-600 hover:bg-red-50">▶</a>
+      )}
       {abierto && !disabled && pos && filtradas.length > 0 && (
         <ul ref={lista} className="fixed z-50 max-h-64 overflow-auto rounded-md border border-slate-200 bg-white py-1 text-sm text-slate-800 shadow-lg"
           style={{ left: pos.left, top: pos.top, width: pos.width }}>
@@ -66,6 +72,6 @@ export default function CampoEjercicio({ valor, opciones, onConfirmar, onCambio,
           ))}
         </ul>
       )}
-    </>
+    </div>
   );
 }
