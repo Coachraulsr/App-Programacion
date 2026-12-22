@@ -18,27 +18,46 @@ function parecido(a: string, b: string) {
   return comunes / (A.size + B.size - comunes);
 }
 
-export type Propuesta = { video: { id: string; titulo: string; url: string }; ejercicio: Ejercicio | null; seguro: boolean; parecido: number };
+export type Propuesta = {
+  video: { id: string; titulo: string; url: string };
+  /** Nombre limpio del vídeo (sin «| HMA», «#shorts»…), el que se usará al renombrar o crear. */
+  nombre: string;
+  ejercicio: Ejercicio | null;
+  /** «seguro»: coincide por nombre · «ya»: ya enlazado pero con otro nombre · «sugerido»: parecido · «nada». */
+  tipo: "seguro" | "ya" | "sugerido" | "nada";
+  parecido: number;
+};
 
 /**
- * Para cada vídeo busca el ejercicio que mejor encaja. «Seguro» = el título (limpio) es exactamente el nombre
- * del ejercicio; el resto son sugerencias para revisar a mano. Los vídeos ya enlazados no se proponen.
+ * Para cada vídeo busca el ejercicio que mejor encaja. Los vídeos ya enlazados solo salen si el ejercicio
+ * se llama distinto que el vídeo (para poder ponerle el nombre de YouTube).
  */
 export function proponerEnlaces(videos: { id: string; titulo: string; url: string }[], ejercicios: Ejercicio[]): Propuesta[] {
-  const yaUsados = new Set(ejercicios.map((e) => e.video_url).filter(Boolean).map((u) => idVideo(u!)));
+  const porVideo = new Map(ejercicios.filter((e) => e.video_url).map((e) => [idVideo(e.video_url!), e]));
   const porNombre = new Map(ejercicios.map((e) => [normalizar(e.nombre), e]));
-  return videos.filter((v) => !yaUsados.has(v.id)).map((v) => {
-    const limpio = tituloLimpio(v.titulo);
-    const exacto = porNombre.get(normalizar(limpio)) ?? porNombre.get(normalizar(v.titulo));
-    if (exacto) return { video: v, ejercicio: exacto.video_url ? null : exacto, seguro: !exacto.video_url, parecido: 1 };
+  const res: Propuesta[] = [];
+  for (const v of videos) {
+    const nombre = tituloLimpio(v.titulo) || v.titulo.trim();
+    const ya = porVideo.get(v.id);
+    if (ya) {
+      if (ya.nombre.trim() !== nombre) res.push({ video: v, nombre, ejercicio: ya, tipo: "ya", parecido: 1 });
+      continue;
+    }
+    const exacto = porNombre.get(normalizar(nombre)) ?? porNombre.get(normalizar(v.titulo));
+    if (exacto && !exacto.video_url) { res.push({ video: v, nombre, ejercicio: exacto, tipo: "seguro", parecido: 1 }); continue; }
+    // Ya hay un ejercicio con este nombre pero tiene otro vídeo: no se sugiere nada (se decide a mano).
+    if (exacto) { res.push({ video: v, nombre, ejercicio: null, tipo: "nada", parecido: 0 }); continue; }
     let mejor: Ejercicio | null = null, nota = 0;
     for (const e of ejercicios) {
       if (e.video_url) continue;
-      const n = parecido(limpio, e.nombre);
+      const n = parecido(nombre, e.nombre);
       if (n > nota) { nota = n; mejor = e; }
     }
-    return { video: v, ejercicio: nota >= 0.34 ? mejor : null, seguro: false, parecido: nota };
-  }).sort((a, b) => Number(b.seguro) - Number(a.seguro) || b.parecido - a.parecido);
+    res.push(nota >= 0.34 ? { video: v, nombre, ejercicio: mejor, tipo: "sugerido", parecido: nota }
+      : { video: v, nombre, ejercicio: null, tipo: "nada", parecido: nota });
+  }
+  const orden = { seguro: 0, ya: 1, sugerido: 2, nada: 3 };
+  return res.sort((a, b) => orden[a.tipo] - orden[b.tipo] || b.parecido - a.parecido);
 }
 
 /** Id de un vídeo de YouTube a partir de su enlace (youtu.be/…, watch?v=…, shorts/…). */

@@ -97,7 +97,7 @@ function Biblioteca({ centro }: { centro: Centro }) {
           {editor && <button className="boton-sec" onClick={() => setYoutube(!youtube)}>Vídeos de YouTube</button>}
           {editor && <button className="boton" onClick={nuevo}>Nuevo ejercicio</button>}
         </div>
-        {youtube && <ImportarYoutube ejercicios={ejercicios} onHecho={cargar} onCerrar={() => setYoutube(false)} />}
+        {youtube && <ImportarYoutube ejercicios={ejercicios} patrones={patrones} centroId={centro.id} onHecho={cargar} onCerrar={() => setYoutube(false)} />}
         <div className="rounded-xl bg-white shadow-sm">
           <table className="w-full text-sm">
             <thead><tr className="text-left text-xs text-slate-500">
@@ -107,7 +107,7 @@ function Biblioteca({ centro }: { centro: Centro }) {
               {visibles.map((e) => (
                 <tr key={e.id} className="border-t border-slate-100">
                   <td className="px-2 py-0.5">
-                    <input className="campo" disabled={!editor} defaultValue={e.nombre}
+                    <input key={e.nombre} className="campo" disabled={!editor} defaultValue={e.nombre}
                       onBlur={(ev) => ev.target.value !== e.nombre && guardar(e, { nombre: ev.target.value })} />
                   </td>
                   <td>
