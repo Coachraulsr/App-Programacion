@@ -4,6 +4,7 @@ import Shell from "@/components/Shell";
 import { supabase } from "@/lib/supabase";
 import type { Centro, Ejercicio, Patron } from "@/lib/tipos";
 import { importarCalentamiento } from "@/lib/importarHma";
+import ImportarYoutube from "@/components/ImportarYoutube";
 
 export default function PaginaBiblioteca() {
   return <Shell>{(centro) => <Biblioteca centro={centro} />}</Shell>;
@@ -16,12 +17,13 @@ function Biblioteca({ centro }: { centro: Centro }) {
   const [ejercicios, setEjercicios] = useState<Ejercicio[]>([]);
   const [buscar, setBuscar] = useState("");
   const [filtro, setFiltro] = useState("");
+  const [youtube, setYoutube] = useState(false);
   const editor = centro.rol !== "entrenador";
 
   async function cargar() {
     const [p, e] = await Promise.all([
       supabase.from("patrones").select("*").eq("centro_id", centro.id).order("orden"),
-      supabase.from("ejercicios").select("id, nombre, patron_id, lateralidad").eq("centro_id", centro.id).order("nombre"),
+      supabase.from("ejercicios").select("*").eq("centro_id", centro.id).order("nombre"),
     ]);
     setPatrones(p.data ?? []); setEjercicios(e.data ?? []);
   }
@@ -35,7 +37,8 @@ function Biblioteca({ centro }: { centro: Centro }) {
   async function guardar(e: Ejercicio, cambio: Partial<Ejercicio>) {
     setEjercicios(ejercicios.map((x) => (x.id === e.id ? { ...x, ...cambio } : x)));
     const { error } = await supabase.from("ejercicios").update(cambio).eq("id", e.id);
-    if (error) alert(error.message);
+    if (error) alert("video_url" in cambio && error.message.includes("video_url")
+      ? "Falta ejecutar el SQL de los vídeos (0010) en Supabase." : error.message);
   }
   async function nuevo() {
     const nombre = prompt("Nombre del ejercicio");
@@ -91,12 +94,14 @@ function Biblioteca({ centro }: { centro: Centro }) {
         <div className="flex gap-2">
           <input className="flex-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm" placeholder="Buscar ejercicio…"
             value={buscar} onChange={(e) => setBuscar(e.target.value)} />
+          {editor && <button className="boton-sec" onClick={() => setYoutube(!youtube)}>Vídeos de YouTube</button>}
           {editor && <button className="boton" onClick={nuevo}>Nuevo ejercicio</button>}
         </div>
+        {youtube && <ImportarYoutube ejercicios={ejercicios} onHecho={cargar} onCerrar={() => setYoutube(false)} />}
         <div className="rounded-xl bg-white shadow-sm">
           <table className="w-full text-sm">
             <thead><tr className="text-left text-xs text-slate-500">
-              <th className="px-3 py-2 font-medium">Ejercicio</th><th className="font-medium">Patrón</th><th className="font-medium">Lateralidad</th><th />
+              <th className="px-3 py-2 font-medium">Ejercicio</th><th className="font-medium">Patrón</th><th className="font-medium">Lateralidad</th><th className="font-medium">Vídeo</th><th />
             </tr></thead>
             <tbody>
               {visibles.map((e) => (
@@ -116,6 +121,13 @@ function Biblioteca({ centro }: { centro: Centro }) {
                       <option value="">—</option>
                       {LATERALIDADES.map((l) => <option key={l}>{l}</option>)}
                     </select>
+                  </td>
+                  <td className="w-40">
+                    <div className="flex items-center">
+                      <input key={e.video_url ?? ""} className="campo text-xs" disabled={!editor} placeholder="enlace" defaultValue={e.video_url ?? ""}
+                        onBlur={(ev) => ev.target.value.trim() !== (e.video_url ?? "") && guardar(e, { video_url: ev.target.value.trim() || null })} />
+                      {e.video_url && <a href={e.video_url} target="_blank" rel="noreferrer" title="Ver vídeo" className="px-1 text-xs text-red-600">▶</a>}
+                    </div>
                   </td>
                   <td className="pr-2 text-right">{editor && <button className="boton-mini" onClick={() => borrar(e)}>✕</button>}</td>
                 </tr>

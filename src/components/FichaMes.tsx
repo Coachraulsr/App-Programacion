@@ -172,6 +172,12 @@ export function BloqueFicha({ b, horario, datos, titulo }: { b: Bloque; horario:
   const warm = esWarm(b) || acond;
   const esTuning = (l: Linea) => acond && tipoDeLinea(l.semanas) === "Tuning";
   const primerTuning = lineas.find(esTuning)?.id;
+  const video = (l: Linea) => datos.ejercicios.find((e) => e.id === l.ejercicio_id)?.video_url || null;
+  // Con vídeo, el nombre es un enlace (en pantalla, al imprimir y en el PDF descargado); se ve igual que el texto.
+  const conVideo = (l: Linea, nombre: string) => {
+    const v = video(l);
+    return v ? <a href={v} target="_blank" rel="noreferrer" style={{ color: "inherit", textDecoration: "none" }}>{nombre}</a> : nombre;
+  };
   const sem = warm ? [] : Array.from({ length: b.num_semanas || 0 }, (_, i) => i);
   const texto = b.texto_libre?.trim();
   // Texto corto sin ejercicios (p. ej. Foam roller): va en la misma barra del bloque para ahorrar espacio.
@@ -202,7 +208,7 @@ export function BloqueFicha({ b, horario, datos, titulo }: { b: Bloque; horario:
               style={g.length > 1 ? { gridAutoFlow: "column", gridTemplateRows: `repeat(${Math.ceil(g.length / 2)}, auto)` } : undefined}>
               {g.map(({ l, nombre, dosis, ancho }) => (
                 <div key={l.id} className={`flex items-baseline justify-between gap-[0.6em] border-b border-zinc-200 px-[0.5em] py-[0.2em] ${ancho ? "col-span-2" : ""}`}>
-                  <span className="min-w-0 break-words font-semibold" style={{ color: NEGRO }}>{nombre}</span>
+                  <span className="min-w-0 break-words font-semibold" style={{ color: NEGRO }}>{conVideo(l, nombre)}</span>
                   <span className="max-w-[60%] text-right text-zinc-600">{dosis}</span>
                 </div>
               ))}
@@ -226,7 +232,7 @@ export function BloqueFicha({ b, horario, datos, titulo }: { b: Bloque; horario:
               )}
               <tr className="border-b border-zinc-200 align-top">
                 <td className="break-words px-[0.5em] py-[0.2em]">
-                  <div className="font-semibold" style={{ color: NEGRO }}>{nombreLinea(l, datos.ejercicios)}</div>
+                  <div className="font-semibold" style={{ color: NEGRO }}>{conVideo(l, nombreLinea(l, datos.ejercicios))}</div>
                   {!warm && l.prog_reg && (() => {
                     const pr = leerProgReg(l.prog_reg);
                     if (!pr.prog.trim() && !pr.reg.trim()) return null;
