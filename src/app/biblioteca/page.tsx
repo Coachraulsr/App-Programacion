@@ -5,11 +5,14 @@ import { supabase } from "@/lib/supabase";
 import type { Centro, Ejercicio, Patron } from "@/lib/tipos";
 import { importarCalentamiento } from "@/lib/importarHma";
 import ImportarYoutube from "@/components/ImportarYoutube";
+import EstimarPatrones from "@/components/EstimarPatrones";
+import { POTENCIA_ALTERNATIVA } from "@/lib/estimarPatron";
 
 export default function PaginaBiblioteca() {
   return <Shell>{(centro) => <Biblioteca centro={centro} />}</Shell>;
 }
 
+let creandoPotAlt = false;
 const LATERALIDADES = ["bilateral", "unilateral", "asimètric", "lateral"];
 
 function Biblioteca({ centro }: { centro: Centro }) {
@@ -18,6 +21,7 @@ function Biblioteca({ centro }: { centro: Centro }) {
   const [buscar, setBuscar] = useState("");
   const [filtro, setFiltro] = useState("");
   const [youtube, setYoutube] = useState(false);
+  const [estimar, setEstimar] = useState(false);
   const editor = centro.rol !== "entrenador";
 
   async function cargar() {
@@ -25,7 +29,16 @@ function Biblioteca({ centro }: { centro: Centro }) {
       supabase.from("patrones").select("*").eq("centro_id", centro.id).order("orden"),
       supabase.from("ejercicios").select("*").eq("centro_id", centro.id).order("nombre"),
     ]);
-    setPatrones(p.data ?? []); setEjercicios(e.data ?? []);
+    let pats: Patron[] = p.data ?? [];
+    // Centros con las categorías de HMA: se añade «Potència alternativa» (push press, swing…) junto a Medball y Salt.
+    const salt = pats.find((x) => x.nombre === "Salt variant");
+    if (editor && salt && !pats.some((x) => x.nombre === POTENCIA_ALTERNATIVA) && !creandoPotAlt) {
+      creandoPotAlt = true;
+      const { data } = await supabase.from("patrones")
+        .insert({ centro_id: centro.id, nombre: POTENCIA_ALTERNATIVA, grupo: salt.grupo, orden: salt.orden }).select().single();
+      if (data) pats = [...pats, data].sort((a, b) => a.orden - b.orden);
+    }
+    setPatrones(pats); setEjercicios(e.data ?? []);
   }
   // eslint-disable-next-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps -- carga inicial
   useEffect(() => { cargar(); }, [centro.id]);
@@ -94,9 +107,16 @@ function Biblioteca({ centro }: { centro: Centro }) {
         <div className="flex gap-2">
           <input className="flex-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm" placeholder="Buscar ejercicio…"
             value={buscar} onChange={(e) => setBuscar(e.target.value)} />
+          {editor && ejercicios.some((e) => !e.patron_id) && (
+            <button className="boton-sec" onClick={() => { setEstimar(!estimar); setFiltro("sin"); }}>
+              Estimar patrones ({ejercicios.filter((e) => !e.patron_id).length})
+            </button>
+          )}
           {editor && <button className="boton-sec" onClick={() => setYoutube(!youtube)}>Vídeos de YouTube</button>}
           {editor && <button className="boton" onClick={nuevo}>Nuevo ejercicio</button>}
         </div>
+        {estimar && <EstimarPatrones key={ejercicios.filter((x) => !x.patron_id).length} ejercicios={ejercicios} patrones={patrones}
+          onHecho={cargar} onCerrar={() => setEstimar(false)} />}
         {youtube && <ImportarYoutube ejercicios={ejercicios} patrones={patrones} centroId={centro.id} onHecho={cargar} onCerrar={() => setYoutube(false)} />}
         <div className="rounded-xl bg-white shadow-sm">
           <table className="w-full text-sm">

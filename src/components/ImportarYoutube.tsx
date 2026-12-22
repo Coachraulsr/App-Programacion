@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import type { Ejercicio, Patron } from "@/lib/tipos";
 import { normalizar, proponerEnlaces, type Propuesta } from "@/lib/videos";
+import { estimarPatron } from "@/lib/estimarPatron";
 
 const CLAVE_CANAL = "hma-canal-youtube";
 const NUEVO = "__nuevo__";
@@ -15,6 +16,8 @@ type Fila = Propuesta & {
   renombrar: boolean;
   /** Patrón del ejercicio nuevo (opcional: se puede poner después en Biblioteca → Sin patrón). */
   patron: string;
+  /** Por qué se propone ese patrón (si es estimado). */
+  motivo: string | null;
 };
 
 const TEXTO_TIPO: Record<Propuesta["tipo"], string> = {
@@ -50,13 +53,17 @@ export default function ImportarYoutube({ ejercicios, patrones, centroId, onHech
     setOcupado(false);
     if (!r || !r.ok || !j) { setEstado(j?.error ?? "No se ha podido conectar con YouTube."); return; }
     const props = proponerEnlaces(j.videos, ejercicios);
-    setFilas(props.map((p) => ({
-      ...p,
-      marcado: p.tipo === "seguro" || p.tipo === "ya",
-      elegido: p.ejercicio?.id ?? (nombres.has(normalizar(p.nombre)) ? "" : NUEVO),
-      renombrar: true,
-      patron: "",
-    })));
+    setFilas(props.map((p) => {
+      const est = estimarPatron(p.nombre, ejercicios, patrones);
+      return {
+        ...p,
+        marcado: p.tipo === "seguro" || p.tipo === "ya",
+        elegido: p.ejercicio?.id ?? (nombres.has(normalizar(p.nombre)) ? "" : NUEVO),
+        renombrar: true,
+        patron: est?.patronId ?? "",
+        motivo: est?.motivo ?? null,
+      };
+    }));
     const sin = j.videos.length - props.length;
     setEstado(`${j.canal}: ${j.videos.length} vídeos${sin ? `, ${sin} ya enlazados y con el mismo nombre` : ""}.`);
   }
@@ -111,11 +118,14 @@ export default function ImportarYoutube({ ejercicios, patrones, centroId, onHech
             el cambio de nombre sale en todos los planes. Los vídeos que no están en la biblioteca se crean como ejercicio nuevo;
             el patrón puedes ponerlo ahora o luego en «Sin patrón».
           </p>
-          {nuevosSinMarcar && (
-            <button className="boton-sec text-xs" onClick={() => setFilas(filas.map((f) => (f.elegido === NUEVO ? { ...f, marcado: true } : f)))}>
-              Marcar todos los nuevos
-            </button>
-          )}
+          <div className="flex flex-wrap gap-2">
+            {nuevosSinMarcar && (
+              <button className="boton-sec text-xs" onClick={() => setFilas(filas.map((f) => (f.elegido === NUEVO ? { ...f, marcado: true } : f)))}>
+                Marcar todos los nuevos
+              </button>
+            )}
+            <button className="boton-sec text-xs" onClick={() => setFilas(filas.map((f) => ({ ...f, marcado: false })))}>Desmarcar todos</button>
+          </div>
           <div className="max-h-[32rem] overflow-auto rounded-md border border-slate-100">
             <table className="w-full text-sm">
               <thead className="sticky top-0 z-10 bg-white"><tr className="text-left text-xs text-slate-500">
@@ -126,7 +136,7 @@ export default function ImportarYoutube({ ejercicios, patrones, centroId, onHech
                   const ej = ejercicios.find((e) => e.id === f.elegido);
                   return (
                     <tr key={f.video.id} className={`border-t border-slate-100 align-top ${f.tipo === "sugerido" ? "bg-amber-50/40" : ""}`}>
-                      <td className="px-2 pt-2"><input type="checkbox" checked={f.marcado} disabled={!f.elegido}
+                      <td className="px-2 pt-2"><input type="checkbox" className="h-4 w-4 cursor-pointer" checked={f.marcado} disabled={!f.elegido}
                         onChange={(e) => cambiar(i, { marcado: e.target.checked })} /></td>
                       <td className="py-1.5 pr-2">
                         <a href={f.video.url} target="_blank" rel="noreferrer" className="font-medium hover:underline">▶ {f.nombre}</a>
@@ -142,7 +152,8 @@ export default function ImportarYoutube({ ejercicios, patrones, centroId, onHech
                           {libres.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}
                         </select>
                         {f.elegido === NUEVO && (
-                          <select className="campo text-xs" value={f.patron} onChange={(e) => cambiar(i, { patron: e.target.value })}>
+                          <>
+                          <select className={`campo text-xs ${f.motivo && f.patron ? "bg-sky-50" : ""}`} value={f.patron} onChange={(e) => cambiar(i, { patron: e.target.value, motivo: null })}>
                             <option value="">Sin patrón (lo pongo luego)</option>
                             {grupos.map((g) => (
                               <optgroup key={g} label={g}>
@@ -150,6 +161,8 @@ export default function ImportarYoutube({ ejercicios, patrones, centroId, onHech
                               </optgroup>
                             ))}
                           </select>
+                          {f.motivo && f.patron && <p className="px-1 text-[11px] text-sky-700">Patrón estimado {f.motivo}: revísalo</p>}
+                          </>
                         )}
                         {ej && ej.nombre.trim() !== f.nombre && (
                           nombreOcupado(f)
