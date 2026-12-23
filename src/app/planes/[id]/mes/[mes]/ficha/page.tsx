@@ -84,16 +84,20 @@ function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: n
         const img = await toJpeg(h, { pixelRatio: 2.5, quality: 0.9, backgroundColor: "#ffffff", style: { margin: "0", boxShadow: "none" } });
         const r = h.getBoundingClientRect();
         let k = 210 / r.width; // mm por píxel
-        // Alto real del contenido (la hoja en pantalla tiene alto mínimo de un folio): hasta el pie más el margen de abajo.
-        const pie = h.querySelector("footer")?.getBoundingClientRect().bottom ?? r.bottom;
-        let total = (pie - r.top) * k + 12;
+        // Alto real del contenido (la hoja en pantalla tiene alto mínimo de un folio): hasta el último ejercicio más el margen de abajo.
+        const elems = [...h.querySelectorAll<HTMLElement>(".fila-cliente, header")].filter((e) => !e.closest("[aria-hidden]"));
+        const filas = elems.map((e) => e.getBoundingClientRect());
+        const fin = Math.max(...filas.map((f) => f.bottom), r.top);
+        let total = (fin - r.top) * k + 12;
         // Si se pasa un poco del folio, se encoge un poco para que el día quepa en una sola página.
         const escala = total > ALTO && total <= ALTO * 1.15 ? ALTO / total : 1;
         k *= escala; total *= escala;
         const ancho = 210 * escala, x0 = (210 - ancho) / 2;
-        // Dónde se puede cortar: debajo de cada ejercicio, de cada bloque y de la cabecera.
-        const cortes = [...h.querySelectorAll<HTMLElement>(".fila-cliente, section, header, footer")]
-          .map((e) => (e.getBoundingClientRect().bottom - r.top) * k).sort((a, b) => a - b);
+        // Dónde se puede cortar: debajo de cada ejercicio.
+        // Con dos columnas, solo vale un corte que no parta ninguna fila de ninguna de las dos.
+        const rangos = filas.map((f) => [(f.top - r.top) * k, (f.bottom - r.top) * k]);
+        // Nunca justo debajo del título de un bloque (quedaría solo al final de la página).
+        const cortes = rangos.filter((_, i) => !elems[i].classList.contains("titulo-cliente")).map(([, b]) => b).filter((y) => rangos.every(([a, b]) => b <= y + 0.3 || a >= y - 0.3)).sort((a, b) => a - b);
         let desde = 0;
         while (desde < total - 1) {
           // La primera página de cada día empieza arriba del todo (la hoja ya lleva su margen); las siguientes, con margen.
@@ -111,6 +115,7 @@ function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: n
           if (arriba) pdf.rect(0, 0, 210, arriba, "F");
           if (hasta < total) pdf.rect(0, arriba + hasta - desde, 210, ALTO, "F");
           h.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((a) => {
+            if (a.closest("[aria-hidden]")) return; // la copia invisible que solo sirve para medir
             const b = a.getBoundingClientRect();
             const y = (b.top - r.top) * k;
             if (y >= desde && y < hasta) pdf.link(x0 + (b.left - r.left) * k, arriba + y - desde, b.width * k, b.height * k, { url: a.href });
