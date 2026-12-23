@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { FORMATO_GRUPOS, formatoDe, TIPOS_BLOQUE, TIPOS_PLAN, tipoDePlan, type BloqueTpl, type FormatoPlan, type TipoBloque } from "@/lib/formato";
+import { FORMATO_GRUPOS, fichaDe, formatoDe, TIPOS_BLOQUE, TIPOS_PLAN, tipoDePlan, type BloqueTpl, type FormatoPlan, type TipoBloque } from "@/lib/formato";
 import type { Plan } from "@/lib/tipos";
 
 /**
@@ -69,6 +69,12 @@ export default function EditorFormato({ plan, editor, centroId, onCambio }: {
           <div className="flex flex-wrap gap-5">
             <label className="flex items-center gap-2"><input type="checkbox" disabled={!editor} checked={f.checklist} onChange={(e) => cambiar({ checklist: e.target.checked })} /> Checklist semanal</label>
             <label className="flex items-center gap-2"><input type="checkbox" disabled={!editor} checked={f.acond} onChange={(e) => cambiar({ acond: e.target.checked })} /> Conditioning y Tuning en el plan</label>
+            <label className="flex items-center gap-2">Ficha para:
+              <select className="celda !w-40" disabled={!editor} value={fichaDe(plan)} onChange={(e) => cambiar({ ficha: e.target.value as FormatoPlan["ficha"] })}>
+                <option value="entrenadores">Entrenadores</option>
+                <option value="cliente">Cliente (con vídeos)</option>
+              </select>
+            </label>
             <label className="flex items-center gap-2">Sesión de referencia:
               <select className="celda !w-56" disabled={!editor} value={f.referencia ?? ""} onChange={(e) => cambiar({ referencia: e.target.value || null })}>
                 <option value="">Ninguna</option>
