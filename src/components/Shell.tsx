@@ -17,6 +17,7 @@ export default function Shell({ children }: { children: (centro: Centro) => Reac
     const token_hash = q.get("token_hash"), type = q.get("type");
     return token_hash && (type === "invite" || type === "recovery") ? { token_hash, type } : null;
   });
+  const [menu, setMenu] = useState(false);
   const [crearContrasena, setCrearContrasena] = useState(
     () => typeof window !== "undefined" && sessionStorage.getItem(CLAVE_CREAR_CONTRASENA) === "1");
 
@@ -44,24 +45,40 @@ export default function Shell({ children }: { children: (centro: Centro) => Reac
   }} />;
   if (!centro) return <AltaCentro onHecho={recargar} />;
 
+  const enlaces = (cls: string) => <>
+    <Link href="/sesiones" className={cls}>Sesiones</Link>
+    <Link href="/" className={cls}>Planes</Link>
+    <Link href="/biblioteca" className={cls}>Biblioteca</Link>
+    <Link href="/sala" className={cls}>Sala</Link>
+    {centro.rol === "admin" && <Link href="/equipo" className={cls}>Equipo</Link>}
+  </>;
+  const botones = (cls: string) => <>
+    <button className={cls} onClick={cambiarContraseña}>Contraseña</button>
+    <button className={cls} onClick={() => supabase.auth.signOut()}>Salir</button>
+  </>;
   return (
     <div className="flex min-h-full flex-col">
-      <header className="flex items-center gap-6 border-b border-slate-200 bg-white px-6 py-3 print:hidden">
-        <Link href="/" className="font-semibold">{centro.nombre}</Link>
-        <nav className="flex gap-4 text-sm text-slate-600">
-          <Link href="/sesiones" className="hover:text-slate-900">Sesiones</Link>
-          <Link href="/" className="hover:text-slate-900">Planes</Link>
-          <Link href="/biblioteca" className="hover:text-slate-900">Biblioteca</Link>
-          <Link href="/sala" className="hover:text-slate-900">Sala</Link>
-          {centro.rol === "admin" && <Link href="/equipo" className="hover:text-slate-900">Equipo</Link>}
-        </nav>
-        <IndicadorGuardado />
-        <button className="text-sm text-slate-500 hover:text-slate-900" onClick={cambiarContraseña}>Contraseña</button>
-        <button className="text-sm text-slate-500 hover:text-slate-900" onClick={() => supabase.auth.signOut()}>
-          Salir
-        </button>
+      <header className="relative flex items-center gap-4 border-b border-slate-200 bg-white px-4 py-2.5 sm:gap-6 sm:px-6 sm:py-3 print:hidden">
+        <Link href="/" className="flex min-w-0 items-center gap-2 font-semibold">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-hma.png" alt="" className="h-8 w-8 shrink-0 object-contain sm:hidden" />
+          <span className="truncate">{centro.nombre}</span>
+        </Link>
+        <nav className="hidden gap-4 text-sm text-slate-600 md:flex">{enlaces("hover:text-slate-900")}</nav>
+        <span className="ml-auto"><IndicadorGuardado /></span>
+        <span className="hidden gap-6 md:flex">{botones("text-sm text-slate-500 hover:text-slate-900")}</span>
+        {/* Móvil: el menú va dentro del botón ☰. */}
+        <button className="-mr-1 rounded-md px-2.5 py-1.5 text-xl leading-none text-slate-700 hover:bg-slate-100 md:hidden" aria-label="Menú"
+          onClick={() => setMenu(!menu)}>{menu ? "✕" : "☰"}</button>
+        {menu && (
+          <div className="absolute inset-x-0 top-full z-50 flex flex-col border-b border-slate-200 bg-white px-4 py-2 shadow-lg md:hidden"
+            onClick={() => setMenu(false)}>
+            {enlaces("border-b border-slate-100 py-3 text-base text-slate-800")}
+            <div className="flex gap-6 py-3">{botones("text-base text-slate-500")}</div>
+          </div>
+        )}
       </header>
-      <main className="flex-1 p-6 print:p-0">{children(centro)}</main>
+      <main className="min-w-0 flex-1 p-3 sm:p-6 print:p-0">{children(centro)}</main>
     </div>
   );
 }
@@ -215,7 +232,7 @@ function IndicadorGuardado() {
     return () => { quitar(); clearTimeout(t); };
   }, []);
   return (
-    <span className={`ml-auto text-xs transition-opacity ${estado ? "opacity-100" : "opacity-0"} ${estado === "error" ? "text-red-600" : "text-slate-400"}`}>
+    <span className={`text-xs transition-opacity ${estado ? "opacity-100" : "opacity-0"} ${estado === "error" ? "text-red-600" : "text-slate-400"}`}>
       {estado === "guardando" ? "Guardando…" : estado === "error" ? "No se ha podido guardar" : "Guardado ✓"}
     </span>
   );

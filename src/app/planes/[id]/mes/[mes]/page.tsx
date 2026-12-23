@@ -372,7 +372,7 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
           onDragOver={(e) => { if (!aceptaDrag(e)) return; e.preventDefault(); if (sobre === null) setSobre(lineas.length); }}
           onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setSobre(null); }}
           onDrop={(e) => { if (!aceptaDrag(e)) return; e.preventDefault(); soltar(e.dataTransfer.getData(tipoDrag), sobre ?? lineas.length); }}>
-          <table className="w-full border-separate border-spacing-x-1 border-spacing-y-1.5 text-sm">
+          <table className="w-full min-w-[34rem] border-separate border-spacing-x-1 border-spacing-y-1.5 text-sm">
             <thead><tr className="text-left text-xs text-slate-500">
               {editor && <th className="w-4" />}
               {esWarmUp && <th className="w-36 px-1 font-medium">{esAcond ? "Patrón" : fase === "dinamico" ? "Tipo" : "Estructura"}</th>}

@@ -79,7 +79,13 @@ function Biblioteca({ centro }: { centro: Centro }) {
 
   return (
     <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-[220px_1fr]">
-      <aside className="space-y-1 text-sm">
+      {/* Móvil: los patrones van en un desplegable. */}
+      <select className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-base md:hidden" value={filtro} onChange={(e) => setFiltro(e.target.value)}>
+        <option value="">Todos los patrones ({ejercicios.length})</option>
+        {patrones.map((p) => <option key={p.id} value={p.id}>{p.nombre} ({cuenta(p.id)})</option>)}
+        <option value="sin">Sin patrón ({ejercicios.filter((e) => !patronesDe(e).length).length})</option>
+      </select>
+      <aside className="hidden space-y-1 text-sm md:block">
         <h2 className="mb-2 font-semibold">Patrones</h2>
         <button className={`block w-full rounded px-2 py-1 text-left ${!filtro ? "bg-slate-200" : "hover:bg-slate-100"}`} onClick={() => setFiltro("")}>
           Todos <span className="text-slate-400">{ejercicios.length}</span>
@@ -103,9 +109,9 @@ function Biblioteca({ centro }: { centro: Centro }) {
         {editor && <p className="pt-2 text-xs text-slate-400">Doble clic en un patrón para renombrarlo.</p>}
       </aside>
 
-      <section className="space-y-3">
-        <div className="flex gap-2">
-          <input className="flex-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm" placeholder="Buscar ejercicio…"
+      <section className="min-w-0 space-y-3">
+        <div className="flex flex-wrap gap-2">
+          <input className="min-w-[12rem] flex-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm" placeholder="Buscar ejercicio…"
             value={buscar} onChange={(e) => setBuscar(e.target.value)} />
           {editor && ejercicios.some((e) => !e.patron_id) && (
             <button className="boton-sec" onClick={() => { setEstimar(!estimar); setFiltro("sin"); }}>
@@ -119,18 +125,18 @@ function Biblioteca({ centro }: { centro: Centro }) {
           onHecho={cargar} onCerrar={() => setEstimar(false)} />}
         {youtube && <ImportarYoutube ejercicios={ejercicios} patrones={patrones} centroId={centro.id} onHecho={cargar} onCerrar={() => setYoutube(false)} />}
         <div className="rounded-xl bg-white shadow-sm">
-          <table className="w-full text-sm">
-            <thead><tr className="text-left text-xs text-slate-500">
+          <table className="w-full text-sm max-md:block">
+            <thead className="max-md:hidden"><tr className="text-left text-xs text-slate-500">
               <th className="px-3 py-2 font-medium">Ejercicio</th><th className="font-medium">Patrón</th><th className="font-medium">Lateralidad</th><th className="font-medium">Vídeo</th><th />
             </tr></thead>
-            <tbody>
+            <tbody className="max-md:block">
               {visibles.map((e) => (
-                <tr key={e.id} className="border-t border-slate-100">
-                  <td className="px-2 py-0.5">
+                <tr key={e.id} className="border-t border-slate-100 max-md:grid max-md:grid-cols-[1fr_1fr_auto] max-md:items-center max-md:gap-x-2 max-md:gap-y-1 max-md:p-2">
+                  <td className="px-2 py-0.5 max-md:col-span-2 max-md:px-0 max-md:font-semibold">
                     <input key={e.nombre} className="campo" disabled={!editor} defaultValue={e.nombre}
                       onBlur={(ev) => ev.target.value !== e.nombre && guardar(e, { nombre: ev.target.value })} />
                   </td>
-                  <td>
+                  <td className="max-md:col-span-3">
                     <EditorPatrones ejercicio={e} patrones={patrones} editor={editor}
                       onCambio={(lista) => guardar(e, { patron_id: lista[0] ?? null, ...(lista.length > 1 || e.patrones_extra?.length ? { patrones_extra: lista.slice(1) } : {}) })} />
                   </td>
@@ -140,14 +146,14 @@ function Biblioteca({ centro }: { centro: Centro }) {
                       {LATERALIDADES.map((l) => <option key={l}>{l}</option>)}
                     </select>
                   </td>
-                  <td className="w-40">
+                  <td className="w-40 max-md:col-span-2 max-md:w-auto">
                     <div className="flex items-center">
                       <input key={e.video_url ?? ""} className="campo text-xs" disabled={!editor} placeholder="enlace" defaultValue={e.video_url ?? ""}
                         onBlur={(ev) => ev.target.value.trim() !== (e.video_url ?? "") && guardar(e, { video_url: ev.target.value.trim() || null })} />
                       {e.video_url && <a href={e.video_url} target="_blank" rel="noreferrer" title="Ver vídeo" className="px-1 text-xs text-red-600">▶</a>}
                     </div>
                   </td>
-                  <td className="pr-2 text-right">{editor && <button className="boton-mini" onClick={() => borrar(e)}>✕</button>}</td>
+                  <td className="pr-2 text-right max-md:col-start-3 max-md:row-start-1 max-md:pr-0">{editor && <button className="boton-mini" onClick={() => borrar(e)}>✕</button>}</td>
                 </tr>
               ))}
             </tbody>
