@@ -6,7 +6,8 @@ import Shell from "@/components/Shell";
 import { ESTILOS_HOJA, FichaMes, type DatosFicha, type Letra } from "@/components/FichaMes";
 import { useMes } from "@/lib/useMes";
 import { planoDeSesion } from "@/lib/sala";
-import { formatoDe, nombrePeriodo } from "@/lib/formato";
+import { FichaCliente, ESTILOS_CLIENTE } from "@/components/FichaCliente";
+import { fichaDe, formatoDe, nombrePeriodo } from "@/lib/formato";
 import type { Centro } from "@/lib/tipos";
 
 export default function PaginaFicha() {
@@ -42,9 +43,11 @@ function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: n
       elementos: d.sala ? planoDeSesion(d.sala.base, d.colocaciones.find((c) => c.modelo_id === m.id)?.elementos) : null,
     })),
   };
+  const cliente = fichaDe(d.plan) === "cliente";
   const efectivo: "1" | "2" = modo === "auto" ? (noCabe1 ? "2" : "1") : modo;
   /** Descarga la ficha como PDF (A4 apaisado, una página por hoja) sin pasar por el diálogo de imprimir. */
   async function descargar() {
+    if (cliente) return descargarCliente();
     setBajando(true);
     try {
       const [{ toJpeg }, { jsPDF }] = await Promise.all([import("html-to-image"), import("jspdf")]);
@@ -68,13 +71,74 @@ function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: n
       alert("No se ha podido crear el PDF: " + (e as Error).message + ". Puedes usar Imprimir → Guardar como PDF.");
     } finally { setBajando(false); }
   }
+  /** PDF para el cliente: A4 vertical; cada día empieza en página nueva y, si no cabe, sigue en la siguiente sin partir ningún ejercicio. */
+  async function descargarCliente() {
+    setBajando(true);
+    try {
+      const [{ toJpeg }, { jsPDF }] = await Promise.all([import("html-to-image"), import("jspdf")]);
+      const hojas = [...document.querySelectorAll<HTMLElement>(".ficha-visible .hoja-cliente")];
+      const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+      const MARGEN = 12, ALTO = 297;
+      let primera = true;
+      for (const h of hojas) {
+        const img = await toJpeg(h, { pixelRatio: 2.5, quality: 0.9, backgroundColor: "#ffffff", style: { margin: "0", boxShadow: "none" } });
+        const r = h.getBoundingClientRect();
+        let k = 210 / r.width; // mm por píxel
+        // Alto real del contenido (la hoja en pantalla tiene alto mínimo de un folio): hasta el último ejercicio más el margen de abajo.
+        const elems = [...h.querySelectorAll<HTMLElement>(".fila-cliente, header")].filter((e) => !e.closest("[aria-hidden]"));
+        const filas = elems.map((e) => e.getBoundingClientRect());
+        const fin = Math.max(...filas.map((f) => f.bottom), r.top);
+        let total = (fin - r.top) * k + 12;
+        // Si se pasa un poco del folio, se encoge un poco para que el día quepa en una sola página.
+        const escala = total > ALTO && total <= ALTO * 1.15 ? ALTO / total : 1;
+        k *= escala; total *= escala;
+        const ancho = 210 * escala, x0 = (210 - ancho) / 2;
+        // Dónde se puede cortar: debajo de cada ejercicio.
+        // Con dos columnas, solo vale un corte que no parta ninguna fila de ninguna de las dos.
+        const rangos = filas.map((f) => [(f.top - r.top) * k, (f.bottom - r.top) * k]);
+        // Nunca justo debajo del título de un bloque (quedaría solo al final de la página).
+        const cortes = rangos.filter((_, i) => !elems[i].classList.contains("titulo-cliente")).map(([, b]) => b).filter((y) => rangos.every(([a, b]) => b <= y + 0.3 || a >= y - 0.3)).sort((a, b) => a - b);
+        let desde = 0;
+        while (desde < total - 1) {
+          // La primera página de cada día empieza arriba del todo (la hoja ya lleva su margen); las siguientes, con margen.
+          const arriba = desde === 0 ? 0 : MARGEN;
+          const cabe = ALTO - arriba - MARGEN;
+          let hasta = total;
+          if (total - desde > ALTO - arriba + 0.5) {
+            const ok = cortes.filter((c) => c > desde + 5 && c <= desde + cabe);
+            hasta = ok.length ? ok[ok.length - 1] : desde + cabe;
+          }
+          if (!primera) pdf.addPage("a4", "portrait");
+          primera = false;
+          pdf.addImage(img, "JPEG", x0, arriba - desde, ancho, r.height * k);
+          pdf.setFillColor(255, 255, 255);
+          if (arriba) pdf.rect(0, 0, 210, arriba, "F");
+          if (hasta < total) pdf.rect(0, arriba + hasta - desde, 210, ALTO, "F");
+          h.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((a) => {
+            if (a.closest("[aria-hidden]")) return; // la copia invisible que solo sirve para medir
+            const b = a.getBoundingClientRect();
+            const y = (b.top - r.top) * k;
+            if (y >= desde && y < hasta) pdf.link(x0 + (b.left - r.left) * k, arriba + y - desde, b.width * k, b.height * k, { url: a.href });
+          });
+          desde = hasta;
+        }
+      }
+      const limpio = (t: string) => t.replace(/[\\/:*?"<>|]/g, "").trim();
+      pdf.save(`${limpio(d!.plan.nombre)} - ${limpio(datos.mes)}.pdf`);
+    } catch (e) {
+      alert("No se ha podido crear el PDF: " + (e as Error).message + ". Puedes usar Imprimir → Guardar como PDF.");
+    } finally { setBajando(false); }
+  }
   const opcion = (activo: boolean) => `rounded-md px-3 py-1 text-sm ${activo ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"}`;
 
   return (
     <div className="ficha-impresion space-y-4">
-      <style>{ESTILOS_HOJA}</style>
+      <style>{cliente ? ESTILOS_CLIENTE : ESTILOS_HOJA}</style>
       <div className="mx-auto flex max-w-[297mm] flex-wrap items-center gap-x-5 gap-y-2 print:hidden">
         <Link href={`/planes/${planId}/mes/${mes}`} className="text-sm text-slate-500 hover:underline">← Editar mes</Link>
+        {cliente ? (
+          <span className="text-sm text-slate-500">Ficha para el cliente: un día por hoja, con los vídeos. Cámbialo en Formato del plan → Ficha para.</span>
+        ) : <>
         <div className="flex gap-1 rounded-lg border border-slate-200 bg-white p-0.5">
           <button className={opcion(modo === "auto")} onClick={() => setModo("auto")}>Automático</button>
           <button className={opcion(modo === "1")} onClick={() => setModo("1")}>Todo en 1 cara</button>
@@ -86,16 +150,17 @@ function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: n
             <button key={l} className={opcion(letra === l)} onClick={() => setLetra(l)}>{{ s: "Pequeña", m: "Normal", l: "Grande" }[l]}</button>
           ))}
         </div>
+        </>}
         <span className="ml-auto flex gap-2">
           <button className="boton-sec" onClick={() => window.print()}>Imprimir</button>
           <button className="boton" disabled={bajando} onClick={descargar}>{bajando ? "Preparando PDF…" : "Descargar PDF"}</button>
         </span>
-        <p className="w-full text-xs text-slate-500">
+        {!cliente && <p className="w-full text-xs text-slate-500">
           {efectivo === "1"
             ? "Los 3 entrenos y sus planos caben en una sola cara."
             : <>{modo === "auto" && "No cabe todo en una cara: "}entrenos delante y planos detrás. Al imprimir, elige «A doble cara» (girar por el lado corto).</>}
-        </p>
-        {noCabe && (
+        </p>}
+        {!cliente && noCabe && (
           <p className="w-full rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
             {efectivo === "1"
               ? <>Ni con la letra más pequeña cabe todo en una cara. <button className="font-semibold underline" onClick={() => setModo("2")}>Poner los planos detrás</button>.</>
@@ -104,12 +169,13 @@ function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: n
         )}
       </div>
       <div className="ficha-visible overflow-x-auto print:overflow-visible">
-        <FichaMes datos={datos} modo={efectivo} letra={letra} onNoCabe={setNoCabe} />
+        {cliente ? <FichaCliente datos={datos} programa={d.plan.nombre} />
+          : <FichaMes datos={datos} modo={efectivo} letra={letra} onNoCabe={setNoCabe} />}
       </div>
-      {/* Copia invisible en modo 1 cara solo para medir si cabe (modo automático). */}
+      {!cliente && <>{/* Copia invisible en modo 1 cara solo para medir si cabe (modo automático). */}
       <div className="medidor pointer-events-none invisible fixed left-[-10000px] top-0" aria-hidden>
         <FichaMes datos={datos} modo="1" letra={letra} onNoCabe={setNoCabe1} />
-      </div>
+      </div></>}
     </div>
   );
 }

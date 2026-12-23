@@ -42,6 +42,8 @@ export type FormatoPlan = {
   inicios: number[];
   /** Plan que se ve como referencia al editar las sesiones (p. ej. el de grupos). */
   referencia?: string | null;
+  /** Para quién es la ficha: entrenadores (apaisada, con planos) o cliente (vertical, con vídeos). Sin valor: según el tipo de plan. */
+  ficha?: "entrenadores" | "cliente";
 };
 
 /** El formato de grupos de HMA: lo que tenían todos los planes antes de poder cambiarlo. */
@@ -72,6 +74,9 @@ export function formatoDe(p: Pick<Plan, "formato"> | null | undefined): FormatoP
   const f = (p?.formato ?? {}) as Partial<FormatoPlan>;
   return { ...FORMATO_GRUPOS, ...f };
 }
+/** Para quién se hace la ficha: lo elegido en el formato o, si no, «cliente» en los planes Individual. */
+export const fichaDe = (p: Pick<Plan, "formato" | "tipo">): "entrenadores" | "cliente" =>
+  formatoDe(p).ficha ?? (tipoDePlan(p) === "Individual" ? "cliente" : "entrenadores");
 /** ¿El plan es de los de siempre (sin formato propio)? Solo a esos se les aplican los arreglos de sesiones antiguas. */
 export const esFormatoAntiguo = (p: Pick<Plan, "formato"> | null | undefined) => !p?.formato;
 
