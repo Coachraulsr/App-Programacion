@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { nombrePeriodo } from "@/lib/formato";
+import { nombreDelPeriodo } from "@/lib/formato";
 import type { Celda, Ejercicio, Hueco, Modelo, Patron, Plan, PlanMes } from "@/lib/tipos";
 
 type Datos = { plan: Plan; meses: PlanMes[]; modelos: Modelo[]; huecos: Hueco[]; celdas: Celda[] };
@@ -42,7 +42,7 @@ export default function ReferenciaPlan({ centroId, planActual, porDefecto, patro
   }, [abierto, planId]);
 
   const datos = d && d.plan.id === planId ? d : null;
-  const nombreMes = (m: number) => datos?.meses.find((x) => x.mes === m)?.nombre || (datos ? nombrePeriodo(datos.plan, m) : `${m}`);
+  const nombreMes = (m: number) => datos ? nombreDelPeriodo(datos.plan, datos.meses.find((x) => x.mes === m), m) : `${m}`;
   const info = datos?.meses.find((x) => x.mes === mes);
 
   return (

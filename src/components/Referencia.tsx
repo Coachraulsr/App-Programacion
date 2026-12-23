@@ -4,7 +4,7 @@ import PlanoSala from "@/components/PlanoSala";
 import { BloqueFicha, type DatosFicha } from "@/components/FichaMes";
 import { supabase } from "@/lib/supabase";
 import { calcularHorarios } from "@/lib/fichas";
-import { claseBloque, formatoDe, nombrePeriodo } from "@/lib/formato";
+import { claseBloque, formatoDe, nombreDelPeriodo } from "@/lib/formato";
 import { planoDeSesion } from "@/lib/sala";
 import { useMes } from "@/lib/useMes";
 import type { Plan, PlanMes } from "@/lib/tipos";
@@ -47,7 +47,7 @@ export default function Referencia({ centroId, planActual, porDefecto }: { centr
             {plan && (
               <select className="celda !w-48" value={mes} onChange={(e) => setMes(Number(e.target.value))}>
                 {Array.from({ length: plan.num_meses }, (_, i) => i + 1).map((m) => (
-                  <option key={m} value={m}>{plan.meses.find((x) => x.mes === m)?.nombre || nombrePeriodo(plan, m)}</option>
+                  <option key={m} value={m}>{nombreDelPeriodo(plan, plan.meses.find((x) => x.mes === m), m)}</option>
                 ))}
               </select>
             )}

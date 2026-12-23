@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Shell from "@/components/Shell";
 import { supabase } from "@/lib/supabase";
 import type { Centro, Plan, PlanMes } from "@/lib/tipos";
-import { nombrePeriodo, tipoDePlan } from "@/lib/formato";
+import { nombreDelPeriodo, tipoDePlan } from "@/lib/formato";
 import FiltroTipo from "@/components/FiltroTipo";
 
 export default function PaginaSesiones() {
@@ -40,7 +40,7 @@ function Sesiones({ centro }: { centro: Centro }) {
               const info = p.meses.find((x) => x.mes === m);
               return (
                 <Link key={m} href={`/planes/${p.id}/mes/${m}`} className="rounded-xl bg-white p-4 shadow-sm hover:ring-2 hover:ring-slate-300">
-                  <div className="font-semibold">{info?.nombre || nombrePeriodo(p, m)}</div>
+                  <div className="font-semibold">{nombreDelPeriodo(p, info, m)}</div>
                   <div className="text-xs text-slate-500">{[info?.estructura, info?.tematica].filter(Boolean).join(" · ")}</div>
                 </Link>
               );

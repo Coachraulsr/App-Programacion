@@ -7,7 +7,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Shell from "@/components/Shell";
 import EditorFormato from "@/components/EditorFormato";
 import ReferenciaPlan from "@/components/ReferenciaPlan";
-import { formatoDe, plural } from "@/lib/formato";
+import { formatoDe, nombreDelPeriodo, nombrePeriodo, plural, tipoDePlan } from "@/lib/formato";
 import CampoEjercicio from "@/components/CampoEjercicio";
 import { supabase } from "@/lib/supabase";
 import { tienePatron, type Celda, type Centro, type Ejercicio, type Hueco, type Modelo, type Patron, type Plan, type PlanMes, type Regla } from "@/lib/tipos";
@@ -84,9 +84,9 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
   }
   async function cambiarNumMeses(n: number) {
     if (n < 1 || n > 12) return;
-    if (n < d!.plan.num_meses && !confirm(`Se quitará el mes ${d!.plan.num_meses} y lo que tenga. ¿Seguir?`)) return;
+    if (n < d!.plan.num_meses && !confirm(`Se quitará ${nombrePeriodo(d!.plan, d!.plan.num_meses).toLowerCase()} y lo que tenga. ¿Seguir?`)) return;
     await supabase.from("planes").update({ num_meses: n }).eq("id", planId);
-    if (n > d!.plan.num_meses) await supabase.from("plan_meses").upsert({ plan_id: planId, mes: n, nombre: `${formatoDe(d!.plan).periodo} ${n}` });
+    if (n > d!.plan.num_meses) await supabase.from("plan_meses").upsert({ plan_id: planId, mes: n, nombre: null });
     else {
       await supabase.from("plan_meses").delete().eq("plan_id", planId).gt("mes", n);
       const ids = d!.huecos.map((h) => h.id);
@@ -97,7 +97,8 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
 
   // ── Modelos y huecos ──
   async function nuevoModelo() {
-    const nombre = prompt("Nombre del modelo", `Modelo ${String.fromCharCode(65 + d!.modelos.length)}`);
+    const ind = tipoDePlan(d!.plan) === "Individual";
+    const nombre = prompt(ind ? "Nombre del día" : "Nombre del modelo", `${ind ? "Día" : "Modelo"} ${String.fromCharCode(65 + d!.modelos.length)}`);
     if (!nombre) return;
     const { data, error } = await supabase.from("modelos").insert({ plan_id: planId, nombre, orden: d!.modelos.length }).select().single();
     if (error) return alert(error.message);
@@ -205,6 +206,14 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
     return { nombre: d.ejercicios.find((e) => e.id === c?.ejercicio_id)?.nombre ?? c?.texto ?? "", marcas: c?.marcas ?? [] };
   });
   const infoMes = (m: number) => d.meses.find((x) => x.mes === m);
+  // El nombre automático «Mes N» de los planes por semanas no se enseña: sale «Semana N» de fondo.
+  const valorMes = (m: number, campo: "nombre" | "estructura" | "tematica") => {
+    const v = infoMes(m)?.[campo] ?? "";
+    return campo === "nombre" && nombreDelPeriodo(d.plan, infoMes(m), m) !== v ? "" : v;
+  };
+  // En los planes individuales los modelos son los días que entrena el cliente.
+  const individual = tipoDePlan(d.plan) === "Individual";
+  const palabraModelo = individual ? "día" : "modelo";
   // Guarda en la biblioteca un ejercicio de Conditioning o Tuning dentro de su patrón (Airbike, Bíceps…).
   async function acondABiblioteca(patronId: string, nombre: string) {
     const patrones = d!.patrones;
@@ -241,7 +250,7 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
         <span className="text-sm font-semibold">Sesiones:</span>
         {meses.map((m) => (
           <Link key={m} href={`/planes/${planId}/mes/${m}`} className="rounded-md bg-white/10 px-3 py-1 text-sm hover:bg-white/20">
-            {infoMes(m)?.nombre || `${Periodo} ${m}`}
+            {nombreDelPeriodo(d.plan, infoMes(m), m)}
           </Link>
         ))}
         <span className="text-xs text-slate-300">Se generan solas con los ejercicios del plan; ahí pones series, prog-reg, calentamiento y plano.</span>
@@ -265,7 +274,7 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
                 </th>
                 {meses.map((m) => (
                   <td key={m} className="px-1">
-                    <input className="campo" disabled={!editor} value={infoMes(m)?.[campo] ?? ""}
+                    <input className="campo" disabled={!editor} value={valorMes(m, campo)} placeholder={campo === "nombre" ? nombrePeriodo(d.plan, m) : undefined}
                       onChange={(e) => set({ meses: upsertMes(d.meses, planId, m, campo, e.target.value) })}
                       onBlur={(e) => guardarMes(m, campo, e.target.value)} />
                   </td>
@@ -295,11 +304,11 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
                   <input className="campo w-40 font-semibold" disabled={!editor} value={mod.nombre}
                     onChange={(e) => set({ modelos: d.modelos.map((x) => (x.id === mod.id ? { ...x, nombre: e.target.value } : x)) })}
                     onBlur={(e) => guardarModelo(mod, "nombre", e.target.value)} />
-                  <input className="campo w-56 text-slate-500" placeholder="Días (p. ej. Dilluns-Dimarts)" disabled={!editor} value={mod.dias ?? ""}
+                  <input className="campo w-56 text-slate-500" placeholder={individual ? "Cuándo (p. ej. lunes)" : "Días (p. ej. Dilluns-Dimarts)"} disabled={!editor} value={mod.dias ?? ""}
                     onChange={(e) => set({ modelos: d.modelos.map((x) => (x.id === mod.id ? { ...x, dias: e.target.value } : x)) })}
                     onBlur={(e) => guardarModelo(mod, "dias", e.target.value)} />
                   <span className="text-xs text-slate-400">{huecos.length} ejercicios</span>
-                  {editor && <button className="boton-mini ml-auto" onClick={() => borrarModelo(mod)}>Borrar modelo</button>}
+                  {editor && <button className="boton-mini ml-auto" onClick={() => borrarModelo(mod)}>Borrar {palabraModelo}</button>}
                 </div>
                 {/* En el móvil la tabla se desliza de lado en vez de aplastar las columnas. */}
                 <div className="overflow-x-auto">
@@ -309,7 +318,7 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
                       <th className="w-44" />
                       {meses.map((m) => (
                         <th key={m} className="px-2 py-1 text-left font-medium">
-                          {infoMes(m)?.nombre || `${Periodo} ${m}`}{" "}
+                          {nombreDelPeriodo(d.plan, infoMes(m), m)}{" "}
                           <Link href={`/planes/${planId}/mes/${m}`} className="font-normal text-sky-700 hover:underline">ficha →</Link>
                         </th>
                       ))}
@@ -379,7 +388,7 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
               </div>
             );
           })}
-          {editor && <button className="boton-sec" onClick={nuevoModelo}>+ Añadir modelo</button>}
+          {editor && <button className="boton-sec" onClick={nuevoModelo}>+ Añadir {palabraModelo}</button>}
 
           {fmt.checklist && <Tabla meses={meses} titulo={`Checklist de la semana (${d.modelos.map((x) => x.nombre.replace(/^Modelo\s*/i, "")).join(" + ")})`}>
             <tr className="border-t border-slate-100 text-xs">
