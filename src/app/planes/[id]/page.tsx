@@ -301,7 +301,9 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
                   <span className="text-xs text-slate-400">{huecos.length} ejercicios</span>
                   {editor && <button className="boton-mini ml-auto" onClick={() => borrarModelo(mod)}>Borrar modelo</button>}
                 </div>
-                <table className="w-full table-fixed text-sm">
+                {/* En el móvil la tabla se desliza de lado en vez de aplastar las columnas. */}
+                <div className="overflow-x-auto">
+                <table className="w-full table-fixed text-sm" style={{ minWidth: anchoMinimo(meses.length) }}>
                   <thead>
                     <tr className="text-xs text-slate-500">
                       <th className="w-44" />
@@ -372,6 +374,7 @@ function EditorPlan({ centro, planId }: { centro: Centro; planId: string }) {
                     </tr>}
                   </tbody>
                 </table>
+                </div>
                 {editor && <button className="boton-mini m-2" onClick={() => nuevoHueco(mod)}>+ añadir ejercicio</button>}
               </div>
             );
@@ -435,11 +438,14 @@ function upsertMes(lista: PlanMes[], planId: string, mes: number, campo: keyof P
   return existe ? lista.map((m) => (m.mes === mes ? { ...m, [campo]: valor } : m)) : [...lista, { ...base, [campo]: valor }];
 }
 
+/** Ancho mínimo de las tablas del plan: la columna de nombres y unos 8 rem por periodo. */
+const anchoMinimo = (n: number) => `${11 + n * 8}rem`;
+
 function Tabla({ meses, titulo, children }: { meses: number[]; titulo: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-xl bg-white shadow-sm">
+    <div className="overflow-x-auto rounded-xl bg-white shadow-sm">
       <div className="border-b border-slate-100 px-3 py-2 text-sm font-semibold">{titulo}</div>
-      <table className="w-full table-fixed text-sm">
+      <table className="w-full table-fixed text-sm" style={{ minWidth: anchoMinimo(meses.length) }}>
         <colgroup><col className="w-44" />{meses.map((m) => <col key={m} />)}</colgroup>
         <tbody>{children}</tbody>
       </table>

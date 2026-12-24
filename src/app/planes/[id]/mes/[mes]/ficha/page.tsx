@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Shell from "@/components/Shell";
 import { ESTILOS_HOJA, FichaMes, type DatosFicha, type Letra } from "@/components/FichaMes";
 import { useMes } from "@/lib/useMes";
@@ -28,6 +28,12 @@ function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: n
   const [noCabe1, setNoCabe1] = useState(false); // ¿no cabe todo en una cara? (medido aparte)
   const [noCabe, setNoCabe] = useState(false); // ¿lo que se imprime se corta?
   const [bajando, setBajando] = useState(false);
+  // En el móvil la hoja se encoge al ancho de la pantalla (como se verá en el PDF), en vez de salirse por la derecha.
+  const [anchoPantalla, setAnchoPantalla] = useState(() => (typeof window === "undefined" ? 2000 : window.innerWidth));
+  useEffect(() => {
+    const f = () => setAnchoPantalla(window.innerWidth);
+    window.addEventListener("resize", f); return () => window.removeEventListener("resize", f);
+  }, []);
 
   if (error) return <p className="text-sm text-red-600">{error}</p>;
   if (!d) return <p className="text-sm text-slate-500">Cargando…</p>;
@@ -44,6 +50,9 @@ function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: n
     })),
   };
   const cliente = fichaDe(d.plan) === "cliente";
+  const MM = 96 / 25.4; // px por mm
+  // Mientras se crea el PDF, la hoja vuelve a su tamaño real.
+  const zoom = bajando ? 1 : Math.min(1, (anchoPantalla - 24) / ((cliente ? 210 : 297) * MM));
   const efectivo: "1" | "2" = modo === "auto" ? (noCabe1 ? "2" : "1") : modo;
   /** Descarga la ficha como PDF (A4 apaisado, una página por hoja) sin pasar por el diálogo de imprimir. */
   async function descargar() {
@@ -51,6 +60,7 @@ function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: n
     setBajando(true);
     try {
       const [{ toJpeg }, { jsPDF }] = await Promise.all([import("html-to-image"), import("jspdf")]);
+      await new Promise((r) => setTimeout(r, 150)); // que la hoja recupere su tamaño real (en el móvil va encogida)
       const hojas = [...document.querySelectorAll<HTMLElement>(".ficha-visible .hoja-a4")];
       const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4", compress: true });
       for (const [i, h] of hojas.entries()) {
@@ -76,6 +86,7 @@ function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: n
     setBajando(true);
     try {
       const [{ toJpeg }, { jsPDF }] = await Promise.all([import("html-to-image"), import("jspdf")]);
+      await new Promise((r) => setTimeout(r, 150)); // que la hoja recupere su tamaño real (en el móvil va encogida)
       const hojas = [...document.querySelectorAll<HTMLElement>(".ficha-visible .hoja-cliente")];
       const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
       const MARGEN = 12, ALTO = 297;
@@ -168,7 +179,7 @@ function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: n
           </p>
         )}
       </div>
-      <div className="ficha-visible overflow-x-auto print:overflow-visible">
+      <div className="ficha-visible overflow-x-auto [zoom:var(--zoom)] print:overflow-visible print:[zoom:1]" style={{ "--zoom": zoom } as React.CSSProperties}>
         {cliente ? <FichaCliente datos={datos} programa={d.plan.nombre} />
           : <FichaMes datos={datos} modo={efectivo} letra={letra} onNoCabe={setNoCabe} />}
       </div>
