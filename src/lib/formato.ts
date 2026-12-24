@@ -81,6 +81,15 @@ export const fichaDe = (p: Pick<Plan, "formato" | "tipo">): "entrenadores" | "cl
 export const esFormatoAntiguo = (p: Pick<Plan, "formato"> | null | undefined) => !p?.formato;
 
 export const nombrePeriodo = (p: Pick<Plan, "formato"> | null | undefined, n: number) => `${formatoDe(p).periodo} ${n}`;
+/**
+ * Nombre que se ve de un periodo: el que se le haya puesto o, si no, «Semana 1», «Fase 2»…
+ * Los planes nuevos guardaban «Mes N» aunque fueran por semanas: ese nombre automático no se usa si el periodo no es Mes.
+ */
+export function nombreDelPeriodo(p: Pick<Plan, "formato"> | null | undefined, info: { nombre?: string | null } | null | undefined, n: number) {
+  const nom = info?.nombre?.trim();
+  if (nom && !(/^mes \d+$/i.test(nom) && formatoDe(p).periodo.toLowerCase() !== "mes")) return nom;
+  return nombrePeriodo(p, n);
+}
 export function plural(palabra: string) {
   const w = palabra.toLowerCase();
   return /[aeiouáéíóú]$/.test(w) ? `${w}s` : `${w}es`;

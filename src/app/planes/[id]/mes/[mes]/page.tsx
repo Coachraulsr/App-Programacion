@@ -13,7 +13,7 @@ import CampoEjercicio from "@/components/CampoEjercicio";
 import Referencia from "@/components/Referencia";
 import { escribirProgReg, leerProgReg } from "@/lib/progreg";
 import { CAMPOS, EJEMPLOS, esBloqueAcond, textoAcondAntiguo, tipoDeBloque, tipoDeLinea } from "@/lib/acond";
-import { acondDe, claseBloque, esFormatoAntiguo, esWarm, faseWarm, formatoDe, nombrePeriodo, TIPOS_BLOQUE, tipoBloque as tipoDeB } from "@/lib/formato";
+import { acondDe, claseBloque, esFormatoAntiguo, esWarm, faseWarm, formatoDe, nombreDelPeriodo, TIPOS_BLOQUE, tipoBloque as tipoDeB, tipoDePlan, fichaDe } from "@/lib/formato";
 import { estructuraDePatron, faseDeBloque, faseDePatron } from "@/lib/calentamiento";
 import { tienePatron, patronesDe, type Bloque, type Centro, type Linea, type Modelo } from "@/lib/tipos";
 
@@ -140,11 +140,11 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
     <div className="mx-auto max-w-5xl space-y-5">
       <div className="flex flex-wrap items-baseline gap-3">
         <Link href={`/planes/${planId}`} className="text-sm text-slate-500 hover:underline">← {d.plan.nombre}</Link>
-        <h1 className="text-2xl font-semibold">Sesiones de {d.info?.nombre || nombrePeriodo(d.plan, mes)}</h1>
+        <h1 className="text-2xl font-semibold">Sesiones de {nombreDelPeriodo(d.plan, d.info, mes)}</h1>
         <span className="text-sm text-slate-500">{[d.info?.estructura, d.info?.tematica].filter(Boolean).join(" · ")}</span>
         <span className="ml-auto flex gap-2">
           {editor && <button className="boton-sec" onClick={sincronizar}>Traer cambios del plan</button>}
-          <Link href={`/planes/${planId}/mes/${mes}/ficha`} className="boton">Ver ficha para el equipo</Link>
+          <Link href={`/planes/${planId}/mes/${mes}/ficha`} className="boton">{fichaDe(d.plan) === "cliente" ? "Ver ficha para el cliente" : "Ver ficha para el equipo"}</Link>
         </span>
       </div>
       {aviso && <p className="text-sm text-slate-600">{aviso}</p>}
@@ -187,7 +187,7 @@ function EditorMes({ centro, planId, mes }: { centro: Centro; planId: string; me
             <div>
               <h2 className="text-lg font-semibold">2. Plano de esta sesión</h2>
               <p className="text-sm text-slate-500">
-                Se guarda solo para {modelo.nombre} de {d.info?.nombre || `este mes`}. Empieza como el plano base de la sala; lo que muevas aquí no cambia la sala ni las otras sesiones.
+                Se guarda solo para {modelo.nombre} de {nombreDelPeriodo(d.plan, d.info, mes)}. Empieza como el plano base de la sala; lo que muevas aquí no cambia la sala ni las otras sesiones.
                 Marca cada material con su bloque para que salga en color en la ficha.
               </p>
             </div>
@@ -337,7 +337,8 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
           <input className="celda !w-40" placeholder="p. ej. 3 series · 12'" title="Pon los minutos con ' (p. ej. 12') y el horario se calcula solo." disabled={!editor} value={b.formato ?? ""}
             onChange={(e) => setBloque({ formato: e.target.value })} onBlur={(e) => guardarBloque({ formato: e.target.value })} />
         </label>
-        <label className="flex items-center gap-1 text-xs text-slate-500">Horario
+        {/* Los planes individuales no tienen horario de clases. */}
+        {tipoDePlan(d.plan) !== "Individual" && <label className="flex items-center gap-1 text-xs text-slate-500">Horario
           {horario?.auto ? (
             <span className="rounded-md bg-white px-2 py-1.5 text-sm tabular-nums text-slate-700" title="Minuto de inicio en las clases de :00, :15, :30 y :45. Se calcula con los minutos de los bloques anteriores.">
               {horario.texto}
@@ -346,7 +347,7 @@ function EditorBloque({ d, setD, b, editor, centroId, recargar, horario }: {
             <input className="celda !w-36" placeholder="05-20-35-50" title="Pon minutos en el Formato de los bloques anteriores (p. ej. 12') y se calcula solo." disabled={!editor} value={b.timing ?? ""}
               onChange={(e) => setBloque({ timing: e.target.value })} onBlur={(e) => guardarBloque({ timing: e.target.value })} />
           )}
-        </label>
+        </label>}
         {editor && !esWarmUp && !esLibre && (
           <span className="ml-auto flex items-center gap-1 text-xs text-slate-500">
             Semanas

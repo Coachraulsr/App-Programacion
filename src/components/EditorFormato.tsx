@@ -15,6 +15,9 @@ export default function EditorFormato({ plan, editor, centroId, onCambio }: {
   const [otros, setOtros] = useState<{ id: string; nombre: string }[]>([]);
   const f = formatoDe(plan);
   const columnas = f.columnas.join(", ");
+  const tipoColumnas = columnas === "Dosis" ? "dosis" : columnas === "S1, S2, S3, S4" ? "semanas" : "otras";
+  // En los planes individuales no hay horario de clases.
+  const individual = tipoDePlan(plan) === "Individual";
   const inicios = f.inicios.map((n) => String(n).padStart(2, "0")).join(", ");
 
   useEffect(() => {
@@ -56,15 +59,21 @@ export default function EditorFormato({ plan, editor, centroId, onCambio }: {
               </select>
             </label>
             <label className="space-y-1">
-              <span className="block text-xs text-slate-500">Columnas del entreno (separadas por comas)</span>
-              <input key={columnas} className="celda !w-56" disabled={!editor} defaultValue={columnas} placeholder="S1, S2, S3, S4  ·  o  Dosis"
-                onBlur={(e) => { const c = e.target.value.split(",").map((x) => x.trim()).filter(Boolean); cambiar({ columnas: c.length ? c : ["Dosis"] }); }} />
+              <span className="block text-xs text-slate-500">Cómo se escribe la dosis</span>
+              <select className="celda !w-56" disabled={!editor} value={tipoColumnas}
+                onChange={(e) => e.target.value !== "otras" && cambiar({ columnas: e.target.value === "dosis" ? ["Dosis"] : ["S1", "S2", "S3", "S4"] })}>
+                <option value="dosis">Una dosis (una casilla)</option>
+                <option value="semanas">Una por semana (S1–S4, para progresar)</option>
+                {tipoColumnas === "otras" && <option value="otras">Otras: {columnas}</option>}
+              </select>
             </label>
-            <label className="space-y-1">
-              <span className="block text-xs text-slate-500">Las clases empiezan a los minutos</span>
-              <input key={inicios} className="celda !w-40" disabled={!editor} defaultValue={inicios} placeholder="00, 15, 30, 45"
-                onBlur={(e) => { const n = e.target.value.split(",").map((x) => Number(x.trim())).filter((x) => Number.isFinite(x) && x >= 0 && x < 60); cambiar({ inicios: n.length ? n : [0] }); }} />
-            </label>
+            {!individual && (
+              <label className="space-y-1">
+                <span className="block text-xs text-slate-500">Las clases empiezan a los minutos</span>
+                <input key={inicios} className="celda !w-40" disabled={!editor} defaultValue={inicios} placeholder="00, 15, 30, 45"
+                  onBlur={(e) => { const n = e.target.value.split(",").map((x) => Number(x.trim())).filter((x) => Number.isFinite(x) && x >= 0 && x < 60); cambiar({ inicios: n.length ? n : [0] }); }} />
+              </label>
+            )}
           </div>
           <div className="flex flex-wrap gap-5">
             <label className="flex items-center gap-2"><input type="checkbox" disabled={!editor} checked={f.checklist} onChange={(e) => cambiar({ checklist: e.target.checked })} /> Checklist semanal</label>

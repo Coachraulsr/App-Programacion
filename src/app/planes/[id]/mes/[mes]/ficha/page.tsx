@@ -7,7 +7,7 @@ import { ESTILOS_HOJA, FichaMes, type DatosFicha, type Letra } from "@/component
 import { useMes } from "@/lib/useMes";
 import { planoDeSesion } from "@/lib/sala";
 import { FichaCliente, ESTILOS_CLIENTE } from "@/components/FichaCliente";
-import { fichaDe, formatoDe, nombrePeriodo } from "@/lib/formato";
+import { fichaDe, formatoDe, nombreDelPeriodo } from "@/lib/formato";
 import type { Centro } from "@/lib/tipos";
 
 export default function PaginaFicha() {
@@ -39,7 +39,7 @@ function Ficha({ centro, planId, mes }: { centro: Centro; planId: string; mes: n
   if (!d) return <p className="text-sm text-slate-500">Cargando…</p>;
 
   const datos: DatosFicha = {
-    centro: centro.nombre, mes: d.info?.nombre || nombrePeriodo(d.plan, mes),
+    centro: centro.nombre, mes: nombreDelPeriodo(d.plan, d.info, mes),
     columnas: formatoDe(d.plan).columnas, inicios: formatoDe(d.plan).inicios,
     estructura: d.info?.estructura ?? null, tematica: d.info?.tematica ?? null, notas: d.info?.notas ?? null,
     lineas: d.lineas, ejercicios: d.ejercicios,

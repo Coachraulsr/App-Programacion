@@ -10,7 +10,7 @@ async function ins<T>(tabla: string, filas: object[]): Promise<T[]> {
 /** Plan vacío: N meses, M modelos y K huecos por modelo (todo editable después). */
 export async function crearPlanVacio(centroId: string, nombre: string, meses = 4, modelos = 3, huecos = 9) {
   const [plan] = await ins<{ id: string }>("planes", [{ centro_id: centroId, nombre, num_meses: meses }]);
-  await ins("plan_meses", Array.from({ length: meses }, (_, i) => ({ plan_id: plan.id, mes: i + 1, nombre: `Mes ${i + 1}` })));
+  await ins("plan_meses", Array.from({ length: meses }, (_, i) => ({ plan_id: plan.id, mes: i + 1, nombre: null })));
   const letras = "ABCDEFGH";
   for (let m = 0; m < modelos; m++) {
     const [mod] = await ins<{ id: string }>("modelos", [{ plan_id: plan.id, nombre: `Modelo ${letras[m] ?? m + 1}`, orden: m }]);
